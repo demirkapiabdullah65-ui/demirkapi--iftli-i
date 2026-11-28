@@ -116,6 +116,17 @@
         </div>
     </div>
 
+    <!-- YENİ SÜRÜM UYARI ŞERİDİ (MÜŞTERİ EKRANINA GELİR) -->
+    <div id="yeni-surum-banner" class="container hidden" style="padding-bottom:0; margin-top:12px;">
+        <div class="card" style="border:2px solid #eab308; background:#fefce8; margin-bottom:0;">
+            <div id="yeni-surum-banner-metin" style="font-size:13px; color:#713f12; margin-bottom:10px;"></div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn-green" style="margin-top:0; flex:1;" onclick="guncellemeDosyasiniIndir()">⬇️ Güncellemeyi İndir</button>
+                <button type="button" class="btn-secondary" onclick="openScreen('guncelleme')">Güncelleme Ekranı</button>
+            </div>
+        </div>
+    </div>
+
     <!-- CİHAZA KURULUM BİLGİ PENCERESİ -->
     <div id="kurulum-modal" class="container hidden" style="max-width:440px; margin-top:14px; padding-bottom:0;">
         <div class="card" style="border:2px solid #166534; background:#f0fdf4;">
@@ -195,6 +206,12 @@
 
                 <div class="section-title">Ana Sayfa</div>
                 <div class="menu-grid">
+                    <div class="menu-card" onclick="openScreen('guncelleme')" style="grid-column: span 2; border: 2px solid #166534; background:#f0fdf4;">
+                        <div class="menu-icon">🔄</div>
+                        <div class="menu-title">Güncelleme</div>
+                        <div class="menu-desc" id="menu-guncelleme-aciklama">Sürüm v1.0.0 • Güncellemeleri kontrol et ve indir</div>
+                        <div id="guncelleme-badge" class="badge hidden">!</div>
+                    </div>
                     <div class="menu-card" onclick="openScreen('satis')"><div class="menu-icon">🛒</div><div class="menu-title">1. Satış / Talep</div><div class="menu-desc">Direkt kaydet</div></div>
                     <div class="menu-card" onclick="openScreen('toplu-foto-satis')" style="border: 2px dashed #166534; background:#f0fdf4;"><div class="menu-icon">📊</div><div class="menu-title">Excel / Resim Oto Aktar</div><div class="menu-desc">Sadece Satış sayfasını alır</div></div>
                     <div class="menu-card" onclick="openScreen('onay')">
@@ -222,6 +239,23 @@
                     <div class="menu-card" onclick="openScreen('yedek')"><div class="menu-icon">💾</div><div class="menu-title">Yedekle</div><div class="menu-desc">JSON Yedek</div></div>
                     <div class="menu-card" onclick="openScreen('ayarlar')"><div class="menu-icon">⚙️</div><div class="menu-title">İşletme Ayarları</div><div class="menu-desc">İsim, İBAN & Konum</div></div>
                     <div class="menu-card" onclick="openScreen('gecmis')" style="grid-column: span 2;"><div class="menu-icon">🧾</div><div class="menu-title">İşlem Geçmişi</div><div class="menu-desc">Tüm hareketler</div></div>
+                </div>
+            </div>
+
+            <!-- GÜNCELLEME EKRANI (YENİ SÜRÜM KONTROL & İNDİRME) -->
+            <div id="screen-guncelleme" class="hidden">
+                <button class="btn-back" onclick="goHome()">⬅️ Ana Menüye Dön</button>
+                <div class="section-title">🔄 Güncelleme</div>
+                <div class="card">
+                    <div style="font-size:13px; color:#475569; margin-bottom:12px;">
+                        Mevcut Sürüm: <b id="mevcut-surum-etiketi">v1.0.0</b><br>
+                        <span style="font-size:12px; color:#64748b;">Güncelleme indirildiğinde mevcut müşteri, stok ve bakiye verileriniz korunur.</span>
+                    </div>
+                    <button type="button" class="btn-secondary" style="width:100%; padding:12px; margin-bottom:12px;" onclick="uzakGuncellemeKontrolEt(true)">🔍 Güncellemeleri Kontrol Et</button>
+                    <div id="guncelleme-durum-alani" style="font-size:13px; line-height:1.6; padding:12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px;">
+                        Güncelleme kontrolü bekleniyor...
+                    </div>
+                    <button id="guncelleme-indir-butonu" type="button" class="btn-green hidden" onclick="guncellemeDosyasiniIndir()">⬇️ Yeni Güncellemeyi İndir</button>
                 </div>
             </div>
 
@@ -832,6 +866,101 @@
     </div>
 
     <script>
+        /* --- SATIŞ / GÜNCELLEME SÜRÜM AYARLARI --- */
+        const UYGULAMA_SURUMU = "1.0.0";
+        // Yeni sürüm yayınladığınızda version.json dosyanızdaki "surum", "notlar" ve "indirmeUrl" alanlarını güncelleyin.
+        const SURUM_BILGI_URL = "./version.json";
+        let sonGuncellemePaketi = null;
+
+        function surumKarisikMiBuyuk(uzak, mevcut) {
+            const p1 = String(uzak || "").trim().split(".").map(n => parseInt(n, 10) || 0);
+            const p2 = String(mevcut || "").trim().split(".").map(n => parseInt(n, 10) || 0);
+            const len = Math.max(p1.length, p2.length);
+            for (let i = 0; i < len; i++) {
+                const a = p1[i] || 0;
+                const b = p2[i] || 0;
+                if (a > b) return true;
+                if (a < b) return false;
+            }
+            return false;
+        }
+
+        function guncellemeArayuzunuGuncelle(paket, manuelMi = false) {
+            const mevcutEtiket = document.getElementById("mevcut-surum-etiketi");
+            const menuAciklama = document.getElementById("menu-guncelleme-aciklama");
+            const badge = document.getElementById("guncelleme-badge");
+            const durumAlani = document.getElementById("guncelleme-durum-alani");
+            const indirBtn = document.getElementById("guncelleme-indir-butonu");
+            const ustBanner = document.getElementById("yeni-surum-banner");
+            const ustBannerMetin = document.getElementById("yeni-surum-banner-metin");
+
+            if (mevcutEtiket) mevcutEtiket.innerText = `v${UYGULAMA_SURUMU}`;
+
+            if (paket && paket.surum && surumKarisikMiBuyuk(paket.surum, UYGULAMA_SURUMU)) {
+                sonGuncellemePaketi = paket;
+                if (badge) {
+                    badge.innerText = "!";
+                    badge.classList.remove("hidden");
+                }
+                if (menuAciklama) {
+                    menuAciklama.innerText = `Yeni sürüm hazır: v${paket.surum} (İndir)`;
+                }
+                if (ustBanner && ustBannerMetin) {
+                    ustBannerMetin.innerHTML = `<b>🆕 Yeni Güncelleme Geldi: v${paket.surum}</b> (Mevcut: v${UYGULAMA_SURUMU}) — ${paket.notlar || "Yeni özellikler eklendi."}`;
+                    ustBanner.classList.remove("hidden");
+                }
+                if (durumAlani) {
+                    durumAlani.innerHTML = `
+                        <div style="color:#854d0e;">
+                            <b>🆕 Yeni Sürüm Mevcut: v${paket.surum}</b> (Mevcut sürümünüz: v${UYGULAMA_SURUMU})<br>
+                            <b>Güncelleme Notları:</b> ${paket.notlar || "Yeni özellik ve iyileştirmeler eklendi."}
+                        </div>
+                    `;
+                }
+                if (indirBtn) indirBtn.classList.remove("hidden");
+            } else {
+                sonGuncellemePaketi = null;
+                if (badge) badge.classList.add("hidden");
+                if (menuAciklama) menuAciklama.innerText = `Sürüm v${UYGULAMA_SURUMU} • Güncel`;
+                if (ustBanner) ustBanner.classList.add("hidden");
+                if (indirBtn) indirBtn.classList.add("hidden");
+                if (durumAlani && manuelMi) {
+                    durumAlani.innerHTML = `<span style="color:#166534; font-weight:700;">✅ Uygulamanız en güncel sürümde (v${UYGULAMA_SURUMU}).</span>`;
+                }
+            }
+        }
+
+        async function uzakGuncellemeKontrolEt(manuelMi = false) {
+            const durumAlani = document.getElementById("guncelleme-durum-alani");
+            if (durumAlani && manuelMi) {
+                durumAlani.innerHTML = "⏳ Güncelleme sunucusu kontrol ediliyor...";
+            }
+            try {
+                const ayirici = SURUM_BILGI_URL.includes("?") ? "&" : "?";
+                const resp = await fetch(`${SURUM_BILGI_URL}${ayirici}t=${Date.now()}`, { cache: "no-store" });
+                if (!resp.ok) throw new Error("Ağ yanıtı alınamadı");
+                const data = await resp.json();
+                guncellemeArayuzunuGuncelle(data, manuelMi);
+            } catch (e) {
+                if (durumAlani && manuelMi) {
+                    durumAlani.innerHTML = `<span style="color:#64748b;">ℹ️ Güncelleme dosyasına şu an ulaşılamadı (v${UYGULAMA_SURUMU} aktif).</span>`;
+                }
+            }
+        }
+
+        function guncellemeDosyasiniIndir() {
+            const hedefUrl = (sonGuncellemePaketi && sonGuncellemePaketi.indirmeUrl) || "./index.html";
+            const surumAdi = (sonGuncellemePaketi && sonGuncellemePaketi.surum) || UYGULAMA_SURUMU;
+            const link = document.createElement("a");
+            link.href = hedefUrl;
+            link.download = `Cari_Hesap_v${surumAdi}.html`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+        }
+
+        window.addEventListener("load", () => uzakGuncellemeKontrolEt(false));
+
         /* --- PWA (MASAÜSTÜ & MOBİL TAM EKRAN UYGULAMA KURULUMU) --- */
         let deferredInstallPrompt = null;
 
@@ -1163,6 +1292,7 @@
                 veritabani = yerelVeriyiOku() || bosVeritabaniOlustur();
                 baslikVeAyarlariGuncelle();
                 aktifEkranlariYenile();
+                uzakGuncellemeKontrolEt(false);
                 goHome();
 
                 kullaniciVeriRef = db.ref(`kullanicilar/${user.uid}`);
@@ -1569,7 +1699,7 @@
         }
 
         function openScreen(name) {
-            let screens = ['menu', 'ayarlar', 'satis', 'toplu-foto-satis', 'onay', 'giris', 'tahsilat', 'borc', 'stok', 'sury', 'finans', 'musteriler', 'cek-senet', 'gunluk', 'aylik', 'gider', 'silaj', 'tarla', 'nakliye', 'ozemyem', 'sesli', 'yedek', 'gecmis', 'fis'];
+            let screens = ['menu', 'guncelleme', 'ayarlar', 'satis', 'toplu-foto-satis', 'onay', 'giris', 'tahsilat', 'borc', 'stok', 'sury', 'finans', 'musteriler', 'cek-senet', 'gunluk', 'aylik', 'gider', 'silaj', 'tarla', 'nakliye', 'ozemyem', 'sesli', 'yedek', 'gecmis', 'fis'];
             screens.forEach(s => document.getElementById('screen-' + s)?.classList.add('hidden'));
             document.getElementById('screen-' + name)?.classList.remove('hidden');
             window.scrollTo(0, 0);
@@ -1580,6 +1710,10 @@
             if(name === 'cek-senet') document.getElementById('nav-ceksenet')?.classList.add('active');
             if(name === 'borc') document.getElementById('nav-borc')?.classList.add('active');
 
+            if(name === 'guncelleme') {
+                guncellemeArayuzunuGuncelle(sonGuncellemePaketi, false);
+                uzakGuncellemeKontrolEt(true);
+            }
             if(name === 'ayarlar') {
                 let ayar = veritabani.ayarlar || varsayilanAyarlar();
                 document.getElementById('ayr-isletme-adi').value = ayar.isletmeAdi || '';
