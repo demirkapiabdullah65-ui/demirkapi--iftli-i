@@ -770,33 +770,90 @@
             font-weight: 600;
         }
 
-        /* Fiş & Termal Yazıcı Modları */
+        /* =========================================================
+           FİŞ & 58MM TERMAL YAZICI MODU (48MM NET BASKI ALANI)
+           ========================================================= */
         #fis-alani {
-            font-family: monospace;
-            padding: 15px;
+            font-family: 'Courier New', Courier, monospace;
+            padding: 14px;
             border: 1px solid #cbd5e1;
             background: #ffffff;
-            color: #0f172a;
+            color: #000000;
             margin-bottom: 14px;
-            border-radius: 10px;
+            border-radius: 8px;
             margin-left: auto;
             margin-right: auto;
         }
 
-        #fis-alani.termal-80 { max-width: 320px; padding: 10px; font-size: 11px; }
-        #fis-alani.termal-58 { max-width: 235px; padding: 8px; font-size: 10px; }
-
-        .fis-logo {
-            max-height: 64px;
-            max-width: 180px;
-            object-fit: contain;
-            display: block;
-            margin: 0 auto 8px auto;
+        #fis-alani.termal-80 {
+            width: 80mm;
+            max-width: 80mm;
+            padding: 3mm;
+            font-size: 11px;
+            line-height: 1.3;
         }
 
-        .fis-baslik { font-size: 20px; font-weight: 900; letter-spacing: 1px; color: #0f172a; }
-        .fis-musteri { font-size: 18px; font-weight: bold; color: #0f172a; }
-        .fis-bakiye { font-size: 20px; font-weight: 900; background-color: #0f172a; color: #ffffff; padding: 4px 8px; border-radius: 4px; display: inline-block; margin-top: 5px; }
+        #fis-alani.termal-58 {
+            width: 58mm;
+            max-width: 58mm;
+            padding: 2mm 1.5mm;
+            font-size: 10px;
+            line-height: 1.25;
+            border: 1px dashed #64748b;
+            border-radius: 4px;
+        }
+
+        .t58-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 4px;
+        }
+
+        .t58-item {
+            border-bottom: 1px dashed #000;
+            padding: 3.5px 0;
+        }
+
+        .t58-item-title {
+            font-weight: 900;
+            font-size: 10.5px;
+            word-break: break-word;
+            color: #000;
+        }
+
+        .t58-item-sub {
+            font-size: 9px;
+            color: #111;
+            margin-top: 1px;
+        }
+
+        .t58-item-bottom {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            margin-top: 2px;
+        }
+
+        .fis-logo {
+            max-height: 54px;
+            max-width: 150px;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto 6px auto;
+        }
+
+        #fis-alani.termal-58 .fis-logo {
+            max-height: 38px;
+            max-width: 110px;
+        }
+
+        .fis-baslik { font-size: 16px; font-weight: 900; letter-spacing: 0.5px; color: #000000; }
+        #fis-alani.termal-58 .fis-baslik { font-size: 13px; }
+        .fis-musteri { font-size: 14px; font-weight: 900; color: #000000; word-break: break-word; }
+        #fis-alani.termal-58 .fis-musteri { font-size: 11.5px; }
+        .fis-bakiye { font-size: 14px; font-weight: 900; background-color: #000000; color: #ffffff; padding: 4px 6px; border-radius: 3px; display: block; text-align: center; margin-top: 5px; }
+        #fis-alani.termal-58 .fis-bakiye { font-size: 11.5px; padding: 3px 4px; }
 
         .logo-ayar-kutusu {
             background: #0d121d;
@@ -910,11 +967,52 @@
             .menu-grid { grid-template-columns: 1fr 1fr; }
         }
 
+        /* =========================================================
+           YAZDIRMA ANINDA TAM 58MM TERMAL RULO BASKI KURALLARI
+           ========================================================= */
         @media print {
-            .fis-logo { max-height: 64px !important; max-width: 180px !important; }
-            .fis-baslik { font-size: 22px !important; font-weight: bold !important; }
-            .fis-musteri { font-size: 18px !important; font-weight: bold !important; }
-            .fis-bakiye { font-size: 22px !important; font-weight: bold !important; color: #000 !important; background: none !important; }
+            @page {
+                size: 58mm auto;
+                margin: 0mm !important;
+            }
+            html, body {
+                width: 58mm !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+            }
+            body * {
+                visibility: hidden !important;
+            }
+            #fis-alani, #fis-alani * {
+                visibility: visible !important;
+            }
+            #fis-alani {
+                position: absolute !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 58mm !important;
+                max-width: 58mm !important;
+                margin: 0 !important;
+                padding: 1.5mm 1mm !important;
+                border: none !important;
+                border-radius: 0 !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+                font-size: 10px !important;
+            }
+            .fis-logo { max-height: 38px !important; max-width: 110px !important; }
+            .fis-baslik { font-size: 13px !important; font-weight: 900 !important; color: #000 !important; }
+            .fis-musteri { font-size: 11.5px !important; font-weight: 900 !important; color: #000 !important; }
+            .fis-bakiye {
+                font-size: 11.5px !important;
+                font-weight: 900 !important;
+                color: #ffffff !important;
+                background: #000000 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
         }
     </style>
 </head>
@@ -992,7 +1090,7 @@
         </div>
     </div>
 
-    <!-- 41. MÜŞTERİ SELF-SERVİS B2B SİPARİŞ PORTALI (MÜŞTERİ LİNKİ İLE AÇILAN EKRAN) -->
+    <!-- 41. MÜŞTERİ SELF-SERVİS B2B SİPARİŞ PORTALI -->
     <div id="b2b-portal-public-screen" class="container hidden" style="max-width:600px; margin-top:14px;">
         <div class="card" style="border-color: rgba(16, 185, 129, 0.45);">
             <div style="text-align:center; margin-bottom:14px;">
@@ -1171,7 +1269,7 @@
                         <div class="menu-card" onclick="openScreen('toplu-foto-satis')"><div class="menu-icon">📊</div><div class="menu-title">Excel / Resim Oto Aktar</div><div class="menu-desc">Sadece Satış sayfasını alır</div></div>
                         <div class="menu-card" onclick="openScreen('giris')"><div class="menu-icon">📥</div><div class="menu-title">3. Stok &amp; Fiyat Ekle</div><div class="menu-desc">Stok, alış &amp; satış fiyatı</div></div>
                         <div class="menu-card" onclick="openScreen('tahsilat')"><div class="menu-icon">💰</div><div class="menu-title">4. Tahsilat / Ödeme</div><div class="menu-desc">Onay kuyruğuna gönder</div></div>
-                        <div class="menu-card" onclick="openScreen('borc')"><div class="menu-icon">📒</div><div class="menu-title">5. Borç Takibi / Cariler</div><div class="menu-desc">Akan Bakiye, Arama &amp; Fiş</div></div>
+                        <div class="menu-card" onclick="openScreen('borc')"><div class="menu-icon">📒</div><div class="menu-title">5. Borç Takibi / Cariler</div><div class="menu-desc">Akan Bakiye &amp; 58mm Fiş</div></div>
                         <div class="menu-card" onclick="openScreen('stok')"><div class="menu-icon">📦</div><div class="menu-title">6. Stok &amp; Katalog</div><div class="menu-desc">Fiyat düzenle &amp; portal gizle</div></div>
                         <div class="menu-card" onclick="openScreen('sury')"><div class="menu-icon">🐄</div><div class="menu-title">7. Sürü Takibi</div><div class="menu-desc">Küpe, aşı &amp; doğum</div></div>
                         <div class="menu-card yonetici-ozel" onclick="openScreen('finans')"><div class="menu-icon">📈</div><div class="menu-title">8. Finans &amp; Gün Sonu</div><div class="menu-desc">Kasa mutabakat &amp; yaşlandırma</div></div>
@@ -1186,7 +1284,7 @@
                         <div class="menu-card" onclick="openScreen('ozemyem')"><div class="menu-icon">🌾</div><div class="menu-title">16. Özlem Yem</div><div class="menu-desc">Bayilik &amp; Bakiye</div></div>
                         <div class="menu-card" onclick="openScreen('sesli')"><div class="menu-icon">🎙️</div><div class="menu-title">Sesli Asistan</div><div class="menu-desc">Konuşarak ekle</div></div>
                         <div class="menu-card yonetici-ozel" onclick="openScreen('yedek')"><div class="menu-icon">💾</div><div class="menu-title">Yedekle</div><div class="menu-desc">JSON Yedek</div></div>
-                        <div class="menu-card" onclick="openScreen('ayarlar')"><div class="menu-icon">⚙️</div><div class="menu-title">İşletme Ayarları</div><div class="menu-desc">Logo, Termal Fiş &amp; Personel</div></div>
+                        <div class="menu-card" onclick="openScreen('ayarlar')"><div class="menu-icon">⚙️</div><div class="menu-title">İşletme Ayarları</div><div class="menu-desc">Logo, 58mm Fiş &amp; Personel</div></div>
                         <div class="menu-card" onclick="openScreen('guncelleme')">
                             <div class="menu-icon">🔄</div>
                             <div class="menu-title">Güncelleme</div>
@@ -1280,12 +1378,12 @@
                 <!-- İŞLETME AYARLARI -->
                 <div id="screen-ayarlar" class="hidden">
                     <button class="btn-back" onclick="goHome()">⬅️ Ana Menüye Dön</button>
-                    <div class="section-title">⚙️ İşletme, Termal Yazıcı &amp; Personel Ayarları</div>
+                    <div class="section-title">⚙️ İşletme, 58mm Termal Yazıcı &amp; Personel Ayarları</div>
                     <div class="card">
                         <div class="logo-ayar-kutusu">
-                            <label style="margin-bottom:6px;">🖼️ Firma / Çiftlik Logosu (Ana Menü ve PDF Fişte Görünür)</label>
+                            <label style="margin-bottom:6px;">🖼️ Firma / Çiftlik Logosu (Ana Menü ve Fişte Görünür)</label>
                             <input type="file" id="ayr-logo-dosya" accept="image/png,image/jpeg,image/webp" onchange="logoDosyasiSecildi(event)" style="padding:8px; cursor:pointer;">
-                            <div style="font-size:11px; color:#94a3b8; margin-top:5px;">PNG veya JPG seçebilirsiniz. Yüklenen logo ana menü başlığında ve müşteri PDF/Termal fişlerinin üstünde yer alır.</div>
+                            <div style="font-size:11px; color:#94a3b8; margin-top:5px;">PNG veya JPG seçebilirsiniz. Yüklenen logo ana menü başlığında ve müşteri 58mm Termal / PDF fişlerinin üstünde yer alır.</div>
                             <div id="ayr-logo-onizleme-kutu" class="logo-onizleme-cerceve hidden">
                                 <img id="ayr-logo-onizleme-img" src="" alt="Firma Logosu">
                                 <div style="flex:1; font-size:12px; color:#cbd5e1;">Aktif Firma Logosu</div>
@@ -1295,19 +1393,19 @@
 
                         <div class="form-group">
                             <label>İşletme / Çiftlik Adı</label>
-                            <input type="text" id="ayr-isletme-adi" placeholder="Örn: Demirkapı Tarım Ürünleri">
+                            <input type="text" id="ayr-isletme-adi" placeholder="Örn: Demirkapı Çiftliği">
                         </div>
                         <div class="form-group">
                             <label>Fiş Üst / İBAN / Yetkili Bilgisi</label>
-                            <textarea id="ayr-fis-notu" rows="2" placeholder="Örn: İBAN: TR... - Ad Soyad - MÜŞTERİ HESAP ÖZETİ"></textarea>
+                            <textarea id="ayr-fis-notu" rows="2" placeholder="Örn: Yem • Slaj • Küspe • Nakliye"></textarea>
                         </div>
                         <div class="gecmis-filtre-grid">
                             <div class="form-group">
                                 <label>🧾 Yazıcı / Fiş Kağıt Tipi</label>
                                 <select id="ayr-fis-boyut">
-                                    <option value="a4">Standart A4 / PDF</option>
+                                    <option value="termal-58" selected>58mm Termal El Yazıcısı (Aktif)</option>
                                     <option value="termal-80">80mm Termal POS Yazıcı</option>
-                                    <option value="termal-58">58mm Termal El Yazıcısı</option>
+                                    <option value="a4">Standart A4 / PDF</option>
                                 </select>
                             </div>
                             <div class="form-group">
@@ -1495,7 +1593,7 @@
                     </div>
                 </div>
 
-                <!-- 6. STOK & KATALOG (FİYAT DÜZENLEME & PORTAL GİZLEME) -->
+                <!-- 6. STOK & KATALOG -->
                 <div id="screen-stok" class="hidden">
                     <button class="btn-back" onclick="goHome()">⬅️ Ana Menüye Dön</button>
                     <div class="section-title">
@@ -1503,7 +1601,6 @@
                         <button type="button" class="btn-secondary" onclick="openScreen('giris')">➕ Yeni Ürün Ekle</button>
                     </div>
 
-                    <!-- Hızlı Fiyat / Stok / Katalog Düzenleme Kartı -->
                     <div id="stok-duzenleme-kutu" class="duzenleme-karti hidden">
                         <div style="font-weight:800; font-size:14px; color:#fcd34d; margin-bottom:10px;">✏️ Ürün Fiyatı &amp; Katalog Ayarlarını Düzenle</div>
                         <input type="hidden" id="sd-orijinal-ad">
@@ -1592,7 +1689,6 @@
                         <button type="button" class="btn-secondary" style="border-color:rgba(52,211,153,0.45); color:#6ee7b7;" onclick="topluHatirlatmaPaneliniAcKapat()">📲 Borçlulara Toplu Hatırlatma</button>
                     </div>
 
-                    <!-- TOPLU WHATSAPP BORÇ HATIRLATMA PANELİ -->
                     <div id="toplu-wp-hatirlatma-kutu" class="card hidden" style="border-color: rgba(52, 211, 153, 0.45);">
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
                             <h3 style="margin:0; font-size:15px; color:#6ee7b7;">📲 Borcu Olanlara Hızlı Hatırlatma Listesi</h3>
@@ -1757,7 +1853,7 @@
                     </div>
                 </div>
 
-                <!-- 13. ALINAN SİLAJLAR (MÜSTAHSİL STOPAJ & DÖNÜM HESAPLI) -->
+                <!-- 13. ALINAN SİLAJLAR -->
                 <div id="screen-silaj" class="hidden">
                     <button class="btn-back" onclick="goHome()">⬅️ Ana Menüye Dön</button>
                     <div class="section-title">🌽 Alınan Silajlar &amp; Müstahsil Kesinti</div>
@@ -1801,7 +1897,7 @@
                     </div>
                 </div>
 
-                <!-- 14. BİÇİLEN TARLALAR (GPS & METREKARE DÖNÜM ÖLÇERLİ) -->
+                <!-- 14. BİÇİLEN TARLALAR -->
                 <div id="screen-tarla" class="hidden">
                     <button class="btn-back" onclick="goHome()">⬅️ Ana Menüye Dön</button>
                     <div class="section-title">🚜 Biçilen Tarlalar &amp; Dönüm Ölçer</div>
@@ -2025,10 +2121,10 @@
                     </div>
                 </div>
 
-                <!-- FİŞ & AKAN BAKİYELİ EKSTRE EKRANI -->
+                <!-- FİŞ & AKAN BAKİYELİ EKSTRE EKRANI (58MM TERMAL UYUMLU) -->
                 <div id="screen-fis" class="hidden">
                     <button class="btn-back" onclick="openScreen('borc')">⬅️ Geri Dön</button>
-                    <div class="section-title">🖨️ Müşteri Hesap Özeti &amp; Termal / A4 Fiş</div>
+                    <div class="section-title">🖨️ Müşteri Hesap Özeti &amp; 58mm Termal Fiş</div>
                     <div class="card">
                         <div class="fis-secim-kutu">
                             <div style="font-weight:700; font-size:13.5px; margin-bottom:8px; color:#6ee7b7;">Fişte Görünecek Kalemleri Seçin</div>
@@ -2040,11 +2136,11 @@
                             </div>
                             <div id="fis-secim-listesi"></div>
                         </div>
-                        <div id="fis-alani"></div>
+                        <div id="fis-alani" class="termal-58"></div>
                         <div style="display: flex; gap: 8px; flex-direction: column;">
+                            <button type="button" class="btn-green" style="margin-top:0; font-size:14px; padding:12px;" onclick="fisYazdir()">🖨️ 58mm Termal Yazıcıdan Çıkar</button>
                             <button type="button" class="btn-whatsapp" onclick="fisWhatsAppPaylas()">📲 WhatsApp Paylaş</button>
-                            <button type="button" class="btn-green" style="margin-top:0;" onclick="fisPdfIndir()">📥 PDF Fiş İndir</button>
-                            <button type="button" class="btn-secondary" style="margin-top:0; width:100%; padding:11px; font-size:13px;" onclick="fisYazdir()">🖨️ Yazıcıya Gönder (Termal / A4 Çıktı)</button>
+                            <button type="button" class="btn-secondary" style="margin-top:0; width:100%; padding:11px; font-size:13px;" onclick="fisPdfIndir()">📥 58mm PDF Fiş İndir</button>
                         </div>
                     </div>
                 </div>
@@ -2360,11 +2456,11 @@
 
         function varsayilanAyarlar() {
             return {
-                isletmeAdi: 'DEMİRKAPI CARİ TAKİP',
-                fisNotu: 'MÜŞTERİ HESAP ÖZETİ',
+                isletmeAdi: 'DEMİRKAPI ÇİFTLİĞİ',
+                fisNotu: 'Yem • Slaj • Küspe • Nakliye',
                 sehir: '40.7569,30.3783,Sakarya',
                 logo: '',
-                fisBoyut: 'a4',
+                fisBoyut: 'termal-58',
                 yoneticiPin: '1234'
             };
         }
@@ -2473,7 +2569,7 @@
                     };
                 });
             db.ref(`publicPortals/${aktifKullanici.uid}`).set({
-                firmaAdi: ayar.isletmeAdi || 'DEMİRKAPI CARİ TAKİP',
+                firmaAdi: ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ',
                 guncelleme: new Date().toISOString(),
                 urunler
             }).catch(() => {});
@@ -2483,7 +2579,7 @@
             if (!aktifKullanici) return '';
             let baseUrl = window.location.href.split('?')[0].split('#')[0];
             let ayar = veritabani.ayarlar || varsayilanAyarlar();
-            let firmaEnc = encodeURIComponent(ayar.isletmeAdi || 'DEMİRKAPI CARİ TAKİP');
+            let firmaEnc = encodeURIComponent(ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ');
             return `${baseUrl}?portal=1&uid=${aktifKullanici.uid}&firma=${firmaEnc}`;
         }
 
@@ -2513,7 +2609,7 @@
         function b2bPortalWhatsAppPaylas() {
             let link = b2bPortalLinkOlustur();
             let ayar = veritabani.ayarlar || varsayilanAyarlar();
-            let mesaj = `Merhaba, *${ayar.isletmeAdi || 'DEMİRKAPI CARİ TAKİP'}* güncel ürün fiyatlarımızı görmek ve online sipariş vermek için aşağıdaki linke tıklayabilirsiniz:\n\n${link}`;
+            let mesaj = `Merhaba, *${ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ'}* güncel ürün fiyatlarımızı görmek ve online sipariş vermek için aşağıdaki linke tıklayabilirsiniz:\n\n${link}`;
             window.open(`https://wa.me/?text=${encodeURIComponent(mesaj)}`, '_blank');
         }
 
@@ -3204,7 +3300,7 @@
             if (adInp) adInp.value = ayar.isletmeAdi || '';
             if (notInp) notInp.value = ayar.fisNotu || '';
             if (sehirInp && ayar.sehir) sehirInp.value = ayar.sehir;
-            if (boyutInp && ayar.fisBoyut) boyutInp.value = ayar.fisBoyut;
+            if (boyutInp) boyutInp.value = ayar.fisBoyut || 'termal-58';
             if (pinInp && ayar.yoneticiPin) pinInp.value = ayar.yoneticiPin;
             logoArayuzunuGuncelle();
             personelModunuUygula();
@@ -3213,10 +3309,10 @@
         }
 
         function isletmeAyarlariniKaydet() {
-            let ad = document.getElementById('ayr-isletme-adi').value.trim() || 'DEMİRKAPI CARİ TAKİP';
-            let not = document.getElementById('ayr-fis-notu').value.trim() || 'MÜŞTERİ HESAP ÖZETİ';
+            let ad = document.getElementById('ayr-isletme-adi').value.trim() || 'DEMİRKAPI ÇİFTLİĞİ';
+            let not = document.getElementById('ayr-fis-notu').value.trim() || 'Yem • Slaj • Küspe • Nakliye';
             let sehir = document.getElementById('ayr-sehir').value;
-            let fisBoyut = document.getElementById('ayr-fis-boyut').value || 'a4';
+            let fisBoyut = document.getElementById('ayr-fis-boyut').value || 'termal-58';
             let pin = document.getElementById('ayr-yonetici-pin').value.trim() || '1234';
             let mevcutLogo = geciciSecilenLogo !== null ? geciciSecilenLogo : (veritabani.ayarlar.logo || '');
             veritabani.ayarlar = { isletmeAdi: ad, fisNotu: not, sehir: sehir, logo: mevcutLogo, fisBoyut: fisBoyut, yoneticiPin: pin };
@@ -3224,7 +3320,7 @@
             b2bKatalogSenkronizeEt();
             isletmeArayuzunuGuncelle();
             havaDurumunuGuncelle();
-            alert('İşletme ayarları kaydedildi!');
+            alert('İşletme ve 58mm yazıcı ayarları kaydedildi!');
         }
 
         auth.onAuthStateChanged((user) => {
@@ -3495,7 +3591,7 @@
             if (temizTel.startsWith('0')) temizTel = '9' + temizTel;
             else if (temizTel.length === 10) temizTel = '90' + temizTel;
 
-            let mesaj = `Sayın *${musteriAdi}*,\n*${ayar.isletmeAdi || 'DEMİRKAPI CARİ TAKİP'}* nezdindeki güncel cari hesap bakiyeniz *${Number(borcTutar).toLocaleString('tr-TR', { minimumFractionDigits: 2 })} ₺*'dir.\nBilgilerinize sunar, hayırlı işler dileriz.`;
+            let mesaj = `Sayın *${musteriAdi}*,\n*${ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ'}* nezdindeki güncel cari hesap bakiyeniz *${Number(borcTutar).toLocaleString('tr-TR', { minimumFractionDigits: 2 })} ₺*'dir.\nBilgilerinize sunar, hayırlı işler dileriz.`;
             let url = temizTel.length >= 11
                 ? `https://wa.me/${temizTel}?text=${encodeURIComponent(mesaj)}`
                 : `https://wa.me/?text=${encodeURIComponent(mesaj)}`;
@@ -4123,531 +4219,475 @@
             recognition.lang = 'tr-TR';
             document.getElementById('sesli-durum').innerText = "🔴 Dinleniyor... Konuşun!";
             recognition.start();
-            recognition.onresult = (e) => {
-                const komut = e.results[0][0].transcript;
-                document.getElementById('sesli-sonuc').innerHTML = `<b>Algılanan:</b> "${komut}"`;
-                komutuIsle(komut);
+            recognition.onresult = (event) => {
+                const metin = event.results[0][0].transcript.toLowerCase();
+                document.getElementById('sesli-sonuc').innerHTML = `<b>Algılanan:</b> "${metin}"<br>`;
+                sesliKomutAnalizEt(metin);
             };
             recognition.onerror = () => { document.getElementById('sesli-durum').innerText = "❌ Anlaşılamadı, tekrar deneyin."; };
             recognition.onend = () => { document.getElementById('sesli-durum').innerText = "Dinlemeye Hazır"; };
         }
 
-        function komutuIsle(komut) {
-            let k = komut.toLowerCase();
-            let miktarMatch = k.match(/\d+/);
-            let miktar = miktarMatch ? Number(miktarMatch[0]) : 0;
-            let kelimeler = komut.split(" ");
-            let musteri = kelimeler[0].replace(/'tan|'ten|'dan|'den|'ye|'ya/gi, "").trim();
-            if (k.includes("tahsilat") || k.includes("ödeme") || k.includes("verdi") || k.includes("aldım")) {
-                if (!musteri || miktar <= 0) return alert("İsim ve tutar anlaşılamadı.");
-                talepGonder('Tahsilat', { musteri: musteri, tutar: miktar, aciklama: 'Sesli komut ile tahsilat' });
+        function sesliKomutAnalizEt(metin) {
+            const tutarEslesme = metin.match(/(\d+(?:[.,]\d+)?)\s*(?:tl|lira)?/);
+            let tutar = tutarEslesme ? parseFloat(tutarEslesme[1].replace(',', '.')) : 0;
+            let musteri = metin.split(' ')[0];
+            musteri = musteri.charAt(0).toUpperCase() + musteri.slice(1).replace(/['’](dan|den|tan|ten|a|e|ya|ye|ten|dan)$/i, '');
+
+            if (metin.includes("tahsilat") || metin.includes("ödeme") || metin.includes("aldım")) {
+                if (!tutar) return alert("Tutar algılanamadı!");
+                talepGonder('Tahsilat', { musteri: musteri, tutar: tutar, aciklama: 'Sesli Komut', tarih: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) });
             } else {
-                alert("Komut anlaşılamadı. Örn: 'Ahmet'ten 5000 lira tahsilat aldım'");
+                alert("Komut anlaşılamadı. Örnek: 'Ahmet'ten 5000 lira tahsilat aldım'");
             }
         }
 
-        function tarihOkunurYap(isoTarih) {
-            if (!isoTarih) return new Date().toLocaleString('tr-TR');
-            if (!isoTarih.includes('T')) return isoTarih;
-            let p = isoTarih.split('T');
-            let t = p[0].split('-');
-            return `${t[2]}.${t[1]}.${t[0]} ${p[1]}`;
-        }
-
-        function islemDateObjGetir(islem) {
-            if (islem && islem.isoTarih) {
-                let d = new Date(islem.isoTarih);
-                if (!isNaN(d.getTime())) return d;
-            }
-            if (islem && islem.tarih) {
-                let trMatch = String(islem.tarih).match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})(?:\s+(\d{1,2}):(\d{1,2}))?/);
-                if (trMatch) {
-                    let gun = Number(trMatch[1]);
-                    let ay = Number(trMatch[2]) - 1;
-                    let yil = Number(trMatch[3]);
-                    let saat = Number(trMatch[4] || 0);
-                    let dk = Number(trMatch[5] || 0);
-                    let d = new Date(yil, ay, gun, saat, dk);
-                    if (!isNaN(d.getTime())) return d;
-                }
-                let d2 = new Date(islem.tarih);
-                if (!isNaN(d2.getTime())) return d2;
-            }
-            return null;
-        }
-
-        function tarihInputFormatinaCevir(islem) {
-            let d = islemDateObjGetir(islem) || new Date();
-            return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-        }
-
-        function urunFiyatOtomatikDoldur(selectEl) {
-            let satir = selectEl.closest('.urun-satir');
-            if (!satir) return;
-            let secilenUrun = selectEl.value;
-            let kat = (veritabani.urunFiyatlari || {})[secilenUrun];
-            let fiyatInp = satir.querySelector('.s-fiyat');
-            if (kat && Number(kat.satis) > 0 && fiyatInp) {
-                fiyatInp.value = kat.satis;
-            }
-        }
-
+        /* --- ÜRÜN SATIRI & FİYAT KATALOĞU OTOMATİK DOLDURMA --- */
         function urunSatiriEkle() {
-            let k = document.getElementById('urunler-konteynir');
-            let d = document.createElement('div');
-            d.className = 'urun-satir';
-            let opt = '<option value="">-- Stoktaki Ürünler (Opsiyonel) --</option>';
-            for (let u in veritabani.stoklar) {
-                let kat = (veritabani.urunFiyatlari || {})[u];
-                let fiyatEtiketi = (kat && Number(kat.satis) > 0) ? ` - ${kat.satis} ₺` : '';
-                opt += `<option value="${u}">${u} (Stok: ${veritabani.stoklar[u]}${fiyatEtiketi})</option>`;
-            }
-            d.innerHTML = `<button onclick="this.parentElement.remove()" style="position:absolute;top:5px;right:8px;background:none;border:none;color:#fca5a5;font-weight:bold;cursor:pointer;">✖</button>
-                <div class="form-group"><label>Stoktan Seçin</label><select class="s-urun-sec" onchange="urunFiyatOtomatikDoldur(this)">${opt}</select></div>
-                <div class="form-group"><label>Veya Serbest Ürün Yazın</label><input type="text" class="s-urun-yeni" placeholder="Ürün adı..."></div>
-                <div style="display:flex; gap:10px;"><div class="form-group" style="flex:1;"><label>Adet</label><input type="number" step="0.01" class="s-adet" placeholder="0"></div><div class="form-group" style="flex:1;"><label>Fiyat (TL)</label><input type="number" step="0.01" class="s-fiyat" placeholder="0"></div></div>`;
-            k.appendChild(d);
+            let konteynir = document.getElementById('urunler-konteynir');
+            let katalog = veritabani.urunFiyatlari || {};
+            let urunAdlari = [...new Set([...Object.keys(veritabani.stoklar || {}), ...Object.keys(katalog)])];
+            let secenekler = '<option value="">-- Katalogdan Ürün Seçin --</option>';
+            urunAdlari.forEach(urun => {
+                let sAdet = Number((veritabani.stoklar || {})[urun] || 0);
+                let sFiyat = Number((katalog[urun] || {}).satis || 0);
+                let fiyatEtiket = sFiyat > 0 ? ` • ${sFiyat}₺` : '';
+                secenekler += `<option value="${urun}">${urun} (Stok: ${sAdet}${fiyatEtiket})</option>`;
+            });
+            secenekler += '<option value="YENI">+ Yeni Ürün Yaz...</option>';
+
+            let satirDiv = document.createElement('div');
+            satirDiv.className = 'urun-satir';
+            satirDiv.innerHTML = `
+                <button type="button" onclick="this.parentElement.remove()" style="position:absolute; top:8px; right:8px; background:rgba(239,68,68,0.2); border:1px solid rgba(248,113,113,0.4); color:#fca5a5; border-radius:6px; font-weight:bold; cursor:pointer; padding:2px 7px;">✖</button>
+                <div class="form-group">
+                    <label>Ürün / Yem</label>
+                    <select class="s-urun-sec" onchange="urunSecildiKatalog(this)">${secenekler}</select>
+                    <input type="text" class="s-urun-yeni hidden" placeholder="Yeni ürün adı..." style="margin-top:8px;">
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <div class="form-group" style="flex:1;"><label>Adet</label><input type="number" step="0.01" class="s-adet" placeholder="0" oninput="satirToplamGuncelle(this)"></div>
+                    <div class="form-group" style="flex:1;"><label>Birim Fiyat (TL)</label><input type="number" step="0.01" class="s-fiyat" placeholder="0" oninput="satirToplamGuncelle(this)"></div>
+                </div>
+                <div class="satir-alt-toplam" style="font-size:11.5px; color:#6ee7b7; text-align:right; font-weight:700;">Satır Toplamı: 0.00 ₺</div>
+            `;
+            konteynir.appendChild(satirDiv);
         }
 
-        function ozemTipDegisti() {
-            let tip = document.getElementById('ozem-islem-tipi').value;
-            if (tip === 'YemGelis') {
-                document.getElementById('ozem-yem-alanlari').classList.remove('hidden');
-                document.getElementById('ozem-odeme-alanlari').classList.add('hidden');
+        function urunSecildiKatalog(selectElem) {
+            let satir = selectElem.closest('.urun-satir');
+            let yeniInput = satir.querySelector('.s-urun-yeni');
+            let fiyatInput = satir.querySelector('.s-fiyat');
+            let val = selectElem.value;
+
+            if (val === 'YENI') {
+                yeniInput.classList.remove('hidden');
             } else {
-                document.getElementById('ozem-yem-alanlari').classList.add('hidden');
-                document.getElementById('ozem-odeme-alanlari').classList.remove('hidden');
-            }
-        }
-
-        function ozemUrunSatiriEkle() {
-            let k = document.getElementById('ozem-urunler-konteynir');
-            let d = document.createElement('div');
-            d.className = 'urun-satir';
-            d.innerHTML = `<button onclick="this.parentElement.remove(); ozemGenelToplamHesapla();" style="position:absolute;top:5px;right:8px;background:none;border:none;color:#fca5a5;font-weight:bold;cursor:pointer;">✖</button>
-                <div class="form-group"><label>Yem Cinsi / Çeşidi</label><input type="text" class="oz-urun" placeholder="Örn: Süt Yemi 19, Besi Yemi..."></div>
-                <div style="display:flex; gap:10px;"><div class="form-group" style="flex:1;"><label>Çuval / Ton</label><input type="number" step="0.01" class="oz-adet" placeholder="0" oninput="ozemGenelToplamHesapla()"></div><div class="form-group" style="flex:1;"><label>Birim Fiyat (TL)</label><input type="number" step="0.01" class="oz-fiyat" placeholder="0" oninput="ozemGenelToplamHesapla()"></div></div>`;
-            k.appendChild(d);
-        }
-
-        function ozemGenelToplamHesapla() {
-            let top = 0;
-            document.querySelectorAll('#ozem-urunler-konteynir .urun-satir').forEach(s => {
-                let a = Number(s.querySelector('.oz-adet').value);
-                let f = Number(s.querySelector('.oz-fiyat').value);
-                top += a * f;
-            });
-            document.getElementById('ozem-genel-toplam').innerText = `Toplam Yem Tutarı: ${top.toFixed(2)} ₺`;
-        }
-
-        function ozemYemTalepGonder() {
-            let tip = document.getElementById('ozem-islem-tipi').value;
-            let tarih = document.getElementById('ozem-tarih').value;
-            let not = document.getElementById('ozem-not').value;
-            if (tip === 'YemGelis') {
-                let plaka = document.getElementById('ozem-plaka').value.trim().toUpperCase();
-                let sepet = [];
-                let genelToplam = 0;
-                document.querySelectorAll('#ozem-urunler-konteynir .urun-satir').forEach(s => {
-                    let urun = s.querySelector('.oz-urun').value.trim();
-                    let adet = Number(s.querySelector('.oz-adet').value);
-                    let fiyat = Number(s.querySelector('.oz-fiyat').value);
-                    if (urun && adet > 0 && fiyat > 0) {
-                        sepet.push({ urun, adet, fiyat, toplam: adet * fiyat });
-                        genelToplam += adet * fiyat;
-                    }
-                });
-                if (!plaka || sepet.length === 0) return alert("Araç plakası ve en az 1 yem kalemi girin!");
-                veritabani.ozemYemler.unshift({ id: benzersizIdUret('ozem'), tarih: tarihOkunurYap(tarih), tip: 'YemGelis', plaka, sepet, tutar: genelToplam, not });
-                verileriKaydet();
-                alert("Yem sevkiyatı kaydedildi!");
-                goHome();
-            } else {
-                let odenen = Number(document.getElementById('ozem-odenen').value);
-                if (odenen <= 0) return alert("Ödeme tutarı girin!");
-                veritabani.ozemYemler.unshift({ id: benzersizIdUret('ozem'), tarih: tarihOkunurYap(tarih), tip: 'OdemGonderildi', plaka: '-', sepet: [], tutar: odenen, not });
-                verileriKaydet();
-                alert("Özlem Yem ödeme kaydı eklendi!");
-                goHome();
-            }
-        }
-
-        function ozemYemleriGoster() {
-            let div = document.getElementById('ozem-listesi');
-            let bakiye = 0;
-            let html = '<div style="overflow-x:auto;"><table><tr><th>Tarih</th><th>Tür / Plaka</th><th>Detay</th><th>Tutar</th></tr>';
-            (veritabani.ozemYemler || []).forEach(o => {
-                if (o.tip === 'YemGelis') {
-                    bakiye += Number(o.tutar);
-                    let detayStr = (o.sepet || []).map(x => `${x.urun} (${x.adet}x${x.fiyat}₺)`).join(', ');
-                    html += `<tr><td>${o.tarih}</td><td><span style="color:#fca5a5;">Yem Geldi</span><br><b>${o.plaka}</b></td><td>${detayStr}</td><td>+${Number(o.tutar).toFixed(2)} ₺</td></tr>`;
-                } else {
-                    bakiye -= Number(o.tutar);
-                    html += `<tr><td>${o.tarih}</td><td><span style="color:#6ee7b7;">Para Yollandı</span></td><td>${o.not || 'Ödeme'}</td><td>-${Number(o.tutar).toFixed(2)} ₺</td></tr>`;
-                }
-            });
-            html += '</table></div>';
-            document.getElementById('ozem-bakiye-tutar').innerText = `${bakiye.toFixed(2)} ₺`;
-            div.innerHTML = (veritabani.ozemYemler || []).length ? html : 'Kayıt bulunmuyor.';
-        }
-
-        function nakliyeToplamHesapla() {
-            let a = Number(document.getElementById('nak-adet').value);
-            let f = Number(document.getElementById('nak-birim-fiyat').value);
-            document.getElementById('nak-toplam-gosterge').innerText = `Toplam Tutar: ${(a * f).toFixed(2)} ₺`;
-        }
-
-        function nakliyeTalepGonder() {
-            let tarih = document.getElementById('nak-tarih').value;
-            let tur = document.getElementById('nak-tur').value;
-            let musteri = document.getElementById('nak-musteri').value.trim();
-            let plaka = document.getElementById('nak-plaka').value.trim().toUpperCase();
-            let guzergah = document.getElementById('nak-guzergah').value.trim();
-            let adet = Number(document.getElementById('nak-adet').value);
-            let birimFiyat = Number(document.getElementById('nak-birim-fiyat').value);
-            let not = document.getElementById('nak-not').value;
-            if (!plaka || !guzergah || adet <= 0 || birimFiyat <= 0) return alert("Plaka, güzergah, adet ve fiyat girin!");
-            let tutar = adet * birimFiyat;
-            veritabani.nakliyeler.unshift({ id: benzersizIdUret('nak'), tarih: tarihOkunurYap(tarih), tur, musteri, plaka, guzergah, adet, birimFiyat, tutar, not });
-
-            if (musteri) {
-                if (veritabani.borclar[musteri] === undefined) veritabani.borclar[musteri] = 0;
-                veritabani.borclar[musteri] += tutar;
-                veritabani.islemler.unshift({
-                    id: benzersizIdUret('nak_isl'),
-                    tip: 'Satış',
-                    musteri: musteri,
-                    tutar: tutar,
-                    tarih: tarihOkunurYap(tarih),
-                    isoTarih: tarih || new Date().toISOString(),
-                    aciklama: `${tur} (${plaka} - ${guzergah})`
-                });
-            }
-
-            verileriKaydet();
-            alert("Nakliye kaydedildi!");
-            goHome();
-        }
-
-        function nakliyeleriGoster() {
-            let div = document.getElementById('nakliye-listesi');
-            let karDiv = document.getElementById('arac-karlilik-listesi');
-
-            let plakaOzet = {};
-            (veritabani.nakliyeler || []).forEach(n => {
-                let p = (n.plaka || 'PLAKASIZ').trim().toUpperCase();
-                if (!plakaOzet[p]) plakaOzet[p] = { gelir: 0, gider: 0, sefer: 0 };
-                plakaOzet[p].gelir += Number(n.tutar || 0);
-                plakaOzet[p].sefer += 1;
-            });
-            (veritabani.giderler || []).forEach(g => {
-                let p = (g.plaka || '').trim().toUpperCase();
-                if (p) {
-                    if (!plakaOzet[p]) plakaOzet[p] = { gelir: 0, gider: 0, sefer: 0 };
-                    plakaOzet[p].gider += Number(g.tutar || 0);
-                }
-            });
-
-            if (karDiv) {
-                let plakalar = Object.keys(plakaOzet);
-                if (plakalar.length === 0) {
-                    karDiv.innerHTML = '<div style="font-size:12px; color:#94a3b8;">Plaka bazlı gelir veya gider kaydı yok.</div>';
-                } else {
-                    let kHtml = '<div style="overflow-x:auto;"><table><tr><th>Plaka</th><th>Sefer</th><th>Gelir</th><th>Yakıt/Masraf</th><th>Net Kâr</th></tr>';
-                    plakalar.forEach(p => {
-                        let o = plakaOzet[p];
-                        let net = o.gelir - o.gider;
-                        kHtml += `<tr>
-                            <td><b>${p}</b></td>
-                            <td>${o.sefer}</td>
-                            <td style="color:#6ee7b7;">+${o.gelir.toFixed(2)} ₺</td>
-                            <td style="color:#fca5a5;">-${o.gider.toFixed(2)} ₺</td>
-                            <td><b style="color:${net >= 0 ? '#6ee7b7' : '#fca5a5'};">${net.toFixed(2)} ₺</b></td>
-                        </tr>`;
-                    });
-                    kHtml += '</table></div>';
-                    karDiv.innerHTML = kHtml;
+                yeniInput.classList.add('hidden');
+                let kat = (veritabani.urunFiyatlari || {})[val];
+                if (kat && Number(kat.satis) > 0) {
+                    fiyatInput.value = Number(kat.satis);
+                    satirToplamGuncelle(fiyatInput);
                 }
             }
-
-            if ((veritabani.nakliyeler || []).length === 0) { div.innerHTML = "Kayıt bulunmuyor."; return; }
-            let html = '<div style="overflow-x:auto;"><table><tr><th>Tarih</th><th>Tür / Plaka</th><th>Güzergah / Cari</th><th>Tutar</th></tr>';
-            veritabani.nakliyeler.forEach(n => {
-                html += `<tr><td>${n.tarih}</td><td><b>${n.tur}</b><br>${n.plaka}</td><td>${n.guzergah}${n.musteri ? `<br><small style="color:#93c5fd;">Cari: ${n.musteri}</small>` : ''}</td><td><b>${Number(n.tutar).toFixed(2)} ₺</b></td></tr>`;
-            });
-            html += '</table></div>';
-            div.innerHTML = html;
         }
 
-        function silajBirimDegisti() {
-            let b = document.getElementById('silaj-birim').value;
-            document.getElementById('silaj-miktar-label').innerText = `Miktar (${b})`;
-            document.getElementById('silaj-fiyat-label').innerText = `${b} Fiyatı (TL)`;
-        }
-
-        function silajToplamHesapla() {
-            let m = Number(document.getElementById('silaj-miktar').value);
-            let f = Number(document.getElementById('silaj-fiyat').value);
-            let stopajOran = Number(document.getElementById('silaj-stopaj')?.value || 0);
-            let brut = m * f;
-            let kesinti = brut * (stopajOran / 100);
-            let net = brut - kesinti;
-            document.getElementById('silaj-toplam').innerText = `Brüt: ${brut.toFixed(2)} ₺ | Stopaj: -${kesinti.toFixed(2)} ₺ | Net: ${net.toFixed(2)} ₺`;
-        }
-
-        function tarlaBirimDegisti() {
-            let b = document.getElementById('tarla-birim').value;
-            document.getElementById('tarla-miktar-label').innerText = `Miktar (${b})`;
-            document.getElementById('tarla-fiyat-label').innerText = `${b} Fiyatı (TL)`;
-        }
-
-        function tarlaToplamHesapla() {
-            let m = Number(document.getElementById('tarla-miktar').value);
-            let f = Number(document.getElementById('tarla-fiyat').value);
-            document.getElementById('tarla-toplam').innerText = `Biçim Ücreti: ${(m * f).toFixed(2)} ₺`;
+        function satirToplamGuncelle(el) {
+            let satir = el.closest('.urun-satir');
+            let a = Number(satir.querySelector('.s-adet')?.value || 0);
+            let f = Number(satir.querySelector('.s-fiyat')?.value || 0);
+            let alt = satir.querySelector('.satir-alt-toplam');
+            if (alt) alt.innerText = `Satır Toplamı: ${(a * f).toLocaleString('tr-TR', { minimumFractionDigits: 2 })} ₺`;
         }
 
         function talepGonder(tip, data) {
-            let talepObj = { id: benzersizIdUret('talep'), tip: tip, durum: 'Bekliyor' };
+            let islemTarihi = data.tarih ? data.tarih.replace('T', ' ') : new Date().toLocaleString('tr-TR');
             if (tip === 'Satış') {
-                if (!data.musteri) return alert('Müşteri adını yazın!');
-                let sepet = [];
-                let genelToplam = 0;
-                document.querySelectorAll('#urunler-konteynir .urun-satir').forEach(s => {
-                    let u = s.querySelector('.s-urun-yeni').value.trim() || s.querySelector('.s-urun-sec').value;
-                    let a = Number(s.querySelector('.s-adet').value);
-                    let f = Number(s.querySelector('.s-fiyat').value);
-                    if (u && a > 0 && f > 0) {
-                        sepet.push({ urun: u, adet: a, fiyat: f, toplam: a * f });
-                        genelToplam += (a * f);
-                    }
-                });
-                if (sepet.length === 0) return alert('Sepete en az 1 ürün ekleyin!');
-                talepObj.musteri = data.musteri;
-                talepObj.tarih = data.tarih;
-                talepObj.sepet = sepet;
-                talepObj.genelToplam = genelToplam;
-                talepObj.pesin = Number(data.pesin) || 0;
-                talepObj.kanal = data.kanal || 'Nakit (Kasa)';
-                talepObj.vade = data.vade || '';
-                talepObj.belgeFoto = data.belgeFoto || '';
-                talepObj.not = data.not;
+                if (!data.musteri) return alert('Lütfen müşteri adını girin!');
+                let satirlar = document.querySelectorAll('#urunler-konteynir .urun-satir');
+                let sepet = []; let genelToplam = 0;
+                for (let s of satirlar) {
+                    let secilen = s.querySelector('.s-urun-sec').value;
+                    let urunAdi = secilen === 'YENI' ? s.querySelector('.s-urun-yeni').value.trim() : secilen;
+                    let adet = Number(s.querySelector('.s-adet').value);
+                    let fiyat = Number(s.querySelector('.s-fiyat').value);
+                    if (!urunAdi || adet <= 0 || fiyat <= 0) return alert('Tüm ürün bilgilerini eksiksiz girin!');
+                    let toplam = adet * fiyat; genelToplam += toplam;
+                    sepet.push({ urun: urunAdi, adet, fiyat, toplam });
+                }
+                if (sepet.length === 0) return alert('En az bir ürün eklemelisiniz!');
+                let talepObj = {
+                    id: benzersizIdUret('talep'),
+                    tip,
+                    durum: 'Bekliyor',
+                    musteri: data.musteri,
+                    tarih: islemTarihi,
+                    sepet,
+                    genelToplam,
+                    pesin: Number(data.pesin) || 0,
+                    kanal: data.kanal || 'Nakit (Kasa)',
+                    vadeTarihi: data.vade || '',
+                    belgeFoto: data.belgeFoto || '',
+                    not: data.not || ''
+                };
                 veritabani.bekleyenler.push(talepObj);
                 verileriKaydet();
-                bekleyenleriGoster();
-                alert('Satış Onaya Gönderildi!');
-                goHome();
-            } else if (tip === 'Tahsilat') {
-                if (!data.musteri || data.tutar <= 0) return alert('Müşteri ve tutar girin!');
-                talepObj.islemTipi = data.islemTipi || 'Tahsilat';
-                talepObj.musteri = data.musteri;
-                talepObj.tutar = Number(data.tutar);
-                talepObj.kanal = data.kanal || 'Nakit (Kasa)';
-                talepObj.tarih = data.tarih;
-                talepObj.aciklama = data.aciklama;
-                veritabani.bekleyenler.push(talepObj);
-                verileriKaydet();
-                bekleyenleriGoster();
-                alert('Kayıt Onaya Gönderildi!');
+                alert('Satış talebi Onay Bekleyenler listesine eklendi!');
+                document.getElementById('s-musteri').value = ''; document.getElementById('s-pesin').value = ''; document.getElementById('s-not').value = ''; document.getElementById('s-vade').value = '';
+                geciciBelgeFotolar.satis = '';
+                document.getElementById('s-belge-onizleme').innerHTML = '';
                 goHome();
             } else if (tip === 'StokEkle') {
-                if (!data.urun) return alert('Ürün adını girin!');
-                let miktar = Number(data.miktar) || 0;
-                if (miktar < 0) return alert('Miktar negatif olamaz!');
-                if (miktar > 0) {
-                    veritabani.stoklar[data.urun] = (veritabani.stoklar[data.urun] || 0) + miktar;
-                } else if (veritabani.stoklar[data.urun] === undefined) {
-                    veritabani.stoklar[data.urun] = 0;
-                }
-                if (data.kritik !== '' && data.kritik !== undefined) {
-                    veritabani.kritikStok[data.urun] = Number(data.kritik) || 5;
-                } else if (veritabani.kritikStok[data.urun] === undefined) {
-                    veritabani.kritikStok[data.urun] = 5;
-                }
-                let mevcutKat = veritabani.urunFiyatlari[data.urun] || { alis: 0, satis: 0, portalGizli: false };
-                veritabani.urunFiyatlari[data.urun] = {
-                    alis: data.alisFiyat !== '' && data.alisFiyat !== undefined ? Number(data.alisFiyat) : mevcutKat.alis,
-                    satis: data.satisFiyat !== '' && data.satisFiyat !== undefined ? Number(data.satisFiyat) : mevcutKat.satis,
+                let urun = data.urun; let miktar = Number(data.miktar); let kritik = Number(data.kritik) || 5;
+                let alisFiyat = Number(data.alisFiyat || 0);
+                let satisFiyat = Number(data.satisFiyat || 0);
+                if (!urun || (miktar <= 0 && alisFiyat <= 0 && satisFiyat <= 0)) return alert('Ürün adı ve miktar/fiyat girin!');
+                if (miktar > 0) veritabani.stoklar[urun] = (veritabani.stoklar[urun] || 0) + miktar;
+                else if (veritabani.stoklar[urun] === undefined) veritabani.stoklar[urun] = 0;
+
+                veritabani.kritikStok[urun] = kritik;
+                let mevcutKat = veritabani.urunFiyatlari[urun] || { alis: 0, satis: 0, portalGizli: false };
+                veritabani.urunFiyatlari[urun] = {
+                    alis: alisFiyat > 0 ? alisFiyat : mevcutKat.alis,
+                    satis: satisFiyat > 0 ? satisFiyat : mevcutKat.satis,
                     portalGizli: mevcutKat.portalGizli === true
                 };
+
+                veritabani.islemler.unshift({
+                    id: benzersizIdUret('stok'),
+                    tip: 'Stok Girişi',
+                    urun: urun,
+                    adet: miktar,
+                    tutar: miktar * (alisFiyat || satisFiyat || 0),
+                    tarih: new Date().toLocaleString('tr-TR'),
+                    isoTarih: new Date().toISOString(),
+                    musteri: '-',
+                    aciklama: data.not || `Stok & Fiyat Güncelleme (Satış: ${veritabani.urunFiyatlari[urun].satis}₺)`
+                });
                 verileriKaydet();
                 b2bKatalogSenkronizeEt();
-                alert('Stok & Katalog Fiyatı Kaydedildi!');
-                document.getElementById('g-urun').value = '';
-                document.getElementById('g-miktar').value = '';
-                document.getElementById('g-alis-fiyat').value = '';
-                document.getElementById('g-satis-fiyat').value = '';
-                document.getElementById('g-not').value = '';
+                alert('Stok ve fiyat kataloğu başarıyla kaydedildi!');
+                document.getElementById('g-urun').value = ''; document.getElementById('g-miktar').value = ''; document.getElementById('g-alis-fiyat').value = ''; document.getElementById('g-satis-fiyat').value = ''; document.getElementById('g-not').value = '';
+                goHome();
+            } else if (tip === 'Tahsilat') {
+                let musteri = data.musteri; let tutar = Number(data.tutar);
+                if (!musteri || tutar <= 0) return alert('Müşteri ve tutar girin!');
+                let talepObj = {
+                    id: benzersizIdUret('talep'),
+                    tip: data.islemTipi || 'Tahsilat',
+                    durum: 'Bekliyor',
+                    musteri: musteri,
+                    tutar: tutar,
+                    kanal: data.kanal || 'Nakit (Kasa)',
+                    tarih: islemTarihi,
+                    aciklama: data.aciklama || ''
+                };
+                veritabani.bekleyenler.push(talepObj);
+                verileriKaydet();
+                alert(`${talepObj.tip} talebi Onay Bekleyenler listesine eklendi!`);
+                document.getElementById('t-musteri').value = ''; document.getElementById('t-tutar').value = ''; document.getElementById('t-aciklama').value = '';
                 goHome();
             } else if (tip === 'HayvanEkle') {
-                if (!data.kupe) return alert('Küpe numarası girin!');
-                veritabani.hayvanlar.unshift(data);
-                verileriKaydet();
-                alert('Hayvan kaydedildi!');
-                goHome();
+                if (!data.kupe || !data.cins) return alert('Küpe ve cins girin!');
+                veritabani.hayvanlar.push({ id: benzersizIdUret('hayvan'), kupe: data.kupe, cins: data.cins, tarih: data.tarih, not: data.not });
+                verileriKaydet(); alert('Hayvan kaydedildi!'); hayvanlariGoster();
+                document.getElementById('h-kupe').value = ''; document.getElementById('h-cins').value = ''; document.getElementById('h-asi').value = '';
             } else if (tip === 'Gider') {
-                if (!data.tur || data.tutar <= 0) return alert('Gider türü ve tutar girin!');
-                veritabani.giderler.unshift({ id: benzersizIdUret('gider'), tarih: tarihOkunurYap(data.tarih), tur: data.tur, plaka: data.plaka || '', tutar: Number(data.tutar), kanal: data.kanal || 'Nakit (Kasa)', aciklama: data.aciklama });
-                verileriKaydet();
-                alert('Gider kaydedildi!');
-                goHome();
+                if (!data.tur || !data.tutar) return alert('Gider türü ve tutar girin!');
+                veritabani.giderler.unshift({
+                    id: benzersizIdUret('gider'),
+                    tarih: islemTarihi,
+                    tur: data.tur,
+                    plaka: data.plaka || '',
+                    tutar: Number(data.tutar),
+                    kanal: data.kanal || 'Nakit (Kasa)',
+                    aciklama: data.aciklama || ''
+                });
+                verileriKaydet(); alert('Gider kaydedildi!'); giderleriGoster();
+                document.getElementById('gider-tur').value = ''; document.getElementById('gider-plaka').value = ''; document.getElementById('gider-tutar').value = ''; document.getElementById('gider-aciklama').value = '';
             } else if (tip === 'Silaj') {
-                if (!data.sahip || data.miktar <= 0 || data.fiyat <= 0) return alert('Tarla sahibi, miktar ve fiyat girin!');
-                let brut = Number(data.miktar) * Number(data.fiyat);
-                let stopajOran = Number(data.stopaj || 0);
-                let stopajTutar = brut * (stopajOran / 100);
-                let tutar = brut - stopajTutar;
-                let odenen = Number(data.odenen) || 0;
-                let kalan = tutar - odenen;
-                let okunurTarih = tarihOkunurYap(data.tarih);
-                veritabani.silajlar.unshift({ id: benzersizIdUret('silaj'), tarih: okunurTarih, sahip: data.sahip, tarla: data.tarla, birim: data.birim, miktar: Number(data.miktar), fiyat: Number(data.fiyat), brut: brut, stopajOran: stopajOran, tutar: tutar, odenen: odenen, kalan: kalan, belgeFoto: data.belgeFoto || '', not: data.not });
-                if (veritabani.borclar[data.sahip] === undefined) veritabani.borclar[data.sahip] = 0;
-                veritabani.borclar[data.sahip] -= kalan;
-                veritabani.islemler.unshift({ id: benzersizIdUret('isl'), tip: 'Silaj Alımı', musteri: data.sahip, tutar: tutar, tarih: okunurTarih, isoTarih: data.tarih || new Date().toISOString(), belgeFoto: data.belgeFoto || '', aciklama: `${data.tarla || ''} (${data.miktar} ${data.birim}${stopajOran > 0 ? `, %${stopajOran} stopaj düşüldü` : ''})` });
-                if (odenen > 0) veritabani.islemler.unshift({ id: benzersizIdUret('isl'), tip: 'Ödeme Yapıldı', musteri: data.sahip, tutar: odenen, kanal: 'Nakit (Kasa)', tarih: okunurTarih, isoTarih: data.tarih || new Date().toISOString(), aciklama: 'Silaj Peşinat Ödemesi' });
-                verileriKaydet();
-                alert('Silaj alımı kaydedildi!');
-                goHome();
+                if (!data.sahip || !data.miktar || !data.fiyat) return alert('Lütfen çiftçi, miktar ve fiyat bilgilerini girin!');
+                let miktar = Number(data.miktar); let fiyat = Number(data.fiyat); let stopajOran = Number(data.stopaj || 0);
+                let brutToplam = miktar * fiyat;
+                let stopajKesinti = brutToplam * (stopajOran / 100);
+                let toplam = brutToplam - stopajKesinti;
+                let odenen = Number(data.odenen) || 0; let kalan = toplam - odenen;
+                veritabani.silajlar.unshift({ id: benzersizIdUret('silaj'), tarih: islemTarihi, sahip: data.sahip, tarla: data.tarla || '-', birim: data.birim || 'Ton', miktar, fiyat, stopajOran, toplam, odenen, kalan, belgeFoto: data.belgeFoto || '', not: data.not || '' });
+                if (kalan > 0) { veritabani.borclar[data.sahip] = (veritabani.borclar[data.sahip] || 0) - kalan; }
+                veritabani.islemler.unshift({ id: benzersizIdUret('silaj_isl'), tip: 'Silaj Alımı', musteri: data.sahip, urun: `${miktar} ${data.birim || 'Ton'} Silaj`, adet: miktar, tutar: toplam, tarih: islemTarihi, belgeFoto: data.belgeFoto || '', aciklama: `Tarla: ${data.tarla || '-'} ${stopajOran > 0 ? `(%${stopajOran} Stopaj düşüldü)` : ''} (Ödenen: ${odenen}₺, Kalan Borcumuz: ${kalan}₺)` });
+                verileriKaydet(); alert('Silaj alımı doğrudan kaydedildi!'); silajlariGoster();
+                document.getElementById('silaj-sahip').value = ''; document.getElementById('silaj-tarla').value = ''; document.getElementById('silaj-miktar').value = ''; document.getElementById('silaj-fiyat').value = ''; document.getElementById('silaj-odenen').value = ''; document.getElementById('silaj-not').value = '';
+                geciciBelgeFotolar.silaj = ''; document.getElementById('silaj-belge-onizleme').innerHTML = '';
             } else if (tip === 'Tarla') {
-                if (!data.sahip || data.miktar <= 0 || data.fiyat <= 0) return alert('Tarla sahibi, miktar ve fiyat girin!');
-                let tutar = Number(data.miktar) * Number(data.fiyat);
-                let alinan = Number(data.alinan) || 0;
-                let kalan = tutar - alinan;
-                let okunurTarih = tarihOkunurYap(data.tarih);
-                veritabani.bicilenTarlalar.unshift({ id: benzersizIdUret('tarla'), tarih: okunurTarih, sahip: data.sahip, konum: data.konum, birim: data.birim, miktar: Number(data.miktar), fiyat: Number(data.fiyat), tutar: tutar, alinan: alinan, kalan: kalan, not: data.not });
-                if (veritabani.borclar[data.sahip] === undefined) veritabani.borclar[data.sahip] = 0;
-                veritabani.borclar[data.sahip] += kalan;
-                veritabani.islemler.unshift({ id: benzersizIdUret('isl'), tip: 'Tarla Biçimi', musteri: data.sahip, tutar: tutar, tarih: okunurTarih, isoTarih: data.tarih || new Date().toISOString(), aciklama: `${data.konum || ''} (${data.miktar} ${data.birim})` });
-                if (alinan > 0) veritabani.islemler.unshift({ id: benzersizIdUret('isl'), tip: 'Tahsilat', musteri: data.sahip, tutar: alinan, kanal: 'Nakit (Kasa)', tarih: okunurTarih, isoTarih: data.tarih || new Date().toISOString(), aciklama: 'Tarla Biçimi Peşinatı' });
-                verileriKaydet();
-                alert('Biçilen tarla kaydedildi!');
-                goHome();
+                if (!data.sahip || !data.miktar || !data.fiyat) return alert('Lütfen müşteri, miktar ve fiyat bilgilerini girin!');
+                let miktar = Number(data.miktar); let fiyat = Number(data.fiyat); let toplam = miktar * fiyat; let alinan = Number(data.alinan) || 0; let kalan = toplam - alinan;
+                veritabani.bicilenTarlalar.unshift({ id: benzersizIdUret('tarla'), tarih: islemTarihi, sahip: data.sahip, konum: data.konum || '-', birim: data.birim || 'Dönüm', miktar, fiyat, toplam, alinan, kalan, not: data.not || '' });
+                if (kalan > 0) { veritabani.borclar[data.sahip] = (veritabani.borclar[data.sahip] || 0) + kalan; }
+                veritabani.islemler.unshift({ id: benzersizIdUret('tarla_isl'), tip: 'Tarla Biçimi', musteri: data.sahip, urun: `${miktar} ${data.birim || 'Dönüm'} Tarla Biçimi`, adet: miktar, tutar: toplam, tarih: islemTarihi, aciklama: `Tarla: ${data.konum || '-'} (Alınan: ${alinan}₺, Kalan Borcu: ${kalan}₺)` });
+                verileriKaydet(); alert('Biçilen tarla doğrudan kaydedildi!'); tarlalariGoster();
+                document.getElementById('tarla-sahip').value = ''; document.getElementById('tarla-konum').value = ''; document.getElementById('tarla-miktar').value = ''; document.getElementById('tarla-fiyat').value = ''; document.getElementById('tarla-alinan').value = ''; document.getElementById('tarla-not').value = '';
             }
         }
 
         function bekleyenleriGoster() {
-            let listeDiv = document.getElementById('onay-listesi');
+            let liste = document.getElementById('onay-listesi');
             let badge = document.getElementById('menu-badge');
             let menuAciklama = document.getElementById('menu-onay-aciklama');
             let bekleyenSayisi = (veritabani.bekleyenler || []).length;
+
+            if (menuAciklama) menuAciklama.innerText = `Bekleyen liste (${bekleyenSayisi})`;
+
             if (bekleyenSayisi > 0) {
                 badge.innerText = bekleyenSayisi;
                 badge.classList.remove('hidden');
             } else {
                 badge.classList.add('hidden');
-            }
-            if (menuAciklama) menuAciklama.innerText = `Bekleyen liste (${bekleyenSayisi})`;
-            if (bekleyenSayisi === 0) {
-                listeDiv.innerHTML = 'Bekleyen talep bulunmuyor.';
+                liste.innerHTML = 'Bekleyen talep bulunmuyor.';
                 return;
             }
+
             let html = '';
-            veritabani.bekleyenler.forEach((talep, idx) => {
-                let b2bEtiketi = talep.kanal === 'B2B Müşteri Portalı' ? '<span style="background:#065f46; color:#6ee7b7; padding:2px 7px; border-radius:6px; font-size:11px; margin-left:6px;">🛒 Müşteri Portalı</span>' : '';
+            veritabani.bekleyenler.forEach((talep, index) => {
+                let detay = '';
+                let b2bRozet = (talep.kanal === 'B2B Müşteri Portalı') ? `<span style="background:rgba(16,185,129,0.2); color:#6ee7b7; border:1px solid rgba(52,211,153,0.4); padding:2px 6px; border-radius:4px; font-size:10px; margin-left:6px;">🔗 Online Müşteri Siparişi</span>` : '';
                 if (talep.tip === 'Satış') {
-                    let sTxt = (talep.sepet || []).map(x => `${x.urun} (${x.adet}x${x.fiyat}₺)`).join(', ');
-                    html += `<div class="onay-karti"><b>🛒 SATIŞ (${talep.musteri})</b>${b2bEtiketi}<br><b>Ürünler:</b> ${sTxt}<br><b>Toplam:</b> ${Number(talep.genelToplam).toFixed(2)} ₺ | <b>Peşin:</b> ${Number(talep.pesin).toFixed(2)} ₺ (${talep.kanal || 'Nakit'})<br>${talep.not ? `<small style="color:#94a3b8;">Not: ${talep.not}</small><br>` : ''}<div style="margin-top:8px; display:flex; gap:8px;"><button class="btn-green" onclick="talepOnayla(${idx})" style="margin-top:0; flex:1;">Onayla ✅</button><button class="btn-danger" onclick="talepReddet(${idx})">Reddet ❌</button></div></div>`;
+                    let urunListesi = (talep.sepet || []).map(u => `${u.urun} (${u.adet} x ${u.fiyat}₺)`).join(', ');
+                    detay = `<b>Müşteri:</b> ${talep.musteri}${b2bRozet}<br><b>Ürünler:</b> ${urunListesi}<br><b>Toplam:</b> ${Number(talep.genelToplam || 0).toFixed(2)} ₺ | <b>Peşin:</b> ${Number(talep.pesin || 0).toFixed(2)} ₺ (${talep.kanal || 'Nakit'})<br>${talep.vadeTarihi ? `<b>Vade:</b> ${talep.vadeTarihi}<br>` : ''}<small style="color:#94a3b8;">${talep.tarih} ${talep.not ? '| ' + talep.not : ''}</small>`;
                 } else {
-                    let hareketAdi = talep.islemTipi || 'Tahsilat';
-                    html += `<div class="onay-karti"><b>💰 ${hareketAdi.toUpperCase()} (${talep.musteri})</b><br><b>Tutar:</b> ${Number(talep.tutar).toFixed(2)} ₺ (${talep.kanal || 'Nakit'})<br><div style="margin-top:8px; display:flex; gap:8px;"><button class="btn-green" onclick="talepOnayla(${idx})" style="margin-top:0; flex:1;">Onayla ✅</button><button class="btn-danger" onclick="talepReddet(${idx})">Reddet ❌</button></div></div>`;
+                    detay = `<b>Müşteri:</b> ${talep.musteri}<br><b>Tutar:</b> ${Number(talep.tutar || 0).toFixed(2)} ₺ (${talep.kanal || 'Nakit'})<br><small style="color:#94a3b8;">${talep.tarih} ${talep.aciklama ? '| ' + talep.aciklama : ''}</small>`;
                 }
+                html += `<div class="onay-karti">
+                    <div style="font-size:11px; color:#60a5fa; font-weight:bold; margin-bottom:4px;">📌 ${talep.tip.toUpperCase()} TALEBİ</div>
+                    <div style="font-size:13px; margin-bottom:10px; line-height:1.45;">${detay}</div>
+                    <div style="display:flex; gap:8px;">
+                        <button class="btn-green" style="margin-top:0;" onclick="talebiOnayla(${index})">✅ Onayla</button>
+                        <button class="btn-danger" style="padding:10px 14px;" onclick="talebiReddet(${index})">❌ Reddet</button>
+                    </div>
+                </div>`;
             });
-            listeDiv.innerHTML = html;
+            liste.innerHTML = html;
         }
 
-        function talepOnayla(index) {
-            let t = veritabani.bekleyenler[index];
-            if (!t) return;
-            let okunurTarih = tarihOkunurYap(t.tarih);
-            let isoTarih = t.tarih || new Date().toISOString();
-            if (veritabani.borclar[t.musteri] === undefined) veritabani.borclar[t.musteri] = 0;
+        function talebiOnayla(index) {
+            let talep = veritabani.bekleyenler[index];
+            if (!talep) return;
+            let onayZamani = talep.tarih || new Date().toLocaleString('tr-TR');
 
-            if (t.tip === 'Satış') {
-                (t.sepet || []).forEach(u => {
-                    if (veritabani.stoklar[u.urun] !== undefined) veritabani.stoklar[u.urun] -= Number(u.adet);
-                });
-                let kalan = Number(t.genelToplam) - Number(t.pesin);
-                veritabani.borclar[t.musteri] += kalan;
-                let aciklamaStr = (t.sepet || []).map(x => `${x.urun} (${x.adet}x${x.fiyat}₺)`).join(', ') + (t.not ? ` | Not: ${t.not}` : '');
-                veritabani.islemler.unshift({
-                    id: benzersizIdUret('isl'),
-                    tip: 'Satış',
-                    musteri: t.musteri,
-                    tutar: Number(t.genelToplam),
-                    kanal: t.kanal || 'Vadeli / Açık Hesap',
-                    vadeTarihi: t.vade || '',
-                    belgeFoto: t.belgeFoto || '',
-                    tarih: okunurTarih,
-                    isoTarih: isoTarih,
-                    aciklama: aciklamaStr
-                });
-                if (Number(t.pesin) > 0) {
+            if (talep.tip === 'Satış') {
+                (talep.sepet || []).forEach(u => {
+                    if (veritabani.stoklar[u.urun] !== undefined) veritabani.stoklar[u.urun] = Math.max(0, veritabani.stoklar[u.urun] - u.adet);
                     veritabani.islemler.unshift({
-                        id: benzersizIdUret('isl'),
-                        tip: 'Tahsilat',
-                        musteri: t.musteri,
-                        tutar: Number(t.pesin),
-                        kanal: t.kanal || 'Nakit (Kasa)',
-                        tarih: okunurTarih,
-                        isoTarih: isoTarih,
-                        aciklama: 'Satış Peşinatı'
+                        id: benzersizIdUret('satis'),
+                        tip: 'Satış',
+                        musteri: talep.musteri,
+                        urun: u.urun,
+                        adet: u.adet,
+                        tutar: u.toplam,
+                        kanal: talep.kanal || 'Nakit (Kasa)',
+                        vadeTarihi: talep.vadeTarihi || '',
+                        belgeFoto: talep.belgeFoto || '',
+                        tarih: onayZamani,
+                        isoTarih: new Date().toISOString(),
+                        aciklama: talep.not || ''
+                    });
+                });
+                let kalanBorc = Number(talep.genelToplam || 0) - Number(talep.pesin || 0);
+                veritabani.borclar[talep.musteri] = (veritabani.borclar[talep.musteri] || 0) + kalanBorc;
+                if (Number(talep.pesin) > 0) {
+                    veritabani.islemler.unshift({
+                        id: benzersizIdUret('pesin'),
+                        tip: 'Satış (Peşinat)',
+                        musteri: talep.musteri,
+                        urun: 'Satış Peşinatı',
+                        adet: 1,
+                        tutar: Number(talep.pesin),
+                        kanal: talep.kanal || 'Nakit (Kasa)',
+                        tarih: onayZamani,
+                        isoTarih: new Date().toISOString(),
+                        aciklama: 'Peşinat'
                     });
                 }
-            } else {
-                let hareketTipi = t.islemTipi || 'Tahsilat';
-                if (hareketTipi === 'Ödeme Yapıldı') {
-                    veritabani.borclar[t.musteri] += Number(t.tutar);
-                } else {
-                    veritabani.borclar[t.musteri] -= Number(t.tutar);
-                }
+            } else if (talep.tip === 'Tahsilat' || talep.tip === 'İade / İskonto') {
+                veritabani.borclar[talep.musteri] = (veritabani.borclar[talep.musteri] || 0) - Number(talep.tutar);
                 veritabani.islemler.unshift({
-                    id: benzersizIdUret('isl'),
-                    tip: hareketTipi,
-                    musteri: t.musteri,
-                    tutar: Number(t.tutar),
-                    kanal: t.kanal || 'Nakit (Kasa)',
-                    tarih: okunurTarih,
-                    isoTarih: isoTarih,
-                    aciklama: t.aciklama || hareketTipi
+                    id: benzersizIdUret('tahsilat'),
+                    tip: talep.tip,
+                    musteri: talep.musteri,
+                    tutar: Number(talep.tutar),
+                    kanal: talep.kanal || 'Nakit (Kasa)',
+                    tarih: onayZamani,
+                    isoTarih: new Date().toISOString(),
+                    aciklama: talep.aciklama || ''
+                });
+            } else if (talep.tip === 'Ödeme Yapıldı') {
+                veritabani.borclar[talep.musteri] = (veritabani.borclar[talep.musteri] || 0) + Number(talep.tutar);
+                veritabani.islemler.unshift({
+                    id: benzersizIdUret('odeme'),
+                    tip: 'Ödeme Yapıldı',
+                    musteri: talep.musteri,
+                    tutar: Number(talep.tutar),
+                    kanal: talep.kanal || 'Nakit (Kasa)',
+                    tarih: onayZamani,
+                    isoTarih: new Date().toISOString(),
+                    aciklama: talep.aciklama || ''
                 });
             }
+
             veritabani.bekleyenler.splice(index, 1);
             verileriKaydet();
             b2bKatalogSenkronizeEt();
+            musteriListesiniGuncelle();
             ekranlariYenile();
-            alert('Onaylandı!');
+            alert('Talep onaylandı ve kayıtlara işlendi!');
         }
 
-        function talepReddet(index) {
-            if (confirm('Reddetmek istediğinize emin misiniz?')) {
-                veritabani.bekleyenler.splice(index, 1);
-                verileriKaydet();
-                bekleyenleriGoster();
-            }
+        function talebiReddet(index) {
+            if (!confirm('Bu talep reddedilip silinsin mi?')) return;
+            veritabani.bekleyenler.splice(index, 1);
+            verileriKaydet();
+            bekleyenleriGoster();
         }
 
-        /* --- 6. STOK & KATALOG DÜZENLEME VE PORTAL GİZLEME --- */
+        function borclariListele() {
+            let arama = document.getElementById('borc-arama').value.toLowerCase();
+            let listeDiv = document.getElementById('borc-detay-listesi');
+            let borclar = veritabani.borclar || {};
+            let kisiler = Object.keys(borclar).filter(k => k.toLowerCase().includes(arama));
+            if (kisiler.length === 0) { listeDiv.innerHTML = 'Kayıtlı kişi bulunamadı.'; return; }
+
+            let html = '<div style="overflow-x:auto;"><table><tr><th>Müşteri / Kişi</th><th>Durum</th><th>Bakiye</th><th>İşlemler</th></tr>';
+            kisiler.forEach(k => {
+                let b = Number(borclar[k]);
+                let durum = b > 0 ? '<span style="color:#fca5a5;">Borçlu</span>' : (b < 0 ? '<span style="color:#6ee7b7;">Alacaklı (Biz Borçluyuz)</span>' : '<span style="color:#94a3b8;">Kapalı</span>');
+                let kart = (veritabani.cariKartlar || {})[k] || {};
+                let araBtn = kart.tel ? `<a href="tel:${kart.tel.replace(/\s+/g, '')}" class="btn-call">📞 Ara</a>` : '';
+                html += `<tr>
+                    <td><b>${k}</b>${kart.tel ? `<br><small style="color:#94a3b8;">${kart.tel}</small>` : ''}</td>
+                    <td>${durum}</td>
+                    <td><b>${Math.abs(b).toFixed(2)} ₺</b></td>
+                    <td>
+                        <div class="satir-aksiyon-grubu">
+                            <button type="button" class="btn-secondary" onclick="musteriFisiAc('${k.replace(/'/g, "\\'")}')">🧾 Fiş / Ekstre</button>
+                            ${araBtn}
+                            <button type="button" class="btn-excel" onclick="tekCariExcelIndir('${k.replace(/'/g, "\\'")}')">📊 Excel</button>
+                        </div>
+                    </td>
+                </tr>`;
+            });
+            html += '</table></div>';
+            listeDiv.innerHTML = html;
+        }
+
+        /* --- EXCEL DIŞA AKTARIM FONKSİYONLARI --- */
+        function tumCarilerExcelIndir() {
+            if (typeof XLSX === 'undefined') return alert('Excel kütüphanesi yüklenemedi.');
+            let satirlar = Object.entries(veritabani.borclar || {}).map(([ad, b]) => {
+                let kart = (veritabani.cariKartlar || {})[ad] || {};
+                let bakiye = Number(b || 0);
+                return {
+                    'Cari Adı': ad,
+                    'Grup': kart.grup || 'Müşteri',
+                    'Telefon': kart.tel || '',
+                    'VKN/TCKN': kart.vkn || '',
+                    'Kredi Limiti (TL)': Number(kart.limit || 0),
+                    'Durum': bakiye > 0 ? 'Borçlu' : (bakiye < 0 ? 'Alacaklı' : 'Kapalı'),
+                    'Net Bakiye (TL)': bakiye,
+                    'Adres / Not': kart.adres || ''
+                };
+            });
+            let ws = XLSX.utils.json_to_sheet(satirlar);
+            let wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Cari Bakiyeler');
+            XLSX.writeFile(wb, `Cari_Bakiyeler_${new Date().toISOString().split('T')[0]}.xlsx`);
+        }
+
+        function tekCariExcelIndir(musteriAdi) {
+            if (typeof XLSX === 'undefined') return alert('Excel kütüphanesi yüklenemedi.');
+            let hareketler = (veritabani.islemler || []).filter(i => i.musteri === musteriAdi);
+            let satirlar = hareketler.map(h => ({
+                'Tarih': h.tarih,
+                'İşlem Türü': h.tip,
+                'Ürün / Hizmet': h.urun || h.tip,
+                'Miktar': h.adet || 1,
+                'Tutar (TL)': Number(h.tutar || 0),
+                'Ödeme Kanalı': h.kanal || '-',
+                'Açıklama': h.aciklama || ''
+            }));
+            let ws = XLSX.utils.json_to_sheet(satirlar.length ? satirlar : [{ 'Bilgi': 'Hareket bulunamadı' }]);
+            let wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Cari Ekstre');
+            XLSX.writeFile(wb, `${musteriAdi.replace(/\s+/g, '_')}_Ekstre.xlsx`);
+        }
+
+        function tumIslemlerExcelIndir() {
+            if (typeof XLSX === 'undefined') return alert('Excel kütüphanesi yüklenemedi.');
+            let satirlar = (veritabani.islemler || []).map(i => ({
+                'Tarih': i.tarih,
+                'İşlem Türü': i.tip,
+                'Müşteri / Cari': i.musteri || '-',
+                'Ürün / Detay': i.urun || i.tip,
+                'Adet': i.adet || 1,
+                'Tutar (TL)': Number(i.tutar || 0),
+                'Kanal': i.kanal || '-',
+                'Açıklama': i.aciklama || ''
+            }));
+            let ws = XLSX.utils.json_to_sheet(satirlar);
+            let wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'İşlem Geçmişi');
+            XLSX.writeFile(wb, `Islem_Gecmisi_${new Date().toISOString().split('T')[0]}.xlsx`);
+        }
+
+        /* --- STOK & KATALOG DÜZENLEME --- */
+        function stoklariGoster() {
+            let div = document.getElementById('stok-listesi');
+            let stoklar = veritabani.stoklar || {};
+            let kritik = veritabani.kritikStok || {};
+            let katalog = veritabani.urunFiyatlari || {};
+            let urunler = [...new Set([...Object.keys(stoklar), ...Object.keys(katalog)])];
+            if (urunler.length === 0) { div.innerHTML = 'Stokta veya katalogda ürün bulunmuyor.'; return; }
+
+            let html = '<div style="overflow-x:auto;"><table><tr><th>Ürün / Yem</th><th>Stok</th><th>Alış / Satış</th><th>B2B Portal</th><th>İşlem</th></tr>';
+            urunler.forEach(u => {
+                let adet = Number(stoklar[u] || 0);
+                let sinir = Number(kritik[u] || 5);
+                let kat = katalog[u] || { alis: 0, satis: 0, portalGizli: false };
+                let uyari = adet <= sinir ? ' <span style="color:#fca5a5;">(⚠️ Kritik)</span>' : '';
+                let portalDurum = kat.portalGizli
+                    ? '<span style="color:#94a3b8;">🙈 Gizli</span>'
+                    : '<span style="color:#6ee7b7;">👁️ Yayında</span>';
+
+                html += `<tr>
+                    <td><b>${u}</b>${uyari}</td>
+                    <td><b>${adet}</b> Adet</td>
+                    <td><small style="color:#94a3b8;">Alış: ${Number(kat.alis || 0).toFixed(2)}₺</small><br><b style="color:#6ee7b7;">Satış: ${Number(kat.satis || 0).toFixed(2)}₺</b></td>
+                    <td>${portalDurum}</td>
+                    <td>
+                        <div class="satir-aksiyon-grubu">
+                            <button type="button" class="btn-secondary" onclick="stokFiyatDuzenleAc('${u.replace(/'/g, "\\'")}')">✏️ Düzenle</button>
+                            <button type="button" class="btn-danger" onclick="stokUrunSil('${u.replace(/'/g, "\\'")}')">🗑️</button>
+                        </div>
+                    </td>
+                </tr>`;
+            });
+            html += '</table></div>';
+            div.innerHTML = html;
+        }
+
         function stokFiyatDuzenleAc(urunAdi) {
             let kat = (veritabani.urunFiyatlari || {})[urunAdi] || { alis: 0, satis: 0, portalGizli: false };
-            let stokAdet = Number((veritabani.stoklar || {})[urunAdi] || 0);
-            let kritikAdet = Number((veritabani.kritikStok || {})[urunAdi] ?? 5);
-
             document.getElementById('sd-orijinal-ad').value = urunAdi;
             document.getElementById('sd-urun-ad').value = urunAdi;
-            document.getElementById('sd-miktar').value = stokAdet;
-            document.getElementById('sd-kritik').value = kritikAdet;
+            document.getElementById('sd-miktar').value = Number((veritabani.stoklar || {})[urunAdi] || 0);
+            document.getElementById('sd-kritik').value = Number((veritabani.kritikStok || {})[urunAdi] || 5);
             document.getElementById('sd-alis').value = Number(kat.alis || 0);
             document.getElementById('sd-satis').value = Number(kat.satis || 0);
             document.getElementById('sd-portalda-goster').checked = kat.portalGizli !== true;
-
-            let kutu = document.getElementById('stok-duzenleme-kutu');
-            kutu.classList.remove('hidden');
-            kutu.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            document.getElementById('stok-duzenleme-kutu').classList.remove('hidden');
+            document.getElementById('stok-duzenleme-kutu').scrollIntoView({ behavior: 'smooth' });
         }
 
         function stokFiyatDuzenlemeyiIptal() {
-            let kutu = document.getElementById('stok-duzenleme-kutu');
-            if (kutu) kutu.classList.add('hidden');
+            document.getElementById('stok-duzenleme-kutu')?.classList.add('hidden');
         }
 
         function stokFiyatDuzenlemeyiKaydet() {
@@ -4657,7 +4697,7 @@
             let kritik = Number(document.getElementById('sd-kritik').value || 5);
             let alis = Number(document.getElementById('sd-alis').value || 0);
             let satis = Number(document.getElementById('sd-satis').value || 0);
-            let portaldaGoster = document.getElementById('sd-portalda-goster').checked;
+            let portalGoster = document.getElementById('sd-portalda-goster').checked;
 
             if (!yeniAd) return alert('Ürün adı boş bırakılamaz!');
 
@@ -4672,198 +4712,105 @@
             veritabani.urunFiyatlari[yeniAd] = {
                 alis: alis,
                 satis: satis,
-                portalGizli: !portaldaGoster
+                portalGizli: !portalGoster
             };
 
+            verileriKaydet();
+            b2bKatalogSenkronizeEt();
             stokFiyatDuzenlemeyiIptal();
+            stoklariGoster();
+            dashboardKpiGuncelle();
+            alert(`"${yeniAd}" güncellendi ve B2B kataloğu senkronize edildi!`);
+        }
+
+        function stokUrunSil(urun) {
+            if (!confirm(`"${urun}" stoktan ve katalogdan silinsin mi?`)) return;
+            delete veritabani.stoklar[urun];
+            delete veritabani.kritikStok[urun];
+            if (veritabani.urunFiyatlari) delete veritabani.urunFiyatlari[urun];
             verileriKaydet();
             b2bKatalogSenkronizeEt();
             stoklariGoster();
-            alert(`"${yeniAd}" güncellendi ve Müşteri Sipariş Portalı kataloğu yenilendi!`);
-        }
-
-        function katalogGorunurlukDegistir(urunAdi) {
-            if (!veritabani.urunFiyatlari) veritabani.urunFiyatlari = {};
-            let mevcut = veritabani.urunFiyatlari[urunAdi] || { alis: 0, satis: 0, portalGizli: false };
-            mevcut.portalGizli = !(mevcut.portalGizli === true);
-            veritabani.urunFiyatlari[urunAdi] = mevcut;
-            verileriKaydet();
-            b2bKatalogSenkronizeEt();
-            stoklariGoster();
-        }
-
-        function stokUrunSil(urunAdi) {
-            if (!confirm(`"${urunAdi}" ürününü stok ve katalog listesinden silmek istiyor musunuz?`)) return;
-            delete veritabani.stoklar[urunAdi];
-            delete veritabani.kritikStok[urunAdi];
-            delete veritabani.urunFiyatlari[urunAdi];
-            verileriKaydet();
-            b2bKatalogSenkronizeEt();
-            stoklariGoster();
-        }
-
-        function stoklariGoster() {
-            let div = document.getElementById('stok-listesi');
-            let urunAdlari = [...new Set([...Object.keys(veritabani.stoklar || {}), ...Object.keys(veritabani.urunFiyatlari || {})])];
-            if (urunAdlari.length === 0) {
-                div.innerHTML = 'Stokta ürün bulunmuyor. Sağ üstten <b>➕ Yeni Ürün Ekle</b> ile ürün ve satış fiyatı ekleyebilirsiniz.';
-                return;
-            }
-            let html = '<div style="overflow-x:auto;"><table><tr><th>Ürün</th><th>Kalan</th><th>Alış / Satış</th><th>Müşteri Portalı</th><th>İşlem</th></tr>';
-            urunAdlari.forEach(u => {
-                let kalan = Number((veritabani.stoklar || {})[u] || 0);
-                let kritik = (veritabani.kritikStok || {})[u] !== undefined ? Number(veritabani.kritikStok[u]) : 5;
-                let kat = (veritabani.urunFiyatlari || {})[u] || { alis: 0, satis: 0, portalGizli: false };
-                let uyari = kalan <= kritik ? ' <b style="color:#fca5a5;">⚠️ Az</b>' : '';
-                let gizliMi = kat.portalGizli === true;
-                let safeUrun = u.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-
-                html += `<tr>
-                    <td><b>${u}</b></td>
-                    <td>${kalan}${uyari}</td>
-                    <td><small style="color:#94a3b8;">Alış: ${Number(kat.alis || 0).toFixed(2)} ₺</small><br><b style="color:#6ee7b7;">Satış: ${Number(kat.satis || 0).toFixed(2)} ₺</b></td>
-                    <td>
-                        <button type="button" class="btn-secondary" style="${gizliMi ? 'border-color:rgba(248,113,113,0.45); color:#fca5a5;' : 'border-color:rgba(52,211,153,0.45); color:#6ee7b7;'}" onclick="katalogGorunurlukDegistir('${safeUrun}')">
-                            ${gizliMi ? '🙈 Portalda Gizli' : '👁️ Portalda Açık'}
-                        </button>
-                    </td>
-                    <td>
-                        <div class="satir-aksiyon-grubu">
-                            <button type="button" class="btn-secondary" onclick="stokFiyatDuzenleAc('${safeUrun}')">✏️ Fiyat / Stok</button>
-                            <button type="button" class="btn-danger yonetici-ozel" onclick="stokUrunSil('${safeUrun}')">🗑️</button>
-                        </div>
-                    </td>
-                </tr>`;
-            });
-            html += '</table></div>';
-            div.innerHTML = html;
         }
 
         function hayvanlariGoster() {
             let div = document.getElementById('hayvan-listesi');
             let liste = veritabani.hayvanlar || [];
             if (liste.length === 0) { div.innerHTML = 'Kayıtlı hayvan bulunmuyor.'; return; }
-            let html = '<div style="overflow-x:auto;"><table><tr><th>Küpe</th><th>Cins</th><th>Tarih</th><th>Not</th></tr>';
-            liste.forEach(h => { html += `<tr><td><b>${h.kupe}</b></td><td>${h.cins}</td><td>${h.tarih}</td><td>${h.not}</td></tr>`; });
-            html += '</table></div>';
-            div.innerHTML = html;
-        }
-
-        function giderleriGoster() {
-            let div = document.getElementById('gider-listesi');
-            let liste = veritabani.giderler || [];
-            if (liste.length === 0) { div.innerHTML = 'Kayıtlı gider yok.'; return; }
-            let html = '<div style="overflow-x:auto;"><table><tr><th>Tarih</th><th>Tür / Plaka</th><th>Tutar</th><th>Kanal / Not</th></tr>';
-            liste.forEach(g => { html += `<tr><td>${g.tarih}</td><td><b>${g.tur}</b>${g.plaka ? `<br><small style="color:#93c5fd;">Plaka: ${g.plaka}</small>` : ''}</td><td style="color:#fca5a5;"><b>${Number(g.tutar).toFixed(2)} ₺</b></td><td><small>${g.kanal || 'Nakit'}</small><br>${g.aciklama || '-'}</td></tr>`; });
-            html += '</table></div>';
-            div.innerHTML = html;
-        }
-
-        function silajlariGoster() {
-            let div = document.getElementById('silaj-listesi');
-            let liste = veritabani.silajlar || [];
-            if (liste.length === 0) { div.innerHTML = 'Kayıtlı silaj alımı yok.'; return; }
-            let html = '<div style="overflow-x:auto;"><table><tr><th>Tarih</th><th>Çiftçi</th><th>Miktar</th><th>Net Tutar</th><th>Kalan</th><th>Belge</th></tr>';
-            liste.forEach(s => {
-                let belgeBtn = s.belgeFoto ? `<button type="button" class="btn-secondary" onclick="belgeOnizlemeAc('${s.belgeFoto}')">📷 Gör</button>` : '-';
-                html += `<tr><td>${s.tarih}</td><td><b>${s.sahip}</b></td><td>${s.miktar} ${s.birim}</td><td>${Number(s.tutar).toFixed(2)} ₺</td><td><b>${Number(s.kalan).toFixed(2)} ₺</b></td><td>${belgeBtn}</td></tr>`;
+            let html = '<div style="overflow-x:auto;"><table><tr><th>Küpe No</th><th>Cinsi</th><th>Tarih</th><th>Not</th><th>İşlem</th></tr>';
+            liste.forEach((h, i) => {
+                html += `<tr><td><b>${h.kupe}</b></td><td>${h.cins}</td><td>${h.tarih || '-'}</td><td>${h.not || '-'}</td><td><button class="btn-danger" onclick="hayvanSil(${i})">🗑️</button></td></tr>`;
             });
             html += '</table></div>';
             div.innerHTML = html;
         }
 
-        function tarlalariGoster() {
-            let div = document.getElementById('tarla-listesi');
-            let liste = veritabani.bicilenTarlalar || [];
-            if (liste.length === 0) { div.innerHTML = 'Kayıtlı tarla biçimi yok.'; return; }
-            let html = '<div style="overflow-x:auto;"><table><tr><th>Tarih</th><th>Sahibi</th><th>Miktar</th><th>Tutar</th><th>Kalan</th></tr>';
-            liste.forEach(t => { html += `<tr><td>${t.tarih}</td><td><b>${t.sahip}</b></td><td>${t.miktar} ${t.birim}</td><td>${Number(t.tutar).toFixed(2)} ₺</td><td><b>${Number(t.kalan).toFixed(2)} ₺</b></td></tr>`; });
-            html += '</table></div>';
-            div.innerHTML = html;
+        function hayvanSil(i) {
+            if (!confirm('Hayvan kaydı silinsin mi?')) return;
+            veritabani.hayvanlar.splice(i, 1);
+            verileriKaydet();
+            hayvanlariGoster();
         }
 
-        /* --- EXCEL DIŞA AKTARMA --- */
-        function excelDosyasiIndir(satirlar, dosyaAdi, sayfaAdi = 'Rapor') {
-            if (typeof XLSX === 'undefined') {
-                alert('Excel kütüphanesi hazır değil.');
-                return;
-            }
-            const ws = XLSX.utils.json_to_sheet(satirlar);
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, sayfaAdi);
-            XLSX.writeFile(wb, dosyaAdi);
-        }
+        /* --- GELİŞMİŞ FİNANS + YAŞLANDIRMA ANALİZİ --- */
+        function finansRaporunuGoster() {
+            let div = document.getElementById('finans-ozet-alani');
+            let toplamSatis = 0, toplamTahsilat = 0, toplamGider = 0, toplamSilajAlim = 0, toplamTarlaGelir = 0, toplamNakliyeGelir = 0;
 
-        function tumCarilerExcelIndir() {
-            const satirlar = Object.entries(veritabani.borclar || {})
-                .sort((a, b) => a[0].localeCompare(b[0], 'tr'))
-                .map(([musteri, bakiye]) => {
-                    let b = Number(bakiye || 0);
-                    let kart = (veritabani.cariKartlar || {})[musteri] || {};
-                    let durum = b > 0 ? 'Borçlu' : (b < 0 ? 'Alacaklı' : 'Hesap Kapalı');
-                    return {
-                        'Müşteri / Cari': musteri,
-                        'Grup': kart.grup || 'Müşteri',
-                        'Telefon': kart.tel || '',
-                        'Güncel Bakiye (TL)': Number(b.toFixed(2)),
-                        'Durum': durum
-                    };
-                });
-            if (satirlar.length === 0) return alert('İndirilecek cari kaydı bulunmuyor.');
-            excelDosyasiIndir(satirlar, `Cari_Bakiyeler_${new Date().toISOString().split('T')[0]}.xlsx`, 'Cari Bakiyeler');
-        }
+            (veritabani.islemler || []).forEach(i => {
+                let t = Number(i.tutar || 0);
+                if (i.tip === 'Satış') toplamSatis += t;
+                if (i.tip === 'Tahsilat' || i.tip === 'Satış (Peşinat)') toplamTahsilat += t;
+                if (i.tip === 'Silaj Alımı') toplamSilajAlim += t;
+                if (i.tip === 'Tarla Biçimi') toplamTarlaGelir += t;
+                if (i.tip === 'Nakliye' || i.tip === 'TopTaşıma') toplamNakliyeGelir += t;
+            });
+            (veritabani.giderler || []).forEach(g => { toplamGider += Number(g.tutar || 0); });
 
-        function tumIslemlerExcelIndir() {
-            const filtrelenmis = gecmisFiltreliIslemleriGetir();
-            if (filtrelenmis.length === 0) return alert('İndirilecek işlem kaydı bulunmuyor.');
-            const satirlar = filtrelenmis.map(i => ({
-                'Tarih': i.tarih || '',
-                'İşlem Türü': i.tip || '',
-                'Müşteri / Cari': i.musteri || '',
-                'Kanal': i.kanal || '',
-                'Tutar (TL)': Number(Number(i.tutar || 0).toFixed(2)),
-                'Açıklama': i.aciklama || ''
-            }));
-            excelDosyasiIndir(satirlar, `Islem_Gecmisi_${new Date().toISOString().split('T')[0]}.xlsx`, 'İşlemler');
-        }
+            let toplamAlacak = 0, toplamVerecek = 0;
+            Object.values(veritabani.borclar || {}).forEach(b => {
+                let val = Number(b || 0);
+                if (val > 0) toplamAlacak += val;
+                if (val < 0) toplamVerecek += Math.abs(val);
+            });
 
-        /* --- BORÇ TAKİBİ, AKAN BAKİYELİ EKSTRE & YAZICI FİŞİ --- */
-        let aktifFisMusteri = '';
-        let aktifFisIslemler = [];
-        let aktifFisSeciliIdler = new Set();
+            let netKasaNakit = hesaplaNetKasaNakit();
+            let netDurum = (toplamSatis + toplamTarlaGelir + toplamNakliyeGelir) - (toplamGider + toplamSilajAlim);
 
-        function borclariListele() {
-            let div = document.getElementById('borc-detay-listesi');
-            let arama = document.getElementById('borc-arama').value.toLowerCase();
-            let borclar = veritabani.borclar || {};
-            if (Object.keys(borclar).length === 0) { div.innerHTML = 'Kayıtlı kişi yok.'; return; }
+            let yas0_30 = 0, yas31_60 = 0, yas60Plus = 0;
+            let simdiMs = Date.now();
+            Object.entries(veritabani.borclar || {}).forEach(([musteri, bakiye]) => {
+                let b = Number(bakiye || 0);
+                if (b <= 0) return;
+                let sonSatis = (veritabani.islemler || []).find(i => i.musteri === musteri && (i.tip === 'Satış' || i.tip === 'Tarla Biçimi'));
+                let tarihMs = sonSatis && sonSatis.isoTarih ? new Date(sonSatis.isoTarih).getTime() : simdiMs;
+                let gunFark = Math.floor((simdiMs - tarihMs) / (1000 * 60 * 60 * 24));
+                if (gunFark <= 30) yas0_30 += b;
+                else if (gunFark <= 60) yas31_60 += b;
+                else yas60Plus += b;
+            });
 
-            let html = '<div style="overflow-x:auto;"><table><tr><th>Kişi / Müşteri</th><th>Durum / Bakiye</th><th>İşlem</th></tr>';
-            for (let m in borclar) {
-                if (arama && !m.toLowerCase().includes(arama)) continue;
-                let borc = Number(borclar[m] || 0);
-                let kart = (veritabani.cariKartlar || {})[m] || {};
-                let bakiyeDurumu = borc > 0
-                    ? `<b style="color:#fca5a5;">Borcu: ${borc.toFixed(2)} ₺</b>`
-                    : (borc < 0 ? `<b style="color:#6ee7b7;">Alacağı: ${Math.abs(borc).toFixed(2)} ₺</b>` : '<span style="color:#94a3b8;">Hesap Kapalı</span>');
-
-                let telDugmesi = kart.tel
-                    ? `<a href="tel:${kart.tel.replace(/\s+/g, '')}" class="btn-call">📞 Ara</a>`
-                    : '';
-
-                html += `<tr>
-                    <td><b>${m}</b>${kart.tel ? `<br><small style="color:#94a3b8;">${kart.tel}</small>` : ''}</td>
-                    <td>${bakiyeDurumu}</td>
-                    <td>
-                        <div class="satir-aksiyon-grubu">
-                            ${telDugmesi}
-                            <button class="btn-secondary" onclick="fisGoster('${m.replace(/'/g, "\\'")}')">🖨️ Fiş / Ekstre</button>
-                        </div>
-                    </td>
-                </tr>`;
-            }
-            html += '</table></div>';
-            div.innerHTML = html;
+            div.innerHTML = `
+                <div class="pro-ozet-grid">
+                    <div class="pro-ozet-kutu"><small>Toplam Satış Cirosu</small><strong style="color:#60a5fa;">${toplamSatis.toFixed(2)} ₺</strong></div>
+                    <div class="pro-ozet-kutu"><small>Sistemdeki Net Nakit Kasa</small><strong style="color:#6ee7b7;">${netKasaNakit.toFixed(2)} ₺</strong></div>
+                    <div class="pro-ozet-kutu"><small>Müşterilerden Alacaklar</small><strong style="color:#fca5a5;">${toplamAlacak.toFixed(2)} ₺</strong></div>
+                    <div class="pro-ozet-kutu"><small>Çiftçilere Vereceklerimiz</small><strong style="color:#fde68a;">${toplamVerecek.toFixed(2)} ₺</strong></div>
+                    <div class="pro-ozet-kutu"><small>Tarla &amp; Nakliye Geliri</small><strong>${(toplamTarlaGelir + toplamNakliyeGelir).toFixed(2)} ₺</strong></div>
+                    <div class="pro-ozet-kutu"><small>Gider &amp; Silaj Alımı</small><strong style="color:#fca5a5;">${(toplamGider + toplamSilajAlim).toFixed(2)} ₺</strong></div>
+                </div>
+                <div style="background:#0d121d; border:1px solid var(--border-subtle); border-radius:10px; padding:12px; margin-bottom:10px;">
+                    <div style="font-size:12px; font-weight:700; color:#93c5fd; margin-bottom:8px;">⏳ Alacak Yaşlandırma Analizi (Vade Süresi)</div>
+                    <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; font-size:12px;">
+                        <div style="background:#111724; padding:8px; border-radius:7px;"><span style="color:#94a3b8;">0 - 30 Gün</span><br><b style="color:#6ee7b7;">${yas0_30.toFixed(2)} ₺</b></div>
+                        <div style="background:#111724; padding:8px; border-radius:7px;"><span style="color:#94a3b8;">31 - 60 Gün</span><br><b style="color:#fde68a;">${yas31_60.toFixed(2)} ₺</b></div>
+                        <div style="background:#111724; padding:8px; border-radius:7px;"><span style="color:#94a3b8;">60+ Gün Gecikmiş</span><br><b style="color:#fca5a5;">${yas60Plus.toFixed(2)} ₺</b></div>
+                    </div>
+                </div>
+                <div style="padding:13px; border-radius:10px; background:${netDurum >= 0 ? 'rgba(16, 185, 129, 0.14)' : 'rgba(239, 68, 68, 0.14)'}; border:1px solid ${netDurum >= 0 ? 'rgba(52, 211, 153, 0.35)' : 'rgba(248, 113, 113, 0.35)'}; font-weight:800; color:${netDurum >= 0 ? '#6ee7b7' : '#fca5a5'}; text-align:center;">
+                    Net Faaliyet Dengesi: ${netDurum.toFixed(2)} ₺
+                </div>
+            `;
         }
 
         function musteriFiltresiSec(filtre) {
@@ -4875,443 +4822,346 @@
         }
 
         function musterileriGoster() {
+            let arama = (document.getElementById('musteri-arama').value || '').toLowerCase();
             let div = document.getElementById('musteri-listesi');
             let ozetDiv = document.getElementById('musteri-filtre-ozeti');
-            let arama = (document.getElementById('musteri-arama')?.value || '').toLowerCase().trim();
             let borclar = veritabani.borclar || {};
-            let kisiler = [...new Set([...Object.keys(borclar), ...Object.keys(veritabani.cariKartlar || {})])].sort((a, b) => a.localeCompare(b, 'tr'));
+            let tumIsimler = new Set([...Object.keys(borclar), ...Object.keys(veritabani.cariKartlar || {})]);
+            let kisiler = Array.from(tumIsimler).filter(k => {
+                if (!k.toLowerCase().includes(arama)) return false;
+                let b = Number(borclar[k] || 0);
+                if (aktifMusteriFiltresi === 'borclu') return b > 0;
+                if (aktifMusteriFiltresi === 'alacakli') return b < 0;
+                if (aktifMusteriFiltresi === 'kapali') return b === 0;
+                return true;
+            });
 
-            if (kisiler.length === 0) {
-                if (ozetDiv) ozetDiv.innerText = '';
-                div.innerHTML = 'Kayıtlı müşteri yok.';
-                return;
-            }
+            if (ozetDiv) ozetDiv.innerText = `Gösterilen: ${kisiler.length} müşteri`;
+            if (kisiler.length === 0) { div.innerHTML = 'Kriterlere uygun müşteri bulunamadı.'; return; }
 
-            let eslesenSayisi = 0;
-            let toplamTutar = 0;
-            let html = '<div style="overflow-x:auto;"><table><tr><th>Müşteri / Grup</th><th>Durum / Bakiye</th><th>İşlem</th></tr>';
-
-            kisiler.forEach(m => {
-                if (arama && !m.toLowerCase().includes(arama)) return;
-                let borc = Number(borclar[m] || 0);
-                let kart = (veritabani.cariKartlar || {})[m] || {};
-
-                if (aktifMusteriFiltresi === 'borclu' && !(borc > 0)) return;
-                if (aktifMusteriFiltresi === 'alacakli' && !(borc < 0)) return;
-                if (aktifMusteriFiltresi === 'kapali' && borc !== 0) return;
-
-                eslesenSayisi++;
-                toplamTutar += borc;
-
-                let bakiyeDurumu = borc > 0
-                    ? `<b style="color:#fca5a5;">Borçlu: ${borc.toFixed(2)} ₺</b>`
-                    : (borc < 0 ? `<b style="color:#6ee7b7;">Alacaklı: ${Math.abs(borc).toFixed(2)} ₺</b>` : '<span style="color:#94a3b8;">Hesap Kapalı (0.00 ₺)</span>');
-
-                let telBtn = kart.tel ? `<a href="tel:${kart.tel.replace(/\s+/g, '')}" class="btn-call">📞 Ara</a>` : '';
-                let wpBtn = borc > 0 ? `<button type="button" class="btn-secondary" onclick="tekMusteriyeWhatsAppHatirlat('${m.replace(/'/g, "\\'")}', ${borc})">📲 WP</button>` : '';
-
+            let html = '<div style="overflow-x:auto;"><table><tr><th>Müşteri &amp; Grup</th><th>İletişim / Limit</th><th>Bakiye</th><th>İşlem</th></tr>';
+            kisiler.forEach(k => {
+                let b = Number(borclar[k] || 0);
+                let kart = (veritabani.cariKartlar || {})[k] || {};
+                let araBtn = kart.tel ? `<a href="tel:${kart.tel.replace(/\s+/g, '')}" class="btn-call">📞</a>` : '';
                 html += `<tr>
-                    <td><b>${m}</b> <small style="color:#93c5fd;">(${kart.grup || 'Müşteri'})</small>${kart.tel ? `<br><small style="color:#94a3b8;">📞 ${kart.tel}</small>` : ''}</td>
-                    <td>${bakiyeDurumu}</td>
+                    <td><b>${k}</b><br><small style="color:#94a3b8;">${kart.grup || 'Müşteri'}${kart.adres ? ' • ' + kart.adres : ''}</small></td>
+                    <td>${kart.tel || '-'}<br><small style="color:#94a3b8;">Limit: ${Number(kart.limit || 0) > 0 ? Number(kart.limit).toLocaleString('tr-TR') + '₺' : 'Limitsiz'}</small></td>
+                    <td style="color:${b > 0 ? '#fca5a5' : (b < 0 ? '#6ee7b7' : '#94a3b8')};"><b>${b.toFixed(2)} ₺</b></td>
                     <td>
                         <div class="satir-aksiyon-grubu">
-                            ${telBtn}
-                            ${wpBtn}
-                            <button type="button" class="btn-secondary" onclick="cariKartFormunaDoldur('${m.replace(/'/g, "\\'")}')">🪪 Kart</button>
-                            <button type="button" class="btn-secondary" onclick="fisGoster('${m.replace(/'/g, "\\'")}')">🖨️ Fiş</button>
+                            <button type="button" class="btn-secondary" onclick="musteriFisiAc('${k.replace(/'/g, "\\'")}')">🧾 Ekstre</button>
+                            ${araBtn}
+                            <button type="button" class="btn-excel" onclick="cariKartFormunaDoldur('${k.replace(/'/g, "\\'")}')">✏️</button>
                         </div>
                     </td>
                 </tr>`;
             });
             html += '</table></div>';
-
-            if (eslesenSayisi === 0) {
-                if (ozetDiv) ozetDiv.innerText = 'Seçilen filtreye uygun müşteri bulunamadı.';
-                div.innerHTML = 'Kayıt bulunamadı.';
-                return;
-            }
-
-            if (ozetDiv) {
-                ozetDiv.innerText = `Listelenen: ${eslesenSayisi} kişi • Seçili Liste Toplam Bakiye: ${toplamTutar.toFixed(2)} ₺`;
-            }
             div.innerHTML = html;
-        }
-
-        function fisGoster(musteri) {
-            aktifFisMusteri = musteri;
-            openScreen('fis');
-
-            let islemListesi = (veritabani.islemler || []).filter(i => i.musteri === musteri);
-            aktifFisIslemler = islemListesi.map((isl, idx) => ({
-                ...isl,
-                _fisKey: isl.id ? String(isl.id) : `fis_satir_${idx}`
-            }));
-
-            aktifFisSeciliIdler = new Set(aktifFisIslemler.map(isl => isl._fisKey));
-            fisSecimListesiniCiz();
-            fisOnizlemesiniGuncelle();
-        }
-
-        function fisSecimListesiniCiz() {
-            const konteynir = document.getElementById('fis-secim-listesi');
-            if (!konteynir) return;
-
-            if (aktifFisIslemler.length === 0) {
-                konteynir.innerHTML = '<div style="font-size:12.5px; color:#94a3b8;">Bu kişiye ait hareket kaydı bulunmuyor.</div>';
-                return;
-            }
-
-            let html = '';
-            aktifFisIslemler.forEach((isl, idx) => {
-                const secili = aktifFisSeciliIdler.has(isl._fisKey);
-                const borcMu = (isl.tip === 'Satış' || isl.tip === 'Tarla Biçimi' || isl.tip === 'Ödeme Yapıldı' || (isl.tip === 'Devir Bakiyesi' && Number(isl.tutar) > 0));
-                const renk = borcMu ? '#fca5a5' : '#6ee7b7';
-                const isaret = borcMu ? '+' : '-';
-
-                html += `
-                    <label class="fis-hareket-satir">
-                        <input type="checkbox" ${secili ? 'checked' : ''} onchange="fisSatirSecimDegisti(${idx}, this.checked)" style="margin-top:2px;">
-                        <div style="flex:1;">
-                            <div style="display:flex; justify-content:space-between; gap:8px;">
-                                <b>${isl.tip}</b>
-                                <b style="color:${renk};">${isaret}${Math.abs(Number(isl.tutar || 0)).toFixed(2)} ₺</b>
-                            </div>
-                            <div style="font-size:11.5px; color:#94a3b8;">${isl.tarih || ''} ${isl.aciklama ? '• ' + isl.aciklama : ''}</div>
-                        </div>
-                    </label>
-                `;
-            });
-            konteynir.innerHTML = html;
-        }
-
-        function fisSatirSecimDegisti(index, secili) {
-            const isl = aktifFisIslemler[index];
-            if (!isl) return;
-            if (secili) aktifFisSeciliIdler.add(isl._fisKey);
-            else aktifFisSeciliIdler.delete(isl._fisKey);
-            fisOnizlemesiniGuncelle();
-        }
-
-        function fisTumSatirlariDegistir(hepsiniSec) {
-            if (hepsiniSec) {
-                aktifFisSeciliIdler = new Set(aktifFisIslemler.map(isl => isl._fisKey));
-            } else {
-                aktifFisSeciliIdler.clear();
-            }
-            fisSecimListesiniCiz();
-            fisOnizlemesiniGuncelle();
-        }
-
-        function fisBorcSatirlariniSec() {
-            aktifFisSeciliIdler = new Set(
-                aktifFisIslemler
-                    .filter(isl => isl.tip === 'Satış' || isl.tip === 'Tarla Biçimi' || isl.tip === 'Ödeme Yapıldı' || (isl.tip === 'Devir Bakiyesi' && Number(isl.tutar) > 0))
-                    .map(isl => isl._fisKey)
-            );
-            fisSecimListesiniCiz();
-            fisOnizlemesiniGuncelle();
-        }
-
-        function fisOnizlemesiniGuncelle() {
-            const musteri = aktifFisMusteri;
-            const secilenIslemler = aktifFisIslemler.filter(isl => aktifFisSeciliIdler.has(isl._fisKey));
-            let ayar = veritabani.ayarlar || varsayilanAyarlar();
-            let fisAlani = document.getElementById('fis-alani');
-
-            fisAlani.classList.remove('termal-80', 'termal-58');
-            if (ayar.fisBoyut === 'termal-80') fisAlani.classList.add('termal-80');
-            else if (ayar.fisBoyut === 'termal-58') fisAlani.classList.add('termal-58');
-
-            let kronolojik = [...secilenIslemler].reverse();
-            let akanBakiye = 0;
-            let satirDetaylari = kronolojik.map(i => {
-                let tutar = Number(i.tutar || 0);
-                if (i.tip === 'Satış' || i.tip === 'Tarla Biçimi' || i.tip === 'Ödeme Yapıldı' || i.tip === 'Devir Bakiyesi') {
-                    akanBakiye += tutar;
-                } else if (i.tip === 'Tahsilat' || i.tip === 'İade / İskonto' || i.tip === 'Silaj Alımı') {
-                    akanBakiye -= tutar;
-                }
-                return { ...i, anlikBakiye: akanBakiye };
-            }).reverse();
-
-            let genelGuncelBorc = Number((veritabani.borclar || {})[musteri] || 0);
-            let hesaplananToplam = secilenIslemler.length === aktifFisIslemler.length ? genelGuncelBorc : akanBakiye;
-            let bakiyeYazisi = hesaplananToplam > 0
-                ? `KALAN BORÇ: ${hesaplananToplam.toFixed(2)} ₺`
-                : (hesaplananToplam < 0 ? `ALACAĞINIZ: ${Math.abs(hesaplananToplam).toFixed(2)} ₺` : 'BAKİYE: 0.00 ₺ (KAPALI)');
-
-            let logoHtml = ayar.logo ? `<img src="${ayar.logo}" alt="Logo" class="fis-logo">` : '';
-
-            let fisHtml = `
-                <div style="text-align:center; border-bottom: 2px dashed #333; padding-bottom: 10px; margin-bottom: 10px;">
-                    ${logoHtml}
-                    <div class="fis-baslik">${ayar.isletmeAdi || 'DEMİRKAPI CARİ TAKİP'}</div>
-                    <div style="font-size:12px; margin-top:3px; color:#334155;">${ayar.fisNotu || 'MÜŞTERİ HESAP ÖZETİ'}</div>
-                    <div style="font-size:11px; margin-top:4px;">Tarih: ${new Date().toLocaleDateString('tr-TR')} | Seçili Kalem: ${secilenIslemler.length} / ${aktifFisIslemler.length}</div>
-                </div>
-                <div style="margin-bottom: 10px;">
-                    <div class="fis-musteri">Sayın: ${musteri}</div>
-                    <div class="fis-bakiye">${bakiyeYazisi}</div>
-                </div>
-                <table style="font-size:11px; border:1px solid #cbd5e1; color:#0f172a;">
-                    <tr><th style="background:#f1f5f9; color:#0f172a;">Tarih / İşlem</th><th style="background:#f1f5f9; color:#0f172a;">Tutar</th><th style="background:#f1f5f9; color:#0f172a;">Bakiye</th></tr>`;
-
-            if (satirDetaylari.length === 0) {
-                fisHtml += `<tr><td colspan="3" style="text-align:center; padding:12px; color:#475569;">Fişte gösterilecek satır seçilmedi.</td></tr>`;
-            } else {
-                satirDetaylari.forEach(i => {
-                    fisHtml += `<tr>
-                        <td><b>${i.tip}</b><br><small>${i.tarih}</small><br><small>${i.aciklama || ''}</small></td>
-                        <td><b>${Number(i.tutar).toFixed(2)} ₺</b></td>
-                        <td><b>${Number(i.anlikBakiye).toFixed(2)} ₺</b></td>
-                    </tr>`;
-                });
-            }
-
-            fisHtml += `</table><div style="text-align:center; margin-top:14px; font-size:11px; color:#334155;">Hayırlı İşler Dileriz.</div>`;
-            fisAlani.innerHTML = fisHtml;
-        }
-
-        function fisMutabakatWhatsApp() {
-            const musteri = aktifFisMusteri;
-            if (!musteri) return;
-            let ayar = veritabani.ayarlar || varsayilanAyarlar();
-            let borc = Number((veritabani.borclar || {})[musteri] || 0);
-            let durumStr = borc > 0 ? `*${borc.toFixed(2)} ₺ Borç*` : (borc < 0 ? `*${Math.abs(borc).toFixed(2)} ₺ Alacak*` : `*0.00 ₺ (Kapalı)*`);
-            let mesaj = `Sayın *${musteri}*,\n*${ayar.isletmeAdi || 'DEMİRKAPI CARİ TAKİP'}* cari hesap mutabakatımız gereği ${new Date().toLocaleDateString('tr-TR')} tarihi itibarıyla güncel bakiyeniz: ${durumStr}.\nMutabık olup olmadığımızı teyit etmenizi rica ederiz.`;
-            window.open(`https://wa.me/?text=${encodeURIComponent(mesaj)}`, '_blank');
-        }
-
-        function fisWhatsAppPaylas() {
-            const musteri = aktifFisMusteri;
-            const secilenIslemler = aktifFisIslemler.filter(isl => aktifFisSeciliIdler.has(isl._fisKey));
-            let ayar = veritabani.ayarlar || varsayilanAyarlar();
-
-            let kronolojik = [...secilenIslemler].reverse();
-            let akanBakiye = 0;
-            kronolojik.forEach(i => {
-                let tutar = Number(i.tutar || 0);
-                if (i.tip === 'Satış' || i.tip === 'Tarla Biçimi' || i.tip === 'Ödeme Yapıldı' || i.tip === 'Devir Bakiyesi') akanBakiye += tutar;
-                else if (i.tip === 'Tahsilat' || i.tip === 'İade / İskonto' || i.tip === 'Silaj Alımı') akanBakiye -= tutar;
-            });
-
-            let genelGuncelBorc = Number((veritabani.borclar || {})[musteri] || 0);
-            let gosterilecekBakiye = secilenIslemler.length === aktifFisIslemler.length ? genelGuncelBorc : akanBakiye;
-
-            let mesaj = `*${ayar.isletmeAdi || 'DEMİRKAPI CARİ TAKİP'}*\n`;
-            mesaj += `${ayar.fisNotu || 'MÜŞTERİ HESAP ÖZETİ'}\n`;
-            mesaj += `Sayın: *${musteri}*\n`;
-            mesaj += `Tarih: ${new Date().toLocaleDateString('tr-TR')}\n`;
-            mesaj += `----------------------------\n`;
-
-            if (secilenIslemler.length === 0) {
-                mesaj += `Seçili hareket bulunmuyor.\n`;
-            } else {
-                secilenIslemler.forEach(i => {
-                    mesaj += `• ${i.tarih} | ${i.tip}: *${Number(i.tutar).toFixed(2)} ₺*\n`;
-                    if (i.aciklama) mesaj += `  (${i.aciklama})\n`;
-                });
-            }
-
-            mesaj += `----------------------------\n`;
-            if (gosterilecekBakiye > 0) {
-                mesaj += `*TOPLAM BORÇ: ${gosterilecekBakiye.toFixed(2)} ₺*\n`;
-            } else if (gosterilecekBakiye < 0) {
-                mesaj += `*TOPLAM ALACAK: ${Math.abs(gosterilecekBakiye).toFixed(2)} ₺*\n`;
-            } else {
-                mesaj += `*BAKİYE: 0.00 ₺ (HESAP KAPALI)*\n`;
-            }
-            mesaj += `Hayırlı İşler Dileriz.`;
-
-            let kart = (veritabani.cariKartlar || {})[musteri] || {};
-            let temizTel = String(kart.tel || '').replace(/\D/g, '');
-            if (temizTel.startsWith('0')) temizTel = '9' + temizTel;
-            else if (temizTel.length === 10) temizTel = '90' + temizTel;
-
-            const wpUrl = temizTel.length >= 11
-                ? `https://wa.me/${temizTel}?text=${encodeURIComponent(mesaj)}`
-                : `https://wa.me/?text=${encodeURIComponent(mesaj)}`;
-            window.open(wpUrl, '_blank');
-        }
-
-        function fisPdfIndir() {
-            const element = document.getElementById('fis-alani');
-            if (!element || !element.innerHTML.trim()) return alert("PDF oluşturulacak fiş bulunamadı!");
-            const dosyaAdi = `Fis_${(aktifFisMusteri || 'Musteri').replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.pdf`;
-            if (typeof html2pdf !== 'undefined') {
-                const opt = {
-                    margin: 0.35,
-                    filename: dosyaAdi,
-                    image: { type: 'jpeg', quality: 0.98 },
-                    html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
-                    jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
-                };
-                html2pdf().set(opt).from(element).save().catch(() => fisYazdir());
-            } else {
-                fisYazdir();
-            }
-        }
-
-        function fisYazdir() {
-            let icerik = document.getElementById('fis-alani').innerHTML;
-            let p = window.open('', '', 'height=600,width=800');
-            p.document.write('<html><head><title>Fiş</title><style>body{font-family:monospace; color:#000;} .fis-logo{max-height:64px; max-width:180px; object-fit:contain; display:block; margin:0 auto 8px auto;} table{width:100%;border-collapse:collapse;} th,td{border:1px solid #000;padding:5px;}</style></head><body>' + icerik + '</body></html>');
-            p.document.close();
-            p.focus();
-            setTimeout(() => { p.print(); p.close(); }, 300);
-        }
-
-        /* --- GELİŞMİŞ FİNANS + YAŞLANDIRMA ANALİZİ --- */
-        function finansRaporunuGoster() {
-            let kasaGiris = 0, bankaGiris = 0, posGiris = 0;
-            let kasaCikis = 0, bankaCikis = 0;
-            let toplamAlacak = 0, toplamVerecek = 0;
-
-            (veritabani.islemler || []).forEach(i => {
-                let t = Number(i.tutar || 0);
-                let kanal = i.kanal || 'Nakit (Kasa)';
-                if (i.tip === 'Tahsilat') {
-                    if (kanal.includes('Banka') || kanal.includes('Havale')) bankaGiris += t;
-                    else if (kanal.includes('POS') || kanal.includes('Kart')) posGiris += t;
-                    else kasaGiris += t;
-                } else if (i.tip === 'Ödeme Yapıldı') {
-                    if (kanal.includes('Banka') || kanal.includes('Havale')) bankaCikis += t;
-                    else kasaCikis += t;
-                }
-            });
-
-            (veritabani.giderler || []).forEach(g => {
-                let t = Number(g.tutar || 0);
-                let kanal = g.kanal || 'Nakit (Kasa)';
-                if (kanal.includes('Banka') || kanal.includes('Havale')) bankaCikis += t;
-                else kasaCikis += t;
-            });
-
-            for (let m in (veritabani.borclar || {})) {
-                let b = Number(veritabani.borclar[m] || 0);
-                if (b > 0) toplamAlacak += b;
-                else if (b < 0) toplamVerecek += Math.abs(b);
-            }
-
-            let netNakit = kasaGiris - kasaCikis;
-            let netBanka = bankaGiris - bankaCikis;
-
-            /* Alacak Yaşlandırma Analizi (0-30, 31-60, 60+ Gün) */
-            let simdiMs = Date.now();
-            let yas0_30 = 0, yas31_60 = 0, yas60Plus = 0;
-            Object.entries(veritabani.borclar || {}).forEach(([musteri, bakiye]) => {
-                let borc = Number(bakiye || 0);
-                if (borc <= 0) return;
-                let sonSatis = (veritabani.islemler || []).find(i => i.musteri === musteri && (i.tip === 'Satış' || i.tip === 'Tarla Biçimi'));
-                let d = sonSatis ? islemDateObjGetir(sonSatis) : null;
-                let gunFarki = d ? Math.floor((simdiMs - d.getTime()) / (1000 * 60 * 60 * 24)) : 0;
-                if (gunFarki <= 30) yas0_30 += borc;
-                else if (gunFarki <= 60) yas31_60 += borc;
-                else yas60Plus += borc;
-            });
-
-            document.getElementById('finans-ozet-alani').innerHTML = `
-                <div class="pro-ozet-grid">
-                    <div class="pro-ozet-kutu"><small>💵 Net Nakit Kasa</small><strong style="color:#6ee7b7;">${netNakit.toFixed(2)} ₺</strong></div>
-                    <div class="pro-ozet-kutu"><small>🏦 Net Banka / Havale</small><strong style="color:#93c5fd;">${netBanka.toFixed(2)} ₺</strong></div>
-                    <div class="pro-ozet-kutu"><small>💳 POS / Kart Tahsilat</small><strong>${posGiris.toFixed(2)} ₺</strong></div>
-                    <div class="pro-ozet-kutu"><small>📒 Piyasadaki Alacaklar</small><strong style="color:#fcd34d;">${toplamAlacak.toFixed(2)} ₺</strong></div>
-                </div>
-                <div style="font-size:12.5px; color:#cbd5e1; line-height:1.6; border-top:1px solid var(--border-subtle); padding-top:10px;">
-                    <b>Tedarikçi / Çiftçi Verecekleri:</b> <span style="color:#fca5a5;">${toplamVerecek.toFixed(2)} ₺</span><br>
-                    <b>Toplam Likit Varlık (Nakit + Banka + POS):</b> <b style="color:#6ee7b7;">${(netNakit + netBanka + posGiris).toFixed(2)} ₺</b>
-                </div>
-                <div style="margin-top:12px; border-top:1px solid var(--border-subtle); padding-top:10px;">
-                    <div style="font-weight:700; font-size:13px; color:#93c5fd; margin-bottom:8px;">⏳ Alacak Yaşlandırma Analizi (Gecikme Süresi)</div>
-                    <div class="pro-ozet-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom:0;">
-                        <div class="pro-ozet-kutu"><small>0 - 30 Gün (Güncel)</small><strong style="color:#6ee7b7; font-size:14px;">${yas0_30.toFixed(2)} ₺</strong></div>
-                        <div class="pro-ozet-kutu"><small>31 - 60 Gün</small><strong style="color:#fde68a; font-size:14px;">${yas31_60.toFixed(2)} ₺</strong></div>
-                        <div class="pro-ozet-kutu"><small>60+ Gün (Gecikmiş)</small><strong style="color:#fca5a5; font-size:14px;">${yas60Plus.toFixed(2)} ₺</strong></div>
-                    </div>
-                </div>
-            `;
         }
 
         function gunlukRaporuGoster() {
             let secilenTarih = document.getElementById('rapor-tarih').value;
-            let tParca = secilenTarih.split('-');
-            let trFormat = `${tParca[2]}.${tParca[1]}.${tParca[0]}`;
-            let satisTop = 0, tahsilatTop = 0;
-            let html = '<div style="overflow-x:auto;"><table><tr><th>Tür</th><th>Müşteri</th><th>Tutar</th></tr>';
-            (veritabani.islemler || []).forEach(i => {
-                if (i.tarih && i.tarih.includes(trFormat)) {
-                    if (i.tip === 'Satış') satisTop += Number(i.tutar);
-                    if (i.tip === 'Tahsilat') tahsilatTop += Number(i.tutar);
-                    html += `<tr><td>${i.tip}</td><td>${i.musteri}</td><td>${Number(i.tutar).toFixed(2)} ₺</td></tr>`;
-                }
+            let ozet = document.getElementById('rapor-ozet');
+            let detay = document.getElementById('rapor-detay');
+            if (!secilenTarih) return;
+
+            let dParca = secilenTarih.split('-');
+            let trFormat = `${dParca[2]}.${dParca[1]}.${dParca[0]}`;
+            let trTekHane = `${Number(dParca[2])}.${Number(dParca[1])}.${dParca[0]}`;
+
+            let gunlukIslemler = (veritabani.islemler || []).filter(i => {
+                let t = String(i.tarih || '');
+                return t.includes(secilenTarih) || t.includes(trFormat) || t.includes(trTekHane);
+            });
+
+            let ciro = 0, tahsilat = 0;
+            gunlukIslemler.forEach(i => {
+                if (i.tip === 'Satış') ciro += Number(i.tutar || 0);
+                if (i.tip === 'Tahsilat' || i.tip === 'Satış (Peşinat)') tahsilat += Number(i.tutar || 0);
+            });
+
+            ozet.innerHTML = `<div class="pro-ozet-grid">
+                <div class="pro-ozet-kutu"><small>Günlük Satış</small><strong style="color:#60a5fa;">${ciro.toFixed(2)} ₺</strong></div>
+                <div class="pro-ozet-kutu"><small>Günlük Tahsilat</small><strong style="color:#6ee7b7;">${tahsilat.toFixed(2)} ₺</strong></div>
+            </div>`;
+
+            if (gunlukIslemler.length === 0) {
+                detay.innerHTML = '<div style="color:#94a3b8; font-size:13px;">Seçilen tarihte işlem bulunamadı.</div>';
+                return;
+            }
+            let html = '<div style="overflow-x:auto;"><table><tr><th>Saat</th><th>Tür</th><th>Müşteri</th><th>Tutar</th></tr>';
+            gunlukIslemler.forEach(i => {
+                html += `<tr><td>${i.tarih}</td><td>${i.tip}</td><td>${i.musteri || '-'}</td><td><b>${Number(i.tutar || 0).toFixed(2)} ₺</b></td></tr>`;
             });
             html += '</table></div>';
-            document.getElementById('rapor-ozet').innerHTML = `<b>Günlük Satış:</b> ${satisTop.toFixed(2)} ₺<br><b>Günlük Tahsilat:</b> ${tahsilatTop.toFixed(2)} ₺`;
-            document.getElementById('rapor-detay').innerHTML = html;
+            detay.innerHTML = html;
         }
 
         function aylikRaporuGoster() {
-            let ayDegeri = document.getElementById('aylik-tarih').value;
-            if (!ayDegeri) return;
-            let p = ayDegeri.split('-');
-            let aranacak = `.${p[1]}.${p[0]}`;
+            let aySecim = document.getElementById('aylik-tarih').value;
+            let div = document.getElementById('aylik-ozet-alani');
+            if (!aySecim) return;
+            let [yil, ay] = aySecim.split('-');
+            let trAy = `.${ay}.${yil}`;
+            let trAyKisa = `.${Number(ay)}.${yil}`;
+
+            let aylikIslemler = (veritabani.islemler || []).filter(i => {
+                let t = String(i.tarih || '');
+                return t.startsWith(aySecim) || t.includes(trAy) || t.includes(trAyKisa);
+            });
+            let aylikGiderler = (veritabani.giderler || []).filter(g => {
+                let t = String(g.tarih || '');
+                return t.startsWith(aySecim) || t.includes(trAy) || t.includes(trAyKisa);
+            });
+
             let satis = 0, tahsilat = 0, gider = 0;
-            (veritabani.islemler || []).forEach(i => {
-                if (i.tarih && i.tarih.includes(aranacak)) {
-                    if (i.tip === 'Satış' || i.tip === 'Tarla Biçimi') satis += Number(i.tutar);
-                    if (i.tip === 'Tahsilat') tahsilat += Number(i.tutar);
-                }
+            aylikIslemler.forEach(i => {
+                if (i.tip === 'Satış') satis += Number(i.tutar || 0);
+                if (i.tip === 'Tahsilat' || i.tip === 'Satış (Peşinat)') tahsilat += Number(i.tutar || 0);
+            });
+            aylikGiderler.forEach(g => { gider += Number(g.tutar || 0); });
+
+            div.innerHTML = `<div class="pro-ozet-grid">
+                <div class="pro-ozet-kutu"><small>Aylık Satış</small><strong style="color:#60a5fa;">${satis.toFixed(2)} ₺</strong></div>
+                <div class="pro-ozet-kutu"><small>Aylık Tahsilat</small><strong style="color:#6ee7b7;">${tahsilat.toFixed(2)} ₺</strong></div>
+                <div class="pro-ozet-kutu"><small>Aylık Gider</small><strong style="color:#fca5a5;">${gider.toFixed(2)} ₺</strong></div>
+                <div class="pro-ozet-kutu"><small>Tahmini Net Fark</small><strong>${(satis - gider).toFixed(2)} ₺</strong></div>
+            </div>`;
+        }
+
+        function giderleriGoster() {
+            let div = document.getElementById('gider-listesi');
+            let liste = veritabani.giderler || [];
+            if (liste.length === 0) { div.innerHTML = 'Kayıtlı gider yok.'; return; }
+            let html = '<div style="overflow-x:auto;"><table><tr><th>Tarih</th><th>Gider / Plaka</th><th>Tutar</th><th>Kanal</th><th>Sil</th></tr>';
+            liste.forEach((g, i) => {
+                let plakaEtiket = g.plaka ? `<span style="background:rgba(59,130,246,0.18); color:#93c5fd; padding:1px 6px; border-radius:4px; font-size:10.5px; margin-left:4px;">🚚 ${g.plaka}</span>` : '';
+                html += `<tr><td>${g.tarih}</td><td><b>${g.tur}</b>${plakaEtiket}<br><small style="color:#94a3b8;">${g.aciklama || '-'}</small></td><td><b>${Number(g.tutar).toFixed(2)} ₺</b></td><td>${g.kanal || 'Nakit'}</td><td><button class="btn-danger" onclick="giderSil(${i})">🗑️</button></td></tr>`;
+            });
+            html += '</table></div>';
+            div.innerHTML = html;
+        }
+
+        function giderSil(i) {
+            if (!confirm('Gider kaydı silinsin mi?')) return;
+            veritabani.giderler.splice(i, 1);
+            verileriKaydet();
+            giderleriGoster();
+        }
+
+        function silajBirimDegisti() {
+            let b = document.getElementById('silaj-birim').value;
+            document.getElementById('silaj-miktar-label').innerText = `Miktar (${b})`;
+            document.getElementById('silaj-fiyat-label').innerText = `${b} Birim Fiyatı (TL)`;
+        }
+
+        function silajToplamHesapla() {
+            let m = Number(document.getElementById('silaj-miktar').value || 0);
+            let f = Number(document.getElementById('silaj-fiyat').value || 0);
+            let stopaj = Number(document.getElementById('silaj-stopaj').value || 0);
+            let brut = m * f;
+            let kesinti = brut * (stopaj / 100);
+            let net = brut - kesinti;
+            document.getElementById('silaj-toplam').innerText = `Brüt: ${brut.toFixed(2)} ₺ | Kesinti: -${kesinti.toFixed(2)} ₺ | Net Ödenecek: ${net.toFixed(2)} ₺`;
+        }
+
+        function silajlariGoster() {
+            let div = document.getElementById('silaj-listesi');
+            let liste = veritabani.silajlar || [];
+            if (liste.length === 0) { div.innerHTML = 'Kayıtlı silaj alımı yok.'; return; }
+            let html = '<div style="overflow-x:auto;"><table><tr><th>Tarih</th><th>Çiftçi</th><th>Miktar</th><th>Net Tutar</th><th>Fiş</th></tr>';
+            liste.forEach(s => {
+                let belgeBtn = s.belgeFoto ? `<button type="button" class="btn-secondary" onclick="belgeOnizlemeAc('${s.belgeFoto}')">📷 Gör</button>` : '-';
+                html += `<tr><td>${s.tarih}</td><td><b>${s.sahip}</b><br><small style="color:#94a3b8;">${s.tarla}</small></td><td>${s.miktar} ${s.birim}</td><td><b>${Number(s.toplam).toFixed(2)} ₺</b></td><td>${belgeBtn}</td></tr>`;
+            });
+            html += '</table></div>';
+            div.innerHTML = html;
+        }
+
+        function tarlaBirimDegisti() {
+            let b = document.getElementById('tarla-birim').value;
+            document.getElementById('tarla-miktar-label').innerText = `Miktar (${b})`;
+            document.getElementById('tarla-fiyat-label').innerText = `${b} Birim Fiyatı (TL)`;
+        }
+
+        function tarlaToplamHesapla() {
+            let m = Number(document.getElementById('tarla-miktar').value || 0);
+            let f = Number(document.getElementById('tarla-fiyat').value || 0);
+            document.getElementById('tarla-toplam').innerText = `Biçim Ücreti: ${(m * f).toFixed(2)} ₺`;
+        }
+
+        function tarlalariGoster() {
+            let div = document.getElementById('tarla-listesi');
+            let liste = veritabani.bicilenTarlalar || [];
+            if (liste.length === 0) { div.innerHTML = 'Kayıtlı tarla biçimi yok.'; return; }
+            let html = '<div style="overflow-x:auto;"><table><tr><th>Tarih</th><th>Müşteri</th><th>Miktar</th><th>Toplam</th></tr>';
+            liste.forEach(t => {
+                html += `<tr><td>${t.tarih}</td><td><b>${t.sahip}</b><br><small style="color:#94a3b8;">${t.konum}</small></td><td>${t.miktar} ${t.birim}</td><td><b>${Number(t.toplam).toFixed(2)} ₺</b></td></tr>`;
+            });
+            html += '</table></div>';
+            div.innerHTML = html;
+        }
+
+        function nakliyeToplamHesapla() {
+            let a = Number(document.getElementById('nak-adet').value || 0);
+            let f = Number(document.getElementById('nak-birim-fiyat').value || 0);
+            document.getElementById('nak-toplam-gosterge').innerText = `Toplam Tutar: ${(a * f).toFixed(2)} ₺`;
+        }
+
+        function nakliyeTalepGonder() {
+            let tarih = document.getElementById('nak-tarih').value.replace('T', ' ');
+            let tur = document.getElementById('nak-tur').value;
+            let musteri = document.getElementById('nak-musteri').value.trim();
+            let plaka = document.getElementById('nak-plaka').value.trim().toUpperCase();
+            let guzergah = document.getElementById('nak-guzergah').value.trim();
+            let adet = Number(document.getElementById('nak-adet').value || 0);
+            let fiyat = Number(document.getElementById('nak-birim-fiyat').value || 0);
+            let not = document.getElementById('nak-not').value.trim();
+            if (!guzergah || adet <= 0 || fiyat <= 0) return alert('Güzergah, adet ve birim fiyat girin!');
+            let toplam = adet * fiyat;
+            veritabani.nakliyeler.unshift({ id: benzersizIdUret('nak'), tarih, tur, musteri, plaka, guzergah, adet, fiyat, toplam, not });
+            if (musteri) {
+                veritabani.borclar[musteri] = (veritabani.borclar[musteri] || 0) + toplam;
+            }
+            veritabani.islemler.unshift({ id: benzersizIdUret('nak_isl'), tip: tur, musteri: musteri || plaka || '-', urun: `${guzergah} (${adet} Sefer)`, adet, tutar: toplam, tarih, aciklama: `${plaka ? 'Plaka: ' + plaka + ' ' : ''}${not}` });
+            verileriKaydet();
+            alert('Nakliye kaydı eklendi!');
+            nakliyeleriGoster();
+            document.getElementById('nak-musteri').value = ''; document.getElementById('nak-guzergah').value = ''; document.getElementById('nak-birim-fiyat').value = ''; document.getElementById('nak-not').value = '';
+        }
+
+        function nakliyeleriGoster() {
+            let div = document.getElementById('nakliye-listesi');
+            let liste = veritabani.nakliyeler || [];
+            if (liste.length === 0) { div.innerHTML = 'Kayıt bulunmuyor.'; }
+            else {
+                let html = '<div style="overflow-x:auto;"><table><tr><th>Tarih</th><th>Tür / Plaka</th><th>Güzergah / Cari</th><th>Tutar</th></tr>';
+                liste.forEach(n => {
+                    html += `<tr><td>${n.tarih}</td><td><b>${n.tur}</b><br><small style="color:#94a3b8;">${n.plaka || '-'}</small></td><td>${n.guzergah}${n.musteri ? `<br><small style="color:#93c5fd;">Cari: ${n.musteri}</small>` : ''}</td><td><b>${Number(n.toplam).toFixed(2)} ₺</b></td></tr>`;
+                });
+                html += '</table></div>';
+                div.innerHTML = html;
+            }
+
+            let karDiv = document.getElementById('arac-karlilik-listesi');
+            if (!karDiv) return;
+            let plakaMap = {};
+            liste.forEach(n => {
+                let p = (n.plaka || 'PLAKASIZ').trim().toUpperCase();
+                if (!plakaMap[p]) plakaMap[p] = { gelir: 0, gider: 0, sefer: 0 };
+                plakaMap[p].gelir += Number(n.toplam || 0);
+                plakaMap[p].sefer += 1;
             });
             (veritabani.giderler || []).forEach(g => {
-                if (g.tarih && g.tarih.includes(aranacak)) gider += Number(g.tutar);
-            });
-            document.getElementById('aylik-ozet-alani').innerHTML = `
-                <div style="font-size:15px; line-height:1.9;">
-                    <b>Toplam Satış / Hakediş:</b> ${satis.toFixed(2)} ₺<br>
-                    <b>Toplam Tahsilat:</b> <span style="color:#6ee7b7;">${tahsilat.toFixed(2)} ₺</span><br>
-                    <b>Toplam Gider / Masraf:</b> <span style="color:#fca5a5;">${gider.toFixed(2)} ₺</span><br>
-                    <hr style="border:0; border-top:1px solid var(--border-subtle);">
-                    <b>Net Aylık Durum:</b> <b style="color:#93c5fd;">${(satis - gider).toFixed(2)} ₺</b>
-                </div>`;
-        }
-
-        /* --- İŞLEM GEÇMİŞİ: FİLTRELEME, DÜZENLEME, SİLME VE GERİ ALMA --- */
-        let seciliGecmisIdler = new Set();
-
-        function islemKimlikleriniHazirla() {
-            let degisti = false;
-            if (!Array.isArray(veritabani.islemler)) {
-                veritabani.islemler = [];
-            }
-            veritabani.islemler.forEach((islem) => {
-                if (!islem.id) {
-                    islem.id = benzersizIdUret('isl');
-                    degisti = true;
+                if (g.plaka) {
+                    let p = g.plaka.trim().toUpperCase();
+                    if (!plakaMap[p]) plakaMap[p] = { gelir: 0, gider: 0, sefer: 0 };
+                    plakaMap[p].gider += Number(g.tutar || 0);
                 }
             });
-            if (degisti && aktifKullanici && kullaniciVeriRef) {
-                yerelVeriyiYaz(veritabani);
-                kullaniciVeriRef.set(veritabani).catch(() => {});
+
+            let plakalar = Object.keys(plakaMap);
+            if (plakalar.length === 0) {
+                karDiv.innerHTML = '<div style="font-size:12px; color:#94a3b8;">Plakalı nakliye veya araç gideri girildiğinde burada plaka bazlı kâr analizi oluşur.</div>';
+                return;
             }
-        }
-
-        function borclariIslemlerdenYenidenHesapla() {
-            let yeniBorclar = {};
-            const sirali = [...(veritabani.islemler || [])].reverse();
-            sirali.forEach(i => {
-                const m = (i.musteri || '').trim();
-                if (!m || m === '-') return;
-                if (yeniBorclar[m] === undefined) yeniBorclar[m] = 0;
-                const tutar = Number(i.tutar || 0);
-                if (i.tip === 'Satış' || i.tip === 'Tarla Biçimi' || i.tip === 'Ödeme Yapıldı' || i.tip === 'Devir Bakiyesi') {
-                    yeniBorclar[m] += tutar;
-                } else if (i.tip === 'Tahsilat' || i.tip === 'İade / İskonto' || i.tip === 'Silaj Alımı') {
-                    yeniBorclar[m] -= tutar;
-                }
+            let kHtml = '<div style="overflow-x:auto;"><table><tr><th>Plaka</th><th>Sefer</th><th>Nakliye Geliri</th><th>Yakıt / Bakım</th><th>Net Araç Kârı</th></tr>';
+            plakalar.forEach(p => {
+                let item = plakaMap[p];
+                let net = item.gelir - item.gider;
+                kHtml += `<tr>
+                    <td><b>🚚 ${p}</b></td>
+                    <td>${item.sefer}</td>
+                    <td style="color:#6ee7b7;">${item.gelir.toFixed(2)} ₺</td>
+                    <td style="color:#fca5a5;">${item.gider.toFixed(2)} ₺</td>
+                    <td style="color:${net >= 0 ? '#6ee7b7' : '#fca5a5'}; font-weight:800;">${net.toFixed(2)} ₺</td>
+                </tr>`;
             });
-            veritabani.borclar = yeniBorclar;
+            kHtml += '</table></div>';
+            karDiv.innerHTML = kHtml;
         }
 
+        function ozemTipDegisti() {
+            let tip = document.getElementById('ozem-islem-tipi').value;
+            document.getElementById('ozem-yem-alanlari').classList.toggle('hidden', tip !== 'YemGelis');
+            document.getElementById('ozem-odeme-alanlari').classList.toggle('hidden', tip === 'YemGelis');
+        }
+
+        function ozemUrunSatiriEkle() {
+            let k = document.getElementById('ozem-urunler-konteynir');
+            let div = document.createElement('div');
+            div.className = 'urun-satir';
+            div.innerHTML = `
+                <button type="button" onclick="this.parentElement.remove(); ozemGenelToplamHesapla();" style="position:absolute; top:8px; right:8px; background:rgba(239,68,68,0.2); border:1px solid rgba(248,113,113,0.4); color:#fca5a5; border-radius:6px; font-weight:bold; cursor:pointer; padding:2px 7px;">✖</button>
+                <div class="form-group"><label>Yem Çeşidi</label><input type="text" class="oz-urun" placeholder="Örn: Süt Yemi"></div>
+                <div style="display:flex; gap:10px;">
+                    <div class="form-group" style="flex:1; margin-bottom:0;"><label>Adet / Çuval</label><input type="number" step="0.01" class="oz-adet" oninput="ozemGenelToplamHesapla()" placeholder="0"></div>
+                    <div class="form-group" style="flex:1; margin-bottom:0;"><label>Birim Fiyat (TL)</label><input type="number" step="0.01" class="oz-fiyat" oninput="ozemGenelToplamHesapla()" placeholder="0"></div>
+                </div>
+            `;
+            k.appendChild(div);
+        }
+
+        function ozemGenelToplamHesapla() {
+            let top = 0;
+            document.querySelectorAll('#ozem-urunler-konteynir .urun-satir').forEach(s => {
+                top += Number(s.querySelector('.oz-adet').value || 0) * Number(s.querySelector('.oz-fiyat').value || 0);
+            });
+            document.getElementById('ozem-genel-toplam').innerText = `Toplam Yem Tutarı: ${top.toFixed(2)} ₺`;
+        }
+
+        function ozemYemTalepGonder() {
+            let tarih = document.getElementById('ozem-tarih').value.replace('T', ' ');
+            let tip = document.getElementById('ozem-islem-tipi').value;
+            let not = document.getElementById('ozem-not').value.trim();
+
+            if (tip === 'YemGelis') {
+                let plaka = document.getElementById('ozem-plaka').value.trim();
+                let kalemler = []; let toplam = 0;
+                document.querySelectorAll('#ozem-urunler-konteynir .urun-satir').forEach(s => {
+                    let u = s.querySelector('.oz-urun').value.trim();
+                    let a = Number(s.querySelector('.oz-adet').value || 0);
+                    let f = Number(s.querySelector('.oz-fiyat').value || 0);
+                    if (u && a > 0 && f > 0) {
+                        kalemler.push({ urun: u, adet: a, fiyat: f, toplam: a * f });
+                        toplam += a * f;
+                        veritabani.stoklar[u] = (veritabani.stoklar[u] || 0) + a;
+                    }
+                });
+                if (kalemler.length === 0) return alert('En az bir yem kalemi girin!');
+                veritabani.ozemYemler.unshift({ id: benzersizIdUret('ozem'), tarih, tip, plaka, kalemler, tutar: toplam, not });
+            } else {
+                let odenen = Number(document.getElementById('ozem-odenen').value || 0);
+                if (odenen <= 0) return alert('Gönderilen tutarı girin!');
+                veritabani.ozemYemler.unshift({ id: benzersizIdUret('ozem'), tarih, tip, tutar: odenen, not });
+            }
+            verileriKaydet();
+            b2bKatalogSenkronizeEt();
+            alert('Özlem Yem hareketi kaydedildi!');
+            ozemYemleriGoster();
+        }
+
+        function ozemYemleriGoster() {
+            let liste = veritabani.ozemYemler || [];
+            let bakiye = 0;
+            liste.forEach(x => {
+                if (x.tip === 'YemGelis') bakiye += Number(x.tutar || 0);
+                else bakiye -= Number(x.tutar || 0);
+            });
+            document.getElementById('ozem-bakiye-tutar').innerText = `${bakiye.toFixed(2)} ₺`;
+            let div = document.getElementById('ozem-listesi');
+            if (liste.length === 0) { div.innerHTML = 'Kayıt bulunmuyor.'; return; }
+            let html = '<div style="overflow-x:auto;"><table><tr><th>Tarih</th><th>Tür</th><th>Tutar</th><th>Not</th></tr>';
+            liste.forEach(x => {
+                html += `<tr><td>${x.tarih}</td><td>${x.tip === 'YemGelis' ? 'Yem Sevkiyatı' : 'Para Gönderildi'}</td><td><b>${Number(x.tutar).toFixed(2)} ₺</b></td><td>${x.not || '-'}</td></tr>`;
+            });
+            html += '</table></div>';
+            div.innerHTML = html;
+        }
+
+        /* --- İŞLEM GEÇMİŞİ, FİLTRELEME, DÜZENLEME & GERİ ALMA --- */
         function gecmisFiltreleriniTemizle() {
             document.getElementById('gecmis-filtre-metin').value = '';
             document.getElementById('gecmis-filtre-tur').value = '__TUMU__';
@@ -5320,95 +5170,50 @@
             gecmisTablosunuGuncelle();
         }
 
-        function gecmisFiltreliIslemleriGetir() {
-            islemKimlikleriniHazirla();
-            const metin = metniNormalizeEt(document.getElementById('gecmis-filtre-metin')?.value || '');
-            const tur = document.getElementById('gecmis-filtre-tur')?.value || '__TUMU__';
-            const baslangicStr = document.getElementById('gecmis-filtre-baslangic')?.value || '';
-            const bitisStr = document.getElementById('gecmis-filtre-bitis')?.value || '';
-
-            const baslangicDate = baslangicStr ? new Date(baslangicStr + 'T00:00:00') : null;
-            const bitisDate = bitisStr ? new Date(bitisStr + 'T23:59:59') : null;
-
-            return (veritabani.islemler || []).filter(i => {
-                if (tur !== '__TUMU__' && i.tip !== tur) return false;
-
-                if (metin) {
-                    const aramaAlani = metniNormalizeEt(`${i.musteri || ''} ${i.tip || ''} ${i.aciklama || ''} ${i.tarih || ''}`);
-                    if (!aramaAlani.includes(metin)) return false;
-                }
-
-                if (baslangicDate || bitisDate) {
-                    const d = islemDateObjGetir(i);
-                    if (!d) return false;
-                    if (baslangicDate && d < baslangicDate) return false;
-                    if (bitisDate && d > bitisDate) return false;
-                }
-
-                return true;
-            });
+        function islemTarihiYmdCevir(tarihStr) {
+            let s = String(tarihStr || '').trim();
+            if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+            let m = s.match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+            if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+            return '';
         }
 
         function gecmisTablosunuGuncelle() {
             let div = document.getElementById('gecmis-listesi');
             if (!div) return;
+            let metin = (document.getElementById('gecmis-filtre-metin')?.value || '').toLowerCase();
+            let tur = document.getElementById('gecmis-filtre-tur')?.value || '__TUMU__';
+            let bas = document.getElementById('gecmis-filtre-baslangic')?.value || '';
+            let bit = document.getElementById('gecmis-filtre-bitis')?.value || '';
 
-            const filtrelenmis = gecmisFiltreliIslemleriGetir();
-            const mevcutIdSet = new Set((veritabani.islemler || []).map(x => x.id));
-            seciliGecmisIdler.forEach(id => {
-                if (!mevcutIdSet.has(id)) seciliGecmisIdler.delete(id);
+            let liste = (veritabani.islemler || []).map((item, idx) => ({ item, idx })).filter(({ item }) => {
+                if (tur !== '__TUMU__' && item.tip !== tur) return false;
+                if (metin) {
+                    let birlesik = `${item.musteri || ''} ${item.urun || ''} ${item.aciklama || ''} ${item.tip || ''}`.toLowerCase();
+                    if (!birlesik.includes(metin)) return false;
+                }
+                let ymd = islemTarihiYmdCevir(item.tarih);
+                if (bas && ymd && ymd < bas) return false;
+                if (bit && ymd && ymd > bit) return false;
+                return true;
             });
 
-            if (filtrelenmis.length === 0) {
-                div.innerHTML = 'Seçilen kriterlere uygun işlem bulunamadı.';
-                return;
-            }
+            if (liste.length === 0) { div.innerHTML = 'Kayıt bulunamadı.'; return; }
 
-            let toplamTutar = filtrelenmis.reduce((acc, i) => acc + Number(i.tutar || 0), 0);
-            const hepsiSeciliMi = filtrelenmis.length > 0 && filtrelenmis.every(i => seciliGecmisIdler.has(i.id));
-
-            let html = `
-                <div class="gecmis-ozet-bar">
-                    <span><b>Listelenen İşlem:</b> ${filtrelenmis.length} adet</span>
-                    <span><b>Listelenen Toplam Tutar:</b> ${toplamTutar.toFixed(2)} ₺</span>
-                </div>
-                <div class="gecmis-aksiyon-bar">
-                    <div class="gecmis-secim-grubu">
-                        <button type="button" class="btn-secondary" onclick="gecmisTumunuSecDegistir(true)">Tümünü Seç</button>
-                        <button type="button" class="btn-secondary" onclick="gecmisTumunuSecDegistir(false)">Seçimi Temizle</button>
-                    </div>
-                    <button type="button" class="btn-danger yonetici-ozel" onclick="seciliGecmisIslemleriSil()">🗑️ Seçilenleri Sil (${seciliGecmisIdler.size})</button>
-                </div>
-                <div style="overflow-x:auto;">
-                <table>
-                    <tr>
-                        <th style="width:30px; text-align:center;">
-                            <input type="checkbox" ${hepsiSeciliMi ? 'checked' : ''} onchange="gecmisTumunuSecDegistir(this.checked)" title="Tümünü Seç / Kaldır">
-                        </th>
-                        <th>Tarih</th>
-                        <th>Tür</th>
-                        <th>Kişi</th>
-                        <th>Tutar</th>
-                        <th>Açıklama / Belge</th>
-                        <th>İşlem</th>
-                    </tr>`;
-
-            filtrelenmis.forEach(i => {
-                const secili = seciliGecmisIdler.has(i.id);
-                const belgeBtn = i.belgeFoto ? `<button type="button" class="btn-secondary" style="margin-top:3px;" onclick="belgeOnizlemeAc('${i.belgeFoto}')">📷 Fiş Gör</button>` : '';
+            let html = '<div style="overflow-x:auto;"><table><tr><th>Tarih</th><th>Tür</th><th>Müşteri</th><th>Detay</th><th>Tutar</th><th>İşlem</th></tr>';
+            liste.forEach(({ item, idx }) => {
+                let belgeBtn = item.belgeFoto ? `<button type="button" class="btn-secondary" onclick="belgeOnizlemeAc('${item.belgeFoto}')">📷</button>` : '';
                 html += `<tr>
-                    <td style="text-align:center;">
-                        <input type="checkbox" ${secili ? 'checked' : ''} onchange="gecmisSatirSecimDegistir('${i.id}', this.checked)">
-                    </td>
-                    <td>${i.tarih || ''}</td>
-                    <td><b>${i.tip || ''}</b></td>
-                    <td>${i.musteri || ''}</td>
-                    <td><b>${Number(i.tutar || 0).toFixed(2)} ₺</b></td>
-                    <td>${i.aciklama || '-'}${belgeBtn ? '<br>' + belgeBtn : ''}</td>
+                    <td>${item.tarih}</td>
+                    <td><b>${item.tip}</b></td>
+                    <td>${item.musteri || '-'}</td>
+                    <td>${item.urun || ''} <small style="color:#94a3b8;">${item.aciklama || ''}</small></td>
+                    <td><b>${Number(item.tutar || 0).toFixed(2)} ₺</b></td>
                     <td>
                         <div class="satir-aksiyon-grubu">
-                            <button type="button" class="btn-secondary" onclick="islemDuzenleAc('${i.id}')" title="Düzenle">✏️</button>
-                            <button type="button" class="btn-danger yonetici-ozel" onclick="tekGecmisIslemSil('${i.id}')" title="Sil">🗑️</button>
+                            ${belgeBtn}
+                            <button type="button" class="btn-secondary" onclick="islemDuzenleAc(${idx})">✏️</button>
+                            <button type="button" class="btn-danger yonetici-ozel" onclick="islemSil(${idx})">🗑️</button>
                         </div>
                     </td>
                 </tr>`;
@@ -5417,139 +5222,276 @@
             div.innerHTML = html;
         }
 
-        function islemDuzenleAc(id) {
-            islemKimlikleriniHazirla();
-            const islem = (veritabani.islemler || []).find(x => x.id === id);
-            if (!islem) return alert('Düzenlenecek işlem bulunamadı.');
-
-            document.getElementById('duz-islem-id').value = islem.id;
-            document.getElementById('duz-tarih').value = tarihInputFormatinaCevir(islem);
-            document.getElementById('duz-tip').value = islem.tip || 'Satış';
-            document.getElementById('duz-musteri').value = islem.musteri || '';
-            document.getElementById('duz-tutar').value = Number(islem.tutar || 0);
-            document.getElementById('duz-aciklama').value = islem.aciklama || '';
-
-            const kutu = document.getElementById('islem-duzenleme-kutu');
-            kutu.classList.remove('hidden');
-            kutu.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        function islemDuzenleAc(idx) {
+            let item = veritabani.islemler[idx];
+            if (!item) return;
+            document.getElementById('duz-islem-id').value = String(idx);
+            document.getElementById('duz-tip').value = item.tip || 'Satış';
+            document.getElementById('duz-musteri').value = item.musteri || '';
+            document.getElementById('duz-tutar').value = Number(item.tutar || 0);
+            document.getElementById('duz-aciklama').value = item.aciklama || '';
+            document.getElementById('islem-duzenleme-kutu').classList.remove('hidden');
+            document.getElementById('islem-duzenleme-kutu').scrollIntoView({ behavior: 'smooth' });
         }
 
         function islemDuzenlemeyiIptal() {
-            const kutu = document.getElementById('islem-duzenleme-kutu');
-            if (kutu) kutu.classList.add('hidden');
-            const idInp = document.getElementById('duz-islem-id');
-            if (idInp) idInp.value = '';
+            document.getElementById('islem-duzenleme-kutu')?.classList.add('hidden');
         }
 
         function islemDuzenlemeyiKaydet() {
-            const id = document.getElementById('duz-islem-id').value;
-            const islem = (veritabani.islemler || []).find(x => x.id === id);
-            if (!islem) return alert('İşlem bulunamadı.');
+            let idx = Number(document.getElementById('duz-islem-id').value);
+            let item = veritabani.islemler[idx];
+            if (!item) return;
 
-            const yeniTarihVal = document.getElementById('duz-tarih').value;
-            const yeniTip = document.getElementById('duz-tip').value;
-            const yeniMusteri = document.getElementById('duz-musteri').value.trim();
-            const yeniTutar = Number(document.getElementById('duz-tutar').value);
-            const yeniAciklama = document.getElementById('duz-aciklama').value.trim();
+            let yeniTip = document.getElementById('duz-tip').value;
+            let yeniMusteri = document.getElementById('duz-musteri').value.trim();
+            let yeniTutar = Number(document.getElementById('duz-tutar').value || 0);
+            let yeniAciklama = document.getElementById('duz-aciklama').value.trim();
 
-            if (!yeniMusteri) return alert('Müşteri / Kişi adı boş bırakılamaz.');
-            if (isNaN(yeniTutar) || yeniTutar < 0) return alert('Geçerli bir tutar girin.');
-
-            islem.tip = yeniTip;
-            islem.musteri = yeniMusteri;
-            islem.tutar = yeniTutar;
-            islem.aciklama = yeniAciklama;
-            if (yeniTarihVal) {
-                islem.tarih = tarihOkunurYap(yeniTarihVal);
-                islem.isoTarih = yeniTarihVal;
+            if (item.musteri && item.musteri !== '-') {
+                if (item.tip === 'Satış' || item.tip === 'Tarla Biçimi' || item.tip === 'Devir Bakiyesi') veritabani.borclar[item.musteri] = (veritabani.borclar[item.musteri] || 0) - Number(item.tutar || 0);
+                if (item.tip === 'Tahsilat' || item.tip === 'Satış (Peşinat)' || item.tip === 'İade / İskonto') veritabani.borclar[item.musteri] = (veritabani.borclar[item.musteri] || 0) + Number(item.tutar || 0);
             }
 
-            borclariIslemlerdenYenidenHesapla();
-            islemDuzenlemeyiIptal();
+            item.tip = yeniTip;
+            item.musteri = yeniMusteri;
+            item.tutar = yeniTutar;
+            item.aciklama = yeniAciklama;
+
+            if (yeniMusteri && yeniMusteri !== '-') {
+                if (yeniTip === 'Satış' || yeniTip === 'Tarla Biçimi' || yeniTip === 'Devir Bakiyesi') veritabani.borclar[yeniMusteri] = (veritabani.borclar[yeniMusteri] || 0) + yeniTutar;
+                if (yeniTip === 'Tahsilat' || yeniTip === 'Satış (Peşinat)' || yeniTip === 'İade / İskonto') veritabani.borclar[yeniMusteri] = (veritabani.borclar[yeniMusteri] || 0) - yeniTutar;
+            }
+
             verileriKaydet();
-            musteriListesiniGuncelle();
+            islemDuzenlemeyiIptal();
             ekranlariYenile();
-            alert('İşlem güncellendi ve cari bakiyeler yeniden hesaplandı!');
+            alert('İşlem güncellendi!');
         }
 
-        function gecmisSatirSecimDegistir(id, secili) {
-            if (secili) seciliGecmisIdler.add(id);
-            else seciliGecmisIdler.delete(id);
-            gecmisTablosunuGuncelle();
-        }
+        function islemSil(idx) {
+            let item = veritabani.islemler[idx];
+            if (!item || !confirm('Bu işlem silinsin mi?')) return;
+            sonSilinenYedek = { item: JSON.parse(JSON.stringify(item)), index: idx };
 
-        function gecmisTumunuSecDegistir(hepsiniSec) {
-            const filtrelenmis = gecmisFiltreliIslemleriGetir();
-            if (hepsiniSec) {
-                filtrelenmis.forEach(i => seciliGecmisIdler.add(i.id));
-            } else {
-                filtrelenmis.forEach(i => seciliGecmisIdler.delete(i.id));
+            if (item.musteri && item.musteri !== '-') {
+                if (item.tip === 'Satış' || item.tip === 'Tarla Biçimi' || item.tip === 'Devir Bakiyesi') veritabani.borclar[item.musteri] = (veritabani.borclar[item.musteri] || 0) - Number(item.tutar || 0);
+                if (item.tip === 'Tahsilat' || item.tip === 'Satış (Peşinat)' || item.tip === 'İade / İskonto') veritabani.borclar[item.musteri] = (veritabani.borclar[item.musteri] || 0) + Number(item.tutar || 0);
             }
-            gecmisTablosunuGuncelle();
-        }
+            veritabani.islemler.splice(idx, 1);
+            verileriKaydet();
+            ekranlariYenile();
 
-        function sonSilinenYedegiGoster(silinenAdet) {
-            const kutu = document.getElementById('gecmis-undo-kutu');
-            const metin = document.getElementById('gecmis-undo-metin');
-            if (!kutu || !metin) return;
-            metin.innerText = `🗑️ ${silinenAdet} işlem silindi. Yanlışlıkla sildiyseniz geri alabilirsiniz:`;
-            kutu.classList.remove('hidden');
+            let undoKutu = document.getElementById('gecmis-undo-kutu');
+            if (undoKutu) undoKutu.classList.remove('hidden');
         }
 
         function sonSilmeyiGeriAl() {
             if (!sonSilinenYedek) return;
-            veritabani.islemler = sonSilinenYedek.islemler;
-            veritabani.borclar = sonSilinenYedek.borclar;
+            let { item, index } = sonSilinenYedek;
+            veritabani.islemler.splice(index, 0, item);
+            if (item.musteri && item.musteri !== '-') {
+                if (item.tip === 'Satış' || item.tip === 'Tarla Biçimi' || item.tip === 'Devir Bakiyesi') veritabani.borclar[item.musteri] = (veritabani.borclar[item.musteri] || 0) + Number(item.tutar || 0);
+                if (item.tip === 'Tahsilat' || item.tip === 'Satış (Peşinat)' || item.tip === 'İade / İskonto') veritabani.borclar[item.musteri] = (veritabani.borclar[item.musteri] || 0) - Number(item.tutar || 0);
+            }
             sonSilinenYedek = null;
             document.getElementById('gecmis-undo-kutu')?.classList.add('hidden');
             verileriKaydet();
-            musteriListesiniGuncelle();
             ekranlariYenile();
-            alert('Silinen işlemler ve bakiyeler geri yüklendi!');
         }
 
-        function tekGecmisIslemSil(id) {
-            islemKimlikleriniHazirla();
-            const hedef = (veritabani.islemler || []).find(i => i.id === id);
-            if (!hedef) return;
-            if (!confirm(`"${hedef.musteri} - ${hedef.tip} (${Number(hedef.tutar).toFixed(2)} ₺)" işlemini silmek istiyor musunuz?\nİlgili kişinin bakiyesi otomatik olarak yeniden hesaplanacaktır.`)) {
-                return;
+        /* --- AKAN BAKİYELİ EKSTRE & 58MM TERMAL FİŞ OLUŞTURMA --- */
+        let aktifFisMusterisi = '';
+        let aktifFisHareketleri = [];
+
+        function musteriFisiAc(musteriAdi) {
+            aktifFisMusterisi = musteriAdi;
+            let tum = (veritabani.islemler || []).filter(i => i.musteri === musteriAdi);
+            let kronolojik = [...tum].reverse();
+            let yuruyen = 0;
+            aktifFisHareketleri = kronolojik.map((h, i) => {
+                let borcArtis = (h.tip === 'Satış' || h.tip === 'Tarla Biçimi' || h.tip === 'Devir Bakiyesi' || h.tip === 'Ödeme Yapıldı' || h.tip === 'Nakliye' || h.tip === 'TopTaşıma');
+                let tutar = Number(h.tutar || 0);
+                yuruyen += borcArtis ? tutar : -tutar;
+                return {
+                    ...h,
+                    _idx: i,
+                    secili: true,
+                    borcArtis: borcArtis,
+                    akanBakiye: yuruyen
+                };
+            });
+
+            let secimListesi = document.getElementById('fis-secim-listesi');
+            if (aktifFisHareketleri.length === 0) {
+                secimListesi.innerHTML = '<div style="font-size:12px; color:#94a3b8;">Bu müşteriye ait hareket bulunamadı.</div>';
+            } else {
+                secimListesi.innerHTML = aktifFisHareketleri.map((h, i) => `
+                    <label class="fis-hareket-satir">
+                        <input type="checkbox" checked onchange="fisSatirSecimDegisti(${i}, this.checked)">
+                        <div style="flex:1;">
+                            <b>${h.tarih}</b> • ${h.tip} (${h.urun || h.aciklama || '-'})<br>
+                            <span style="color:${h.borcArtis ? '#fca5a5' : '#6ee7b7'}; font-weight:700;">${h.borcArtis ? '+' : '-'}${Number(h.tutar).toFixed(2)} ₺</span>
+                            <span style="color:#94a3b8; margin-left:8px;">Akan Bakiye: ${h.akanBakiye.toFixed(2)} ₺</span>
+                        </div>
+                    </label>
+                `).join('');
             }
-            sonSilinenYedek = {
-                islemler: JSON.parse(JSON.stringify(veritabani.islemler)),
-                borclar: JSON.parse(JSON.stringify(veritabani.borclar))
-            };
-            veritabani.islemler = veritabani.islemler.filter(i => i.id !== id);
-            seciliGecmisIdler.delete(id);
-            if (document.getElementById('duz-islem-id').value === id) islemDuzenlemeyiIptal();
-            borclariIslemlerdenYenidenHesapla();
-            verileriKaydet();
-            musteriListesiniGuncelle();
-            ekranlariYenile();
-            sonSilinenYedegiGoster(1);
+
+            openScreen('fis');
+            fisOnizlemeGuncelle();
         }
 
-        function seciliGecmisIslemleriSil() {
-            islemKimlikleriniHazirla();
-            const silinecekSayisi = seciliGecmisIdler.size;
-            if (silinecekSayisi === 0) {
-                return alert('Lütfen silmek için en az bir işlem seçin.');
+        function fisSatirSecimDegisti(idx, checked) {
+            if (aktifFisHareketleri[idx]) aktifFisHareketleri[idx].secili = checked;
+            fisOnizlemeGuncelle();
+        }
+
+        function fisTumSatirlariDegistir(durum) {
+            aktifFisHareketleri.forEach(h => { h.secili = durum; });
+            document.querySelectorAll('#fis-secim-listesi input[type="checkbox"]').forEach(cb => { cb.checked = durum; });
+            fisOnizlemeGuncelle();
+        }
+
+        function fisBorcSatirlariniSec() {
+            aktifFisHareketleri.forEach((h, i) => {
+                h.secili = h.borcArtis;
+                let cb = document.querySelectorAll('#fis-secim-listesi input[type="checkbox"]')[i];
+                if (cb) cb.checked = h.borcArtis;
+            });
+            fisOnizlemeGuncelle();
+        }
+
+        function fisOnizlemeGuncelle() {
+            let ayar = veritabani.ayarlar || varsayilanAyarlar();
+            let fisBoyut = ayar.fisBoyut || 'termal-58';
+            let fisAlani = document.getElementById('fis-alani');
+            fisAlani.className = fisBoyut === 'termal-80' ? 'termal-80' : (fisBoyut === 'a4' ? '' : 'termal-58');
+
+            let guncelBakiye = Number((veritabani.borclar || {})[aktifFisMusterisi] || 0);
+            let secilenler = aktifFisHareketleri.filter(h => h.secili);
+            let kart = (veritabani.cariKartlar || {})[aktifFisMusterisi] || {};
+
+            let logoHtml = ayar.logo ? `<img src="${ayar.logo}" class="fis-logo" alt="Logo">` : '';
+            let satirlarHtml = '';
+
+            if (fisBoyut === 'termal-58') {
+                // 58mm Termal Yazıcı için 2 satırlı taşmayan kompakt düzen
+                satirlarHtml = secilenler.map(h => {
+                    let kalemAdi = h.urun || h.tip;
+                    let tutarYazi = `${h.borcArtis ? '+' : '-'}${Number(h.tutar).toFixed(2)}₺`;
+                    return `
+                        <div class="t58-item">
+                            <div class="t58-item-title">${kalemAdi}</div>
+                            <div class="t58-item-sub">${h.tarih} • ${h.tip}</div>
+                            <div class="t58-item-bottom">
+                                <span>İşlem: <b>${tutarYazi}</b></span>
+                                <span>Bak: <b>${h.akanBakiye.toFixed(2)}₺</b></span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                fisAlani.innerHTML = `
+                    <div style="text-align:center; border-bottom:1.5px dashed #000; padding-bottom:6px; margin-bottom:6px;">
+                        ${logoHtml}
+                        <div class="fis-baslik">${ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ'}</div>
+                        <div style="font-size:9.5px; font-weight:700; color:#000;">${ayar.fisNotu || ''}</div>
+                        <div style="font-size:9px; color:#111; margin-top:2px;">${new Date().toLocaleString('tr-TR')}</div>
+                    </div>
+                    <div style="margin-bottom:6px; border-bottom:1.5px dashed #000; padding-bottom:5px;">
+                        <div style="font-size:9px; font-weight:700;">MÜŞTERİ / CARİ:</div>
+                        <div class="fis-musteri">${aktifFisMusterisi}</div>
+                        ${kart.tel ? `<div style="font-size:9.5px; font-weight:700;">TEL: ${kart.tel}</div>` : ''}
+                    </div>
+                    <div style="margin-bottom:6px;">
+                        ${satirlarHtml || '<div style="text-align:center; font-size:9.5px; padding:6px 0;">Seçili hareket yok</div>'}
+                    </div>
+                    <div class="fis-bakiye">
+                        BAKİYE: ${guncelBakiye.toFixed(2)} ₺<br>
+                        <span style="font-size:9px; font-weight:700;">(${guncelBakiye > 0 ? 'BORÇLU' : (guncelBakiye < 0 ? 'ALACAKLI' : 'HESAP KAPALI')})</span>
+                    </div>
+                    <div style="text-align:center; font-size:9px; font-weight:700; margin-top:6px; border-top:1px dashed #000; padding-top:4px;">
+                        Bizi tercih ettiğiniz için<br>teşekkür ederiz!
+                    </div>
+                `;
+            } else {
+                // 80mm veya A4 düzeni
+                satirlarHtml = secilenler.map(h => `
+                    <tr>
+                        <td style="border-bottom:1px dashed #999; padding:5px 2px; color:#000;">${h.tarih}</td>
+                        <td style="border-bottom:1px dashed #999; padding:5px 2px; color:#000;"><b>${h.tip}</b><br><small>${h.urun || h.aciklama || ''}</small></td>
+                        <td style="border-bottom:1px dashed #999; padding:5px 2px; text-align:right; color:#000;"><b>${h.borcArtis ? '+' : '-'}${Number(h.tutar).toFixed(2)} ₺</b></td>
+                        <td style="border-bottom:1px dashed #999; padding:5px 2px; text-align:right; color:#000;"><b>${h.akanBakiye.toFixed(2)} ₺</b></td>
+                    </tr>
+                `).join('');
+
+                fisAlani.innerHTML = `
+                    <div style="text-align:center; border-bottom:2px solid #000; padding-bottom:8px; margin-bottom:10px;">
+                        ${logoHtml}
+                        <div class="fis-baslik">${ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ'}</div>
+                        <div style="font-size:11px; color:#333;">${ayar.fisNotu || ''}</div>
+                        <div style="font-size:11px; color:#444; margin-top:3px;">Düzenleme: ${new Date().toLocaleString('tr-TR')}</div>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <span style="font-size:11px; color:#444;">MÜŞTERİ / CARİ:</span><br>
+                        <span class="fis-musteri">${aktifFisMusterisi}</span>
+                        ${kart.tel ? `<div style="font-size:11px; color:#222;">Tel: ${kart.tel}</div>` : ''}
+                    </div>
+                    <table style="width:100%; border-collapse:collapse; font-size:11px; margin-bottom:12px;">
+                        <thead>
+                            <tr style="border-bottom:1.5px solid #000;">
+                                <th style="text-align:left; padding:4px 2px; background:#f1f5f9; color:#000;">Tarih</th>
+                                <th style="text-align:left; padding:4px 2px; background:#f1f5f9; color:#000;">İşlem</th>
+                                <th style="text-align:right; padding:4px 2px; background:#f1f5f9; color:#000;">Tutar</th>
+                                <th style="text-align:right; padding:4px 2px; background:#f1f5f9; color:#000;">Bakiye</th>
+                            </tr>
+                        </thead>
+                        <tbody>${satirlarHtml || '<tr><td colspan="4" style="text-align:center; padding:8px; color:#555;">Seçili hareket yok</td></tr>'}</tbody>
+                    </table>
+                    <div class="fis-bakiye">GÜNCEL NET BAKİYE: ${guncelBakiye.toFixed(2)} ₺ (${guncelBakiye > 0 ? 'BORÇLU' : (guncelBakiye < 0 ? 'ALACAKLI' : 'HESAP KAPALI')})</div>
+                `;
             }
-            if (!confirm(`Seçili ${silinecekSayisi} adet işlemi silmek istediğinize emin misiniz?\nKişi bakiyeleri otomatik olarak yeniden hesaplanacaktır.`)) {
-                return;
-            }
-            sonSilinenYedek = {
-                islemler: JSON.parse(JSON.stringify(veritabani.islemler)),
-                borclar: JSON.parse(JSON.stringify(veritabani.borclar))
-            };
-            veritabani.islemler = veritabani.islemler.filter(i => !seciliGecmisIdler.has(i.id));
-            if (seciliGecmisIdler.has(document.getElementById('duz-islem-id').value)) islemDuzenlemeyiIptal();
-            seciliGecmisIdler.clear();
-            borclariIslemlerdenYenidenHesapla();
-            verileriKaydet();
-            musteriListesiniGuncelle();
-            ekranlariYenile();
-            sonSilinenYedegiGoster(silinecekSayisi);
+        }
+
+        function fisYazdir() {
+            fisOnizlemeGuncelle();
+            setTimeout(() => {
+                window.print();
+            }, 150);
+        }
+
+        function fisPdfIndir() {
+            let ayar = veritabani.ayarlar || varsayilanAyarlar();
+            let fisBoyut = ayar.fisBoyut || 'termal-58';
+            let element = document.getElementById('fis-alani');
+            if (typeof html2pdf === 'undefined') return alert('PDF oluşturucu yüklenemedi.');
+
+            let pdfFormat = fisBoyut === 'termal-58' ? [58, 210] : (fisBoyut === 'termal-80' ? [80, 240] : 'a4');
+            let pdfMargin = fisBoyut === 'a4' ? 8 : 1;
+
+            html2pdf().set({
+                margin: pdfMargin,
+                filename: `${aktifFisMusterisi}_58mm_Fis_${new Date().toISOString().split('T')[0]}.pdf`,
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'mm', format: pdfFormat, orientation: 'portrait' }
+            }).from(element).save();
+        }
+
+        function fisWhatsAppPaylas() {
+            let ayar = veritabani.ayarlar || varsayilanAyarlar();
+            let guncelBakiye = Number((veritabani.borclar || {})[aktifFisMusterisi] || 0);
+            let secilenler = aktifFisHareketleri.filter(h => h.secili);
+            let satirMetin = secilenler.map(h => `• ${h.tarih} | ${h.urun || h.tip}: ${h.borcArtis ? '+' : '-'}${Number(h.tutar).toFixed(2)} ₺ (Bak: ${h.akanBakiye.toFixed(2)} ₺)`).join('\n');
+            let mesaj = `*${ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ'}*\nSayın *${aktifFisMusterisi}*, hesap özetiniz:\n\n${satirMetin}\n\n*GÜNCEL NET BAKİYE: ${guncelBakiye.toFixed(2)} ₺*`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(mesaj)}`, '_blank');
+        }
+
+        function fisMutabakatWhatsApp() {
+            let ayar = veritabani.ayarlar || varsayilanAyarlar();
+            let guncelBakiye = Number((veritabani.borclar || {})[aktifFisMusterisi] || 0);
+            let mesaj = `Sayın *${aktifFisMusterisi}*,\n*${ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ'}* kayıtlarımıza göre ${new Date().toLocaleDateString('tr-TR')} tarihi itibarıyla güncel bakiyeniz *${guncelBakiye.toFixed(2)} ₺* (${guncelBakiye > 0 ? 'Borç' : (guncelBakiye < 0 ? 'Alacak' : 'Kapalı')}) görünmektedir.\nMutabık olup olmadığımızı bildirmenizi rica eder, hayırlı işler dileriz.`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(mesaj)}`, '_blank');
         }
     </script>
 </body>
