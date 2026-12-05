@@ -5427,10 +5427,20 @@
             }
         }
 
-        function talebiUygula(talep) {
+        function talebiUygula(talep, hedefDb = veritabani) {
             let simdi = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
             let islemTarihi = talep.tarih || simdi;
             let isoBugun = islemTarihi.split('T')[0];
+            if (!hedefDb.stoklar) hedefDb.stoklar = {};
+            if (!hedefDb.kritikStok) hedefDb.kritikStok = {};
+            if (!hedefDb.borclar) hedefDb.borclar = {};
+            if (!Array.isArray(hedefDb.islemler)) hedefDb.islemler = diziyeCevir(hedefDb.islemler);
+            if (!Array.isArray(hedefDb.hayvanlar)) hedefDb.hayvanlar = diziyeCevir(hedefDb.hayvanlar);
+            if (!Array.isArray(hedefDb.giderler)) hedefDb.giderler = diziyeCevir(hedefDb.giderler);
+            if (!Array.isArray(hedefDb.silajlar)) hedefDb.silajlar = diziyeCevir(hedefDb.silajlar);
+            if (!Array.isArray(hedefDb.bicilenTarlalar)) hedefDb.bicilenTarlalar = diziyeCevir(hedefDb.bicilenTarlalar);
+            if (!Array.isArray(hedefDb.nakliyeler)) hedefDb.nakliyeler = diziyeCevir(hedefDb.nakliyeler);
+            if (!Array.isArray(hedefDb.ozemYemler)) hedefDb.ozemYemler = diziyeCevir(hedefDb.ozemYemler);
 
             if (talep.tip === 'Satış') {
                 let sepet = talep.sepet || [{ urun: talep.urun, adet: Number(talep.adet || 0), fiyat: Number(talep.fiyat || 0), toplam: Number(talep.adet || 0) * Number(talep.fiyat || 0) }];
@@ -5439,9 +5449,9 @@
                 let kalanBorc = genelToplam - pesin;
 
                 sepet.forEach(item => {
-                    veritabani.stoklar[item.urun] = (veritabani.stoklar[item.urun] || 0) - item.adet;
-                    let alisMaliyeti = (veritabani.urunFiyatlari && veritabani.urunFiyatlari[item.urun]) ? Number(veritabani.urunFiyatlari[item.urun].alis || 0) : 0;
-                    veritabani.islemler.unshift({
+                    hedefDb.stoklar[item.urun] = (hedefDb.stoklar[item.urun] || 0) - item.adet;
+                    let alisMaliyeti = (hedefDb.urunFiyatlari && hedefDb.urunFiyatlari[item.urun]) ? Number(hedefDb.urunFiyatlari[item.urun].alis || 0) : 0;
+                    hedefDb.islemler.unshift({
                         id: benzersizIdUret('isl'),
                         tarih: islemTarihi,
                         isoTarih: isoBugun,
@@ -5460,7 +5470,7 @@
                 });
 
                 if (pesin > 0) {
-                    veritabani.islemler.unshift({
+                    hedefDb.islemler.unshift({
                         id: benzersizIdUret('isl'),
                         tarih: islemTarihi,
                         isoTarih: isoBugun,
@@ -5472,21 +5482,21 @@
                     });
                 }
 
-                veritabani.borclar[talep.musteri] = (veritabani.borclar[talep.musteri] || 0) + kalanBorc;
+                hedefDb.borclar[talep.musteri] = (hedefDb.borclar[talep.musteri] || 0) + kalanBorc;
             } else if (talep.tip === 'StokEkle') {
                 let eklenen = Number(talep.miktar || 0);
-                veritabani.stoklar[talep.urun] = (veritabani.stoklar[talep.urun] || 0) + eklenen;
-                if (talep.kritik) veritabani.kritikStok[talep.urun] = Number(talep.kritik);
-                if (!veritabani.urunFiyatlari) veritabani.urunFiyatlari = {};
-                let eskiKat = veritabani.urunFiyatlari[talep.urun] || { alis: 0, satis: 0, portalGizli: false };
-                veritabani.urunFiyatlari[talep.urun] = {
+                hedefDb.stoklar[talep.urun] = (hedefDb.stoklar[talep.urun] || 0) + eklenen;
+                if (talep.kritik) hedefDb.kritikStok[talep.urun] = Number(talep.kritik);
+                if (!hedefDb.urunFiyatlari) hedefDb.urunFiyatlari = {};
+                let eskiKat = hedefDb.urunFiyatlari[talep.urun] || { alis: 0, satis: 0, portalGizli: false };
+                hedefDb.urunFiyatlari[talep.urun] = {
                     alis: talep.alisFiyat !== '' && talep.alisFiyat !== undefined ? Number(talep.alisFiyat) : eskiKat.alis,
                     satis: talep.satisFiyat !== '' && talep.satisFiyat !== undefined ? Number(talep.satisFiyat) : eskiKat.satis,
                     portalGizli: eskiKat.portalGizli === true
                 };
-                if (!veritabani.girisler) veritabani.girisler = {};
-                veritabani.girisler[talep.urun] = (veritabani.girisler[talep.urun] || 0) + eklenen;
-                veritabani.islemler.unshift({
+                if (!hedefDb.girisler) hedefDb.girisler = {};
+                hedefDb.girisler[talep.urun] = (hedefDb.girisler[talep.urun] || 0) + eklenen;
+                hedefDb.islemler.unshift({
                     id: benzersizIdUret('isl'),
                     tarih: islemTarihi,
                     isoTarih: isoBugun,
@@ -5501,11 +5511,11 @@
                 let tutar = Number(talep.tutar || 0);
                 let hareketTipi = talep.islemTipi || 'Tahsilat';
                 if (hareketTipi === 'Ödeme Yapıldı') {
-                    veritabani.borclar[talep.musteri] = (veritabani.borclar[talep.musteri] || 0) + tutar;
+                    hedefDb.borclar[talep.musteri] = (hedefDb.borclar[talep.musteri] || 0) + tutar;
                 } else {
-                    veritabani.borclar[talep.musteri] = (veritabani.borclar[talep.musteri] || 0) - tutar;
+                    hedefDb.borclar[talep.musteri] = (hedefDb.borclar[talep.musteri] || 0) - tutar;
                 }
-                veritabani.islemler.unshift({
+                hedefDb.islemler.unshift({
                     id: benzersizIdUret('isl'),
                     tarih: islemTarihi,
                     isoTarih: isoBugun,
@@ -5516,9 +5526,9 @@
                     aciklama: talep.aciklama || hareketTipi
                 });
             } else if (talep.tip === 'HayvanEkle') {
-                veritabani.hayvanlar.unshift({ kupe: talep.kupe, cins: talep.cins, tarih: talep.tarih, not: talep.not });
+                hedefDb.hayvanlar.unshift({ kupe: talep.kupe, cins: talep.cins, tarih: talep.tarih, not: talep.not });
             } else if (talep.tip === 'Gider') {
-                veritabani.giderler.unshift({ tarih: islemTarihi, tur: talep.tur, plaka: talep.plaka || '', tutar: Number(talep.tutar), kanal: talep.kanal || 'Nakit (Kasa)', aciklama: talep.aciklama });
+                hedefDb.giderler.unshift({ tarih: islemTarihi, tur: talep.tur, plaka: talep.plaka || '', tutar: Number(talep.tutar), kanal: talep.kanal || 'Nakit (Kasa)', aciklama: talep.aciklama });
             } else if (talep.tip === 'Silaj') {
                 let brutToplam = Number(talep.miktar || 0) * Number(talep.fiyat || 0);
                 let stopajOran = Number(talep.stopaj || 0);
@@ -5527,9 +5537,9 @@
                 let odenen = Number(talep.odenen || 0);
                 let kalanAlacak = netToplam - odenen;
                 let birim = talep.birim || 'Ton';
-                veritabani.silajlar.unshift({ tarih: islemTarihi, sahip: talep.sahip, tarla: talep.tarla, birim: birim, miktar: talep.miktar, fiyat: talep.fiyat, stopaj: stopajOran, toplam: netToplam, odenen: odenen, belgeFoto: talep.belgeFoto || '', not: talep.not });
-                veritabani.borclar[talep.sahip] = (veritabani.borclar[talep.sahip] || 0) - kalanAlacak;
-                veritabani.islemler.unshift({
+                hedefDb.silajlar.unshift({ tarih: islemTarihi, sahip: talep.sahip, tarla: talep.tarla, birim: birim, miktar: talep.miktar, fiyat: talep.fiyat, stopaj: stopajOran, toplam: netToplam, odenen: odenen, belgeFoto: talep.belgeFoto || '', not: talep.not });
+                hedefDb.borclar[talep.sahip] = (hedefDb.borclar[talep.sahip] || 0) - kalanAlacak;
+                hedefDb.islemler.unshift({
                     id: benzersizIdUret('isl'),
                     tarih: islemTarihi,
                     isoTarih: isoBugun,
@@ -5543,7 +5553,7 @@
                     aciklama: talep.tarla || talep.not || 'Silaj'
                 });
                 if (odenen > 0) {
-                    veritabani.islemler.unshift({
+                    hedefDb.islemler.unshift({
                         id: benzersizIdUret('isl'),
                         tarih: islemTarihi,
                         isoTarih: isoBugun,
@@ -5558,9 +5568,9 @@
                 let alinan = Number(talep.alinan || 0);
                 let kalanBorc = toplam - alinan;
                 let birim = talep.birim || 'Dönüm';
-                veritabani.bicilenTarlalar.unshift({ tarih: islemTarihi, sahip: talep.sahip, konum: talep.konum, birim: birim, miktar: talep.miktar, fiyat: talep.fiyat, toplam: toplam, alinan: alinan, not: talep.not });
-                veritabani.borclar[talep.sahip] = (veritabani.borclar[talep.sahip] || 0) + kalanBorc;
-                veritabani.islemler.unshift({
+                hedefDb.bicilenTarlalar.unshift({ tarih: islemTarihi, sahip: talep.sahip, konum: talep.konum, birim: birim, miktar: talep.miktar, fiyat: talep.fiyat, toplam: toplam, alinan: alinan, not: talep.not });
+                hedefDb.borclar[talep.sahip] = (hedefDb.borclar[talep.sahip] || 0) + kalanBorc;
+                hedefDb.islemler.unshift({
                     id: benzersizIdUret('isl'),
                     tarih: islemTarihi,
                     isoTarih: isoBugun,
@@ -5573,7 +5583,7 @@
                     aciklama: talep.konum || talep.not || 'Biçim'
                 });
                 if (alinan > 0) {
-                    veritabani.islemler.unshift({
+                    hedefDb.islemler.unshift({
                         id: benzersizIdUret('isl'),
                         tarih: islemTarihi,
                         isoTarih: isoBugun,
@@ -5585,7 +5595,7 @@
                 }
             } else if (talep.tip === 'Nakliye') {
                 let toplamTutar = Number(talep.toplam || talep.ucret || 0);
-                veritabani.nakliyeler.unshift({
+                hedefDb.nakliyeler.unshift({
                     tarih: islemTarihi,
                     tur: talep.tur,
                     musteri: talep.musteri || '',
@@ -5597,8 +5607,8 @@
                     not: talep.not
                 });
                 if (talep.musteri && toplamTutar > 0) {
-                    veritabani.borclar[talep.musteri] = (veritabani.borclar[talep.musteri] || 0) + toplamTutar;
-                    veritabani.islemler.unshift({
+                    hedefDb.borclar[talep.musteri] = (hedefDb.borclar[talep.musteri] || 0) + toplamTutar;
+                    hedefDb.islemler.unshift({
                         id: benzersizIdUret('isl'),
                         tarih: islemTarihi,
                         isoTarih: isoBugun,
@@ -5613,15 +5623,15 @@
                 }
             } else if (talep.tip === 'OzemYem') {
                 if (talep.islemTipi === 'YemGelis') {
-                    veritabani.ozemYemler.unshift({ tarih: islemTarihi, islemTipi: 'YemGelis', plaka: talep.plaka, sepet: talep.sepet, genelToplam: talep.genelToplam, not: talep.not });
+                    hedefDb.ozemYemler.unshift({ tarih: islemTarihi, islemTipi: 'YemGelis', plaka: talep.plaka, sepet: talep.sepet, genelToplam: talep.genelToplam, not: talep.not });
                     (talep.sepet || []).forEach(kalem => {
-                        veritabani.stoklar[kalem.urun] = (veritabani.stoklar[kalem.urun] || 0) + Number(kalem.adet || 0);
-                        if (!veritabani.girisler) veritabani.girisler = {};
-                        veritabani.girisler[kalem.urun] = (veritabani.girisler[kalem.urun] || 0) + Number(kalem.adet || 0);
-                        if (!veritabani.urunFiyatlari) veritabani.urunFiyatlari = {};
-                        let mevcutKat = veritabani.urunFiyatlari[kalem.urun] || { alis: 0, satis: 0, portalGizli: false };
-                        veritabani.urunFiyatlari[kalem.urun] = { alis: Number(kalem.fiyat || 0), satis: mevcutKat.satis, portalGizli: mevcutKat.portalGizli === true };
-                        veritabani.islemler.unshift({
+                        hedefDb.stoklar[kalem.urun] = (hedefDb.stoklar[kalem.urun] || 0) + Number(kalem.adet || 0);
+                        if (!hedefDb.girisler) hedefDb.girisler = {};
+                        hedefDb.girisler[kalem.urun] = (hedefDb.girisler[kalem.urun] || 0) + Number(kalem.adet || 0);
+                        if (!hedefDb.urunFiyatlari) hedefDb.urunFiyatlari = {};
+                        let mevcutKat = hedefDb.urunFiyatlari[kalem.urun] || { alis: 0, satis: 0, portalGizli: false };
+                        hedefDb.urunFiyatlari[kalem.urun] = { alis: Number(kalem.fiyat || 0), satis: mevcutKat.satis, portalGizli: mevcutKat.portalGizli === true };
+                        hedefDb.islemler.unshift({
                             id: benzersizIdUret('isl'),
                             tarih: islemTarihi,
                             isoTarih: isoBugun,
@@ -5634,26 +5644,66 @@
                         });
                     });
                 } else {
-                    veritabani.ozemYemler.unshift({ tarih: islemTarihi, islemTipi: 'OdemGonderildi', odenen: Number(talep.odenen), not: talep.not });
+                    hedefDb.ozemYemler.unshift({ tarih: islemTarihi, islemTipi: 'OdemGonderildi', odenen: Number(talep.odenen), not: talep.not });
                 }
             }
+        }
+
+        function bekleyenleriTransactionIleIsle(islemFn, basariMesaji) {
+            if (!aktifKullanici || !kullaniciVeriRef) return;
+            kullaniciVeriRef.transaction((hamVeri) => {
+                if (!hamVeri) return hamVeri;
+                let guncelDb = veritabaniAlanlariniTamamla(hamVeri);
+                let degisti = islemFn(guncelDb);
+                if (!degisti) return; // abort transaction
+                guncelDb.sonGuncelleme = new Date().toISOString();
+                return guncelDb;
+            }, (error, committed, snapshot) => {
+                if (error) {
+                    alert('⚠️ İşlem sunucuya kaydedilemedi: ' + error.message);
+                    return;
+                }
+                if (committed && snapshot && snapshot.val()) {
+                    veritabani = veritabaniAlanlariniTamamla(snapshot.val());
+                    onaySeciliIndeksler.clear();
+                    ekranlariYenile();
+                    b2bKatalogSenkronizeEt();
+                    if (basariMesaji) alert(basariMesaji);
+                } else if (!committed) {
+                    ekranlariYenile();
+                }
+            });
         }
 
         function talebiOnayla(index) {
             let talep = veritabani.bekleyenler[index];
             if (!talep) return;
-            talebiUygula(talep);
-            veritabani.bekleyenler.splice(index, 1);
-            verileriKaydet(`Talep Onayı: ${talep.musteri || talep.tip}`);
-            ekranlariYenile();
-            alert("Talep onaylandı ve işlendi!");
+            let hedefId = talep.id;
+            bekleyenleriTransactionIleIsle((guncelDb) => {
+                let idx = hedefId
+                    ? guncelDb.bekleyenler.findIndex(b => b && b.id === hedefId)
+                    : index;
+                if (idx === -1 || !guncelDb.bekleyenler[idx]) return false;
+                let gercekTalep = guncelDb.bekleyenler[idx];
+                talebiUygula(gercekTalep, guncelDb);
+                guncelDb.bekleyenler.splice(idx, 1);
+                return true;
+            }, "Talep tüm cihazlarda onaylandı ve işlendi!");
         }
 
         function talebiSil(index) {
+            let talep = veritabani.bekleyenler[index];
+            if (!talep) return;
             if (!confirm("Bu bekleyen talebi silmek istediğinize emin misiniz?")) return;
-            veritabani.bekleyenler.splice(index, 1);
-            verileriKaydet('Bekleyen Talep Silme');
-            ekranlariYenile();
+            let hedefId = talep.id;
+            bekleyenleriTransactionIleIsle((guncelDb) => {
+                let idx = hedefId
+                    ? guncelDb.bekleyenler.findIndex(b => b && b.id === hedefId)
+                    : index;
+                if (idx === -1) return false;
+                guncelDb.bekleyenler.splice(idx, 1);
+                return true;
+            }, null);
         }
 
         /* =========================================================
@@ -5689,33 +5739,38 @@
             if (indeksler.length === 0) return alert('Lütfen onaylamak istediğiniz kayıtları işaretleyin.');
             if (!confirm(`Seçili ${indeksler.length} adet bekleyen işlemi tek seferde onaylamak istiyor musunuz?`)) return;
 
+            let seciliIdler = new Set(indeksler.map(idx => veritabani.bekleyenler[idx]?.id).filter(Boolean));
             let islenenSayisi = 0;
-            indeksler.forEach(idx => {
-                let talep = veritabani.bekleyenler[idx];
-                if (talep) {
-                    talebiUygula(talep);
-                    veritabani.bekleyenler.splice(idx, 1);
-                    islenenSayisi++;
-                }
-            });
-            onaySeciliIndeksler.clear();
-            verileriKaydet(`Toplu Onay (${islenenSayisi} işlem)`);
-            ekranlariYenile();
-            alert(`✅ ${islenenSayisi} adet işlem başarıyla onaylandı!`);
+
+            bekleyenleriTransactionIleIsle((guncelDb) => {
+                let yeniListe = [];
+                guncelDb.bekleyenler.forEach((b, i) => {
+                    if (b && ((b.id && seciliIdler.has(b.id)) || (!b.id && indeksler.includes(i)))) {
+                        talebiUygula(b, guncelDb);
+                        islenenSayisi++;
+                    } else {
+                        yeniListe.push(b);
+                    }
+                });
+                if (islenenSayisi === 0) return false;
+                guncelDb.bekleyenler = yeniListe;
+                return true;
+            }, `✅ Seçili işlemler tüm cihazlarda onaylandı!`);
         }
 
         function tumTalepleriOnayla() {
             let toplam = (veritabani.bekleyenler || []).length;
             if (toplam === 0) return;
             if (!confirm(`Listedeki TÜM ${toplam} adet bekleyen işlemi onaylamak istiyor musunuz?`)) return;
-            for (let i = toplam - 1; i >= 0; i--) {
-                talebiUygula(veritabani.bekleyenler[i]);
-            }
-            veritabani.bekleyenler = [];
-            onaySeciliIndeksler.clear();
-            verileriKaydet(`Tümünü Onayla (${toplam} işlem)`);
-            ekranlariYenile();
-            alert(`✅ Tüm ${toplam} adet bekleyen işlem onaylandı!`);
+
+            bekleyenleriTransactionIleIsle((guncelDb) => {
+                if (!guncelDb.bekleyenler || guncelDb.bekleyenler.length === 0) return false;
+                for (let i = guncelDb.bekleyenler.length - 1; i >= 0; i--) {
+                    talebiUygula(guncelDb.bekleyenler[i], guncelDb);
+                }
+                guncelDb.bekleyenler = [];
+                return true;
+            }, `✅ Tüm bekleyen işlemler tüm cihazlarda onaylandı!`);
         }
 
         function seciliTalepleriTopluSil() {
@@ -5723,14 +5778,12 @@
             if (indeksler.length === 0) return alert('Lütfen silmek istediğiniz kayıtları işaretleyin.');
             if (!confirm(`Seçili ${indeksler.length} adet bekleyen talebi silmek istediğinize emin misiniz?`)) return;
 
-            indeksler.forEach(idx => {
-                if (veritabani.bekleyenler[idx]) {
-                    veritabani.bekleyenler.splice(idx, 1);
-                }
-            });
-            onaySeciliIndeksler.clear();
-            verileriKaydet(`Toplu Talep Silme (${indeksler.length} adet)`);
-            ekranlariYenile();
+            let seciliIdler = new Set(indeksler.map(idx => veritabani.bekleyenler[idx]?.id).filter(Boolean));
+            bekleyenleriTransactionIleIsle((guncelDb) => {
+                let eskiLen = guncelDb.bekleyenler.length;
+                guncelDb.bekleyenler = guncelDb.bekleyenler.filter((b, i) => !(b && ((b.id && seciliIdler.has(b.id)) || (!b.id && indeksler.includes(i)))));
+                return guncelDb.bekleyenler.length !== eskiLen;
+            }, null);
         }
 
         function bekleyenSayisiniGuncelle() {
