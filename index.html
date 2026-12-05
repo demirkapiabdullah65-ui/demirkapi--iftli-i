@@ -2958,22 +2958,91 @@
             return [];
         }
 
+        function fbKeyEncode(key) {
+            return String(key || '')
+                .replace(/\./g, '__DOT__')
+                .replace(/#/g, '__HASH__')
+                .replace(/\$/g, '__DOLLAR__')
+                .replace(/\//g, '__SLASH__')
+                .replace(/\[/g, '__LB__')
+                .replace(/\]/g, '__RB__') || '_';
+        }
+
+        function fbKeyDecode(key) {
+            return String(key || '')
+                .replace(/__DOT__/g, '.')
+                .replace(/__HASH__/g, '#')
+                .replace(/__DOLLAR__/g, '$')
+                .replace(/__SLASH__/g, '/')
+                .replace(/__LB__/g, '[')
+                .replace(/__RB__/g, ']');
+        }
+
+        function fbObjeKeyleriCoz(obj) {
+            if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return {};
+            let sonuc = {};
+            Object.keys(obj).forEach(k => {
+                let temizK = fbKeyDecode(k);
+                sonuc[temizK] = obj[k];
+            });
+            return sonuc;
+        }
+
+        function firebaseIcinVeriHazirla(deger, keyDonustur = false) {
+            if (deger === undefined) return null;
+            if (typeof deger === 'number') {
+                return Number.isFinite(deger) ? deger : 0;
+            }
+            if (deger === null || typeof deger !== 'object') {
+                return deger;
+            }
+            if (Array.isArray(deger)) {
+                return deger
+                    .filter(item => item !== undefined)
+                    .map(item => firebaseIcinVeriHazirla(item, false));
+            }
+            let sonuc = {};
+            Object.keys(deger).forEach(k => {
+                let v = deger[k];
+                if (v === undefined) return;
+                let yeniK = keyDonustur ? fbKeyEncode(k) : k;
+                if (!yeniK) return;
+                sonuc[yeniK] = firebaseIcinVeriHazirla(v, false);
+            });
+            return sonuc;
+        }
+
+        function veritabaniFirebasePaketle(dbObj) {
+            let kopya = { ...dbObj };
+            const keyliAlanlar = ['cariKartlar', 'urunFiyatlari', 'stoklar', 'kritikStok', 'borclar', 'girisler'];
+            let hazir = {};
+            Object.keys(kopya).forEach(k => {
+                if (kopya[k] === undefined) return;
+                if (keyliAlanlar.includes(k)) {
+                    hazir[k] = firebaseIcinVeriHazirla(kopya[k], true);
+                } else {
+                    hazir[k] = firebaseIcinVeriHazirla(kopya[k], false);
+                }
+            });
+            return hazir;
+        }
+
         function veritabaniAlanlariniTamamla(hamVeri) {
             let temel = bosVeritabaniOlustur();
             if (!hamVeri || typeof hamVeri !== 'object') return temel;
             let birlesik = Object.assign(temel, hamVeri);
             birlesik.ayarlar = Object.assign(varsayilanAyarlar(), hamVeri.ayarlar && typeof hamVeri.ayarlar === 'object' ? hamVeri.ayarlar : {});
-            if (!birlesik.cariKartlar || typeof birlesik.cariKartlar !== 'object') birlesik.cariKartlar = {};
-            if (!birlesik.urunFiyatlari || typeof birlesik.urunFiyatlari !== 'object') birlesik.urunFiyatlari = {};
+            birlesik.cariKartlar = fbObjeKeyleriCoz(birlesik.cariKartlar);
+            birlesik.urunFiyatlari = fbObjeKeyleriCoz(birlesik.urunFiyatlari);
             birlesik.cekSenetler = diziyeCevir(birlesik.cekSenetler);
             birlesik.gunSonuKayitlari = diziyeCevir(birlesik.gunSonuKayitlari);
             birlesik.fisKayitlari = diziyeCevir(birlesik.fisKayitlari);
             birlesik.islemler = diziyeCevir(birlesik.islemler);
-            if (!birlesik.stoklar || typeof birlesik.stoklar !== 'object') birlesik.stoklar = {};
-            if (!birlesik.kritikStok || typeof birlesik.kritikStok !== 'object') birlesik.kritikStok = {};
-            if (!birlesik.borclar || typeof birlesik.borclar !== 'object') birlesik.borclar = {};
+            birlesik.stoklar = fbObjeKeyleriCoz(birlesik.stoklar);
+            birlesik.kritikStok = fbObjeKeyleriCoz(birlesik.kritikStok);
+            birlesik.borclar = fbObjeKeyleriCoz(birlesik.borclar);
             birlesik.bekleyenler = diziyeCevir(birlesik.bekleyenler);
-            if (!birlesik.girisler || typeof birlesik.girisler !== 'object') birlesik.girisler = {};
+            birlesik.girisler = fbObjeKeyleriCoz(birlesik.girisler);
             birlesik.giderler = diziyeCevir(birlesik.giderler);
             birlesik.hayvanlar = diziyeCevir(birlesik.hayvanlar);
             birlesik.silajlar = diziyeCevir(birlesik.silajlar);
@@ -5019,17 +5088,20 @@
         function verileriKaydet() {
             if (!aktifKullanici || !kullaniciVeriRef) return;
             veritabani.sonGuncelleme = new Date().toISOString();
+            const indicator = document.getElementById('sync-indicator');
+            if (indicator) indicator.innerText = '⏳ Kaydediliyor...';
 
-            kullaniciVeriRef.set(veritabani)
+            const paket = veritabaniFirebasePaketle(veritabani);
+            kullaniciVeriRef.set(paket)
                 .then(() => {
                     bulutBagliMi = true;
                     bulutDurumuGuncelle();
                     b2bKatalogSenkronizeEt();
                 })
-                .catch(() => {
+                .catch((err) => {
                     bulutBagliMi = false;
                     bulutDurumuGuncelle();
-                    alert('⚠️ İnternet veya sunucu bağlantısı kurulamadı. Veriler kaydedilemedi!');
+                    alert('⚠️ Sunucuya kaydedilemedi: ' + ((err && err.message) || 'Bağlantı hatası'));
                 });
         }
 
@@ -5651,26 +5723,36 @@
 
         function bekleyenleriTransactionIleIsle(islemFn, basariMesaji) {
             if (!aktifKullanici || !kullaniciVeriRef) return;
+            const indicator = document.getElementById('sync-indicator');
+            if (indicator) indicator.innerText = '⏳ Onay Kaydediliyor...';
+
             kullaniciVeriRef.transaction((hamVeri) => {
                 if (!hamVeri) return hamVeri;
                 let guncelDb = veritabaniAlanlariniTamamla(hamVeri);
                 let degisti = islemFn(guncelDb);
                 if (!degisti) return; // abort transaction
                 guncelDb.sonGuncelleme = new Date().toISOString();
-                return guncelDb;
+                return veritabaniFirebasePaketle(guncelDb);
             }, (error, committed, snapshot) => {
                 if (error) {
-                    alert('⚠️ İşlem sunucuya kaydedilemedi: ' + error.message);
+                    bulutDurumuGuncelle();
+                    alert('⚠️ Onay sunucuya kaydedilemedi: ' + error.message);
                     return;
                 }
                 if (committed && snapshot && snapshot.val()) {
                     veritabani = veritabaniAlanlariniTamamla(snapshot.val());
+                    bulutBagliMi = true;
+                    bulutDurumuGuncelle();
                     onaySeciliIndeksler.clear();
                     ekranlariYenile();
                     b2bKatalogSenkronizeEt();
                     if (basariMesaji) alert(basariMesaji);
-                } else if (!committed) {
+                } else {
+                    bulutDurumuGuncelle();
                     ekranlariYenile();
+                    if (!committed) {
+                        alert('⚠️ İşlem sunucuyla eşitlenemedi, lütfen tekrar deneyin.');
+                    }
                 }
             });
         }
