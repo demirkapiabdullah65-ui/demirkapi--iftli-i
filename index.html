@@ -207,7 +207,7 @@
 
         .btn-top-new-sale:hover { background: var(--emerald-btn-hover); }
 
-        /* Çevrimdışı Saha Kuyruğu & Senkronizasyon Göstergesi */
+        /* Bulut Bağlantı Göstergesi */
         .sync-status {
             font-size: 11px;
             background: var(--accent-tint);
@@ -217,35 +217,9 @@
             border-radius: 999px;
             white-space: nowrap;
             font-weight: 700;
-            cursor: pointer;
             display: inline-flex;
             align-items: center;
             gap: 5px;
-        }
-
-        .sync-status.offline-bekleyen {
-            background: rgba(245, 158, 11, 0.18);
-            border-color: rgba(251, 191, 36, 0.55);
-            color: #fde68a;
-        }
-
-        .sync-status.syncing-active {
-            background: rgba(59, 130, 246, 0.18);
-            border-color: rgba(96, 165, 250, 0.55);
-            color: #93c5fd;
-        }
-
-        .offline-queue-banner {
-            background: rgba(245, 158, 11, 0.14);
-            border-bottom: 1px solid rgba(251, 191, 36, 0.4);
-            color: #fde68a;
-            padding: 8px 16px;
-            font-size: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            flex-wrap: wrap;
         }
 
         /* White-Label Tema Renk Seçici Kartları */
@@ -1339,16 +1313,8 @@
 
         <div style="display:flex; align-items:center; gap:6px;">
             <button id="header-kur-btn" class="install-btn" style="padding:5px 10px; font-size:11px;" onclick="uygulamayiKurTetikle()">📲 Kur</button>
-            <button type="button" id="sync-indicator" class="sync-status" onclick="cevrimdisiKuyrukDetayGoster()" title="Senkronizasyon & Çevrimdışı Saha Kuyruğu">🔒 Kilitli</button>
+            <span id="sync-indicator" class="sync-status">🔒 Kilitli</span>
             <button id="cikis-butonu" class="logout-btn hidden" onclick="cikisYap()">Çıkış</button>
-        </div>
-    </div>
-
-    <!-- ÇEVRİMDIŞI SAHA KUYRUĞU & SENKRONİZASYON BANNERI -->
-    <div id="offline-kuyruk-banner" class="offline-queue-banner hidden">
-        <span id="offline-kuyruk-metin">📡 Çevrimdışı Saha Kuyruğu: 0 İşlem Bekliyor</span>
-        <div style="display:flex; gap:6px;">
-            <button type="button" class="btn-secondary" style="padding:4px 10px; font-size:11px; background:#065f46; color:#fff;" onclick="cevrimdisiKuyruguSenkronizeEt(true)">🔄 Şimdi Senkronize Et</button>
         </div>
     </div>
 
@@ -2808,30 +2774,6 @@
             const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
             document.getElementById('app-manifest-link').href = URL.createObjectURL(manifestBlob);
 
-            if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
-                const swCode = `
-                    const CACHE_NAME = 'cari-hesap-v8';
-                    self.addEventListener('install', (e) => {
-                        self.skipWaiting();
-                    });
-                    self.addEventListener('activate', (e) => {
-                        e.waitUntil(clients.claim());
-                    });
-                    self.addEventListener('fetch', (e) => {
-                        if (e.request.method !== 'GET') return;
-                        e.respondWith(
-                            fetch(e.request).then((res) => {
-                                const clone = res.clone();
-                                caches.open(CACHE_NAME).then((cache) => cache.put(e.request, clone)).catch(() => {});
-                                return res;
-                            }).catch(() => caches.match(e.request))
-                        );
-                    });
-                `;
-                const swBlob = new Blob([swCode], { type: 'application/javascript' });
-                navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
-            }
-
             const zatenUygulamaModunda = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
             if (zatenUygulamaModunda) {
                 document.getElementById('header-kur-btn')?.classList.add('hidden');
@@ -2921,143 +2863,19 @@
         let onaySeciliIndeksler = new Set();
 
         /* =========================================================
-           ÇEVRİMDIŞI SAHA KUYRUĞU & OTOMATİK SENKRONİZASYON SAYACI (ÖZELLİK 2)
+           BULUT BAĞLANTI GÖSTERGESİ
            ========================================================= */
         let bulutBagliMi = false;
-        let senkronizasyonDevamEdiyor = false;
 
-        function cevrimdisiKuyrukAnahtari() {
-            return aktifKullanici ? `demirkapi_offline_queue_${aktifKullanici.uid}` : 'demirkapi_offline_queue_guest';
-        }
-
-        function cevrimdisiKuyruguOku() {
-            try {
-                const raw = localStorage.getItem(cevrimdisiKuyrukAnahtari());
-                const arr = raw ? JSON.parse(raw) : [];
-                return Array.isArray(arr) ? arr : [];
-            } catch (e) {
-                return [];
-            }
-        }
-
-        function cevrimdisiKuyrugaEkle(islemAciklamasi) {
-            const kuyruk = cevrimdisiKuyruguOku();
-            kuyruk.push({
-                id: benzersizIdUret('offq'),
-                aciklama: islemAciklamasi || 'Saha Kaydı',
-                zaman: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
-            });
-            try {
-                localStorage.setItem(cevrimdisiKuyrukAnahtari(), JSON.stringify(kuyruk));
-            } catch (e) {}
-            cevrimdisiKuyrukArayuzunuGuncelle();
-        }
-
-        function cevrimdisiKuyruguTemizle() {
-            try {
-                localStorage.removeItem(cevrimdisiKuyrukAnahtari());
-            } catch (e) {}
-            cevrimdisiKuyrukArayuzunuGuncelle();
-        }
-
-        function cevrimdisiKuyrukArayuzunuGuncelle() {
+        function bulutDurumuGuncelle() {
             const indicator = document.getElementById('sync-indicator');
-            const banner = document.getElementById('offline-kuyruk-banner');
-            const metin = document.getElementById('offline-kuyruk-metin');
             if (!indicator) return;
-
             if (!aktifKullanici) {
-                indicator.className = 'sync-status';
                 indicator.innerText = '🔒 Kilitli';
-                banner?.classList.add('hidden');
                 return;
             }
-
-            const kuyruk = cevrimdisiKuyruguOku();
-            const bekleyenAdet = kuyruk.length;
-            const onlineMi = navigator.onLine !== false;
-
-            if (senkronizasyonDevamEdiyor) {
-                indicator.className = 'sync-status syncing-active';
-                indicator.innerText = `🔄 Aktarılıyor (${bekleyenAdet})...`;
-            } else if (bekleyenAdet > 0) {
-                indicator.className = 'sync-status offline-bekleyen';
-                indicator.innerText = `📡 Kuyruk: ${bekleyenAdet} İşlem Bekliyor`;
-                if (banner && metin) {
-                    const sonIslem = kuyruk[kuyruk.length - 1];
-                    metin.innerHTML = `📡 <b>Çevrimdışı Saha Kuyruğu: ${bekleyenAdet} İşlem Bekliyor</b> (Son: ${sonIslem.aciklama} • ${sonIslem.zaman}) — ${onlineMi ? 'Bulut bağlantısı bekleniyor...' : 'İnternet geldiğinde otomatik gönderilecek.'}`;
-                    banner.classList.remove('hidden');
-                }
-            } else if (!onlineMi) {
-                indicator.className = 'sync-status offline-bekleyen';
-                indicator.innerText = '📡 Çevrimdışı (0 Bekleyen)';
-                banner?.classList.add('hidden');
-            } else {
-                indicator.className = 'sync-status';
-                indicator.innerText = bulutBagliMi ? '☁️ Bağlı (0 Bekleyen)' : '⏳ Eşitleniyor...';
-                banner?.classList.add('hidden');
-            }
+            indicator.innerText = bulutBagliMi ? '☁️ Bağlı' : '⏳ Eşitleniyor...';
         }
-
-        function cevrimdisiKuyruguSenkronizeEt(manuelMi = false) {
-            if (!aktifKullanici || !kullaniciVeriRef) return;
-            const kuyruk = cevrimdisiKuyruguOku();
-            if (kuyruk.length === 0) {
-                if (manuelMi) alert('Çevrimdışı kuyrukta bekleyen işlem yok. Tüm veriler bulut ile eşitlenmiş durumda.');
-                cevrimdisiKuyrukArayuzunuGuncelle();
-                return;
-            }
-            if (navigator.onLine === false) {
-                if (manuelMi) alert('Cihazınız şu an internete bağlı değil. Bağlantı geldiği saniye bekleyen ' + kuyruk.length + ' işlem otomatik aktarılacak.');
-                cevrimdisiKuyrukArayuzunuGuncelle();
-                return;
-            }
-
-            senkronizasyonDevamEdiyor = true;
-            cevrimdisiKuyrukArayuzunuGuncelle();
-
-            const aktarilanAdet = kuyruk.length;
-            kullaniciVeriRef.set(veritabani)
-                .then(() => {
-                    senkronizasyonDevamEdiyor = false;
-                    bulutBagliMi = true;
-                    cevrimdisiKuyruguTemizle();
-                    b2bKatalogSenkronizeEt();
-                    if (manuelMi) {
-                        alert(`✅ Çevrimdışı kuyruktaki ${aktarilanAdet} adet işlem başarıyla buluta aktarıldı!`);
-                    }
-                })
-                .catch(() => {
-                    senkronizasyonDevamEdiyor = false;
-                    cevrimdisiKuyrukArayuzunuGuncelle();
-                    if (manuelMi) {
-                        alert('⚠️ Sunucuya ulaşılamadı, işlemler yerel kuyrukta güvenle saklanıyor.');
-                    }
-                });
-        }
-
-        function cevrimdisiKuyrukDetayGoster() {
-            if (!aktifKullanici) return;
-            const kuyruk = cevrimdisiKuyruguOku();
-            if (kuyruk.length === 0) {
-                alert(`☁️ Bağlantı Durumu: ${navigator.onLine !== false ? 'Çevrimiçi' : 'Çevrimdışı'}\n📡 Çevrimdışı Saha Kuyruğu: 0 İşlem Bekliyor\n\nİnternet kesildiğinde yaptığınız tüm kayıtlar cihaz hafızasında birikir ve internet geldiği anda otomatik buluta aktarılır.`);
-                return;
-            }
-            const listeMetni = kuyruk.map((k, idx) => `${idx + 1}. ${k.aciklama} (${k.zaman})`).join('\n');
-            if (confirm(`📡 Çevrimdışı Kuyrukta ${kuyruk.length} İşlem Bekliyor:\n\n${listeMetni}\n\nŞimdi buluta aktarmayı denemek ister misiniz?`)) {
-                cevrimdisiKuyruguSenkronizeEt(true);
-            }
-        }
-
-        window.addEventListener('online', () => {
-            cevrimdisiKuyrukArayuzunuGuncelle();
-            cevrimdisiKuyruguSenkronizeEt(false);
-        });
-
-        window.addEventListener('offline', () => {
-            bulutBagliMi = false;
-            cevrimdisiKuyrukArayuzunuGuncelle();
-        });
 
         /* GPS Ölçüm Değişkenleri */
         let gpsIzlemeId = null;
@@ -3163,33 +2981,6 @@
             birlesik.nakliyeler = diziyeCevir(birlesik.nakliyeler);
             birlesik.ozemYemler = diziyeCevir(birlesik.ozemYemler);
             return birlesik;
-        }
-
-        function yerelAnahtarGetir() {
-            return aktifKullanici ? `demirkapi_v2_${aktifKullanici.uid}` : null;
-        }
-
-        function yerelVeriyiOku() {
-            let key = yerelAnahtarGetir();
-            if (!key) return null;
-            try {
-                let raw = localStorage.getItem(key);
-                if (!raw) return null;
-                return veritabaniAlanlariniTamamla(JSON.parse(raw));
-            } catch (e) {
-                return null;
-            }
-        }
-
-        function yerelVeriyiYaz(veri) {
-            let key = yerelAnahtarGetir();
-            if (!key) return false;
-            try {
-                localStorage.setItem(key, JSON.stringify(veri));
-                return true;
-            } catch (e) {
-                return false;
-            }
         }
 
         let veritabani = bosVeritabaniOlustur();
@@ -5225,33 +5016,20 @@
             if (!document.getElementById('screen-siparis-portali').classList.contains('hidden')) b2bPortalEkraniniHazirla();
         }
 
-        function verileriKaydet(kuyrukAciklamasi = '') {
+        function verileriKaydet() {
             if (!aktifKullanici || !kullaniciVeriRef) return;
             veritabani.sonGuncelleme = new Date().toISOString();
-            yerelVeriyiYaz(veritabani);
-
-            if (navigator.onLine === false) {
-                cevrimdisiKuyrugaEkle(kuyrukAciklamasi || 'Çevrimdışı İşlem');
-                return;
-            }
-
-            if (kuyrukAciklamasi) {
-                cevrimdisiKuyrugaEkle(kuyrukAciklamasi);
-            }
 
             kullaniciVeriRef.set(veritabani)
                 .then(() => {
                     bulutBagliMi = true;
-                    cevrimdisiKuyruguTemizle();
+                    bulutDurumuGuncelle();
                     b2bKatalogSenkronizeEt();
                 })
                 .catch(() => {
                     bulutBagliMi = false;
-                    if (!kuyrukAciklamasi) {
-                        cevrimdisiKuyrugaEkle('Bulut Bekleyen İşlem');
-                    } else {
-                        cevrimdisiKuyrukArayuzunuGuncelle();
-                    }
+                    bulutDurumuGuncelle();
+                    alert('⚠️ İnternet veya sunucu bağlantısı kurulamadı. Veriler kaydedilemedi!');
                 });
         }
 
@@ -5274,52 +5052,20 @@
                     document.getElementById('header-kullanici-eposta').innerText = user.email;
                     personelModunuUygula();
 
-                    let onbellekVeri = yerelVeriyiOku();
-                    if (onbellekVeri) {
-                        veritabani = onbellekVeri;
-                        isletmeArayuzunuGuncelle();
-                        musteriListesiniGuncelle();
-                        ekranlariYenile();
-                    }
-
-                    cevrimdisiKuyrukArayuzunuGuncelle();
+                    bulutDurumuGuncelle();
                     kullaniciVeriRef = db.ref('kullanicilar/' + user.uid);
 
                     kullaniciVeriRef.on('value', (snapshot) => {
                         let bulutHamVeri = snapshot.val();
-                        let yerelVeri = yerelVeriyiOku();
-                        let kuyruk = cevrimdisiKuyruguOku();
-
                         if (bulutHamVeri) {
-                            let bulutVeri = veritabaniAlanlariniTamamla(bulutHamVeri);
-
-                            if (kuyruk.length > 0 && yerelVeri) {
-                                veritabani = yerelVeri;
-                                cevrimdisiKuyruguSenkronizeEt(false);
-                                return;
-                            }
-
-                            let bulutZaman = bulutVeri.sonGuncelleme ? Date.parse(bulutVeri.sonGuncelleme) : 0;
-                            let yerelZaman = (yerelVeri && yerelVeri.sonGuncelleme) ? Date.parse(yerelVeri.sonGuncelleme) : 0;
-
-                            if (yerelVeri && yerelZaman > bulutZaman && bulutZaman > 0) {
-                                veritabani = yerelVeri;
-                                kullaniciVeriRef.set(veritabani).catch(() => {});
-                            } else {
-                                veritabani = bulutVeri;
-                                yerelVeriyiYaz(veritabani);
-                            }
-                        } else if (yerelVeri) {
-                            veritabani = yerelVeri;
-                            kullaniciVeriRef.set(veritabani).catch(() => {});
+                            veritabani = veritabaniAlanlariniTamamla(bulutHamVeri);
                         } else {
                             veritabani = bosVeritabaniOlustur();
-                            yerelVeriyiYaz(veritabani);
                             kullaniciVeriRef.set(veritabani).catch(() => {});
                         }
 
                         bulutBagliMi = true;
-                        cevrimdisiKuyrukArayuzunuGuncelle();
+                        bulutDurumuGuncelle();
 
                         isletmeArayuzunuGuncelle();
                         musteriListesiniGuncelle();
@@ -5328,7 +5074,7 @@
                         b2bKatalogSenkronizeEt();
                     }, () => {
                         bulutBagliMi = false;
-                        cevrimdisiKuyrukArayuzunuGuncelle();
+                        bulutDurumuGuncelle();
                     });
 
                     goHome();
@@ -5342,7 +5088,7 @@
                     document.getElementById('cikis-butonu').classList.add('hidden');
                     document.getElementById('header-isletme-adi').innerText = 'DEMİRKAPI CARİ TAKİP';
                     document.getElementById('header-kullanici-eposta').innerText = 'Giriş bekleniyor';
-                    cevrimdisiKuyrukArayuzunuGuncelle();
+                    bulutDurumuGuncelle();
                 }
             });
         }
@@ -6550,9 +6296,7 @@
                     degisti = true;
                 }
             });
-            if (degisti && aktifKullanici) {
-                yerelVeriyiYaz(veritabani);
-            }
+
         }
 
         function undoBariGuncelle() {
