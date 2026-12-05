@@ -2999,6 +2999,22 @@
             }
         }
 
+function firebaseAnahtarlariTemizle(veri) {
+            if (Array.isArray(veri)) {
+                return veri.map(item => firebaseAnahtarlariTemizle(item));
+            }
+            if (veri !== null && typeof veri === 'object') {
+                const temizObj = {};
+                Object.keys(veri).forEach(anahtar => {
+                    if (veri[anahtar] === undefined) return;
+                    const guvenliAnahtar = String(anahtar).replace(/[.#$\/\[\]]/g, '_').trim() || 'bos_anahtar';
+                    temizObj[guvenliAnahtar] = firebaseAnahtarlariTemizle(veri[anahtar]);
+                });
+                return temizObj;
+            }
+            return veri;
+        }
+
         function cevrimdisiKuyruguSenkronizeEt(manuelMi = false) {
             if (!aktifKullanici || !kullaniciVeriRef) return;
             const kuyruk = cevrimdisiKuyruguOku();
@@ -3017,7 +3033,10 @@
             cevrimdisiKuyrukArayuzunuGuncelle();
 
             const aktarilanAdet = kuyruk.length;
-            kullaniciVeriRef.set(veritabani)
+            const temizVeritabani = firebaseAnahtarlariTemizle(veritabani);
+            veritabani = temizVeritabani;
+
+            kullaniciVeriRef.set(temizVeritabani)
                 .then(() => {
                     senkronizasyonDevamEdiyor = false;
                     bulutBagliMi = true;
@@ -3027,62 +3046,13 @@
                         alert(`✅ Çevrimdışı kuyruktaki ${aktarilanAdet} adet işlem başarıyla buluta aktarıldı!`);
                     }
                 })
-                .catch(() => {
+                .catch((err) => {
                     senkronizasyonDevamEdiyor = false;
                     cevrimdisiKuyrukArayuzunuGuncelle();
                     if (manuelMi) {
-                        alert('⚠️ Sunucuya ulaşılamadı, işlemler yerel kuyrukta güvenle saklanıyor.');
+                        alert('⚠️ Sunucuya ulaşılamadı: ' + (err && err.message ? err.message : 'Bağlantı hatası'));
                     }
                 });
-        }
-
-        function cevrimdisiKuyrukDetayGoster() {
-            if (!aktifKullanici) return;
-            const kuyruk = cevrimdisiKuyruguOku();
-            if (kuyruk.length === 0) {
-                alert(`☁️ Bağlantı Durumu: ${navigator.onLine !== false ? 'Çevrimiçi' : 'Çevrimdışı'}\n📡 Çevrimdışı Saha Kuyruğu: 0 İşlem Bekliyor\n\nİnternet kesildiğinde yaptığınız tüm kayıtlar cihaz hafızasında birikir ve internet geldiği anda otomatik buluta aktarılır.`);
-                return;
-            }
-            const listeMetni = kuyruk.map((k, idx) => `${idx + 1}. ${k.aciklama} (${k.zaman})`).join('\n');
-            if (confirm(`📡 Çevrimdışı Kuyrukta ${kuyruk.length} İşlem Bekliyor:\n\n${listeMetni}\n\nŞimdi buluta aktarmayı denemek ister misiniz?`)) {
-                cevrimdisiKuyruguSenkronizeEt(true);
-            }
-        }
-
-        window.addEventListener('online', () => {
-            cevrimdisiKuyrukArayuzunuGuncelle();
-            cevrimdisiKuyruguSenkronizeEt(false);
-        });
-
-        window.addEventListener('offline', () => {
-            bulutBagliMi = false;
-            cevrimdisiKuyrukArayuzunuGuncelle();
-        });
-
-        /* GPS Ölçüm Değişkenleri */
-        let gpsIzlemeId = null;
-        let gpsNoktalar = [];
-        let sonHesaplananDonum = { silaj: 0, tarla: 0 };
-
-        /* B2B & Self-Servis Müşteri Portalı Parametre Kontrolü */
-        const urlParams = new URLSearchParams(window.location.search);
-        const isPublicPortalMode = urlParams.get('portal') === '1' && Boolean(urlParams.get('uid'));
-        let portalPublicUrunler = [];
-        let portalAktifNtfyKanal = VARSAYILAN_NTFY_KANAL;
-
-        /* --- NTFY.SH ANLIK BİLDİRİM GÖNDERİCİ --- */
-        function ntfyBildirimiGonder(baslik, mesaj, kanalAdi) {
-            let temizKanal = String(kanalAdi || VARSAYILAN_NTFY_KANAL).trim().replace(/^https?:\/\/ntfy\.sh\//i, '');
-            if (!temizKanal) return Promise.resolve();
-            return fetch(`https://ntfy.sh/${encodeURIComponent(temizKanal)}`, {
-                method: 'POST',
-                headers: {
-                    'Title': baslik,
-                    'Priority': 'high',
-                    'Tags': 'shopping_cart'
-                },
-                body: mesaj
-            }).catch(() => {});
         }
 
         function ntfyTestBildirimiGonder() {
