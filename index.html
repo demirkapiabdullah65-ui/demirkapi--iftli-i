@@ -1443,6 +1443,12 @@
 
             <button type="button" class="btn-green" id="portal-pub-gonder-btn" onclick="b2bMusteriSiparisiGonder()">Siparişi Gönder 🚀</button>
             <div id="portal-pub-sonuc" style="margin-top:12px; text-align:center; font-size:13px; font-weight:700;"></div>
+
+            <!-- PORTAL IBAN / BANKA ÖDEME BİLGİLERİ -->
+            <div id="portal-iban-bolumu" class="hidden" style="margin-top:18px; padding-top:14px; border-top:1px dashed var(--border-strong);">
+                <div style="font-weight:800; font-size:14px; color:var(--accent-text); margin-bottom:8px;">🏦 Havale / EFT İçin Banka &amp; IBAN Bilgileri</div>
+                <div id="portal-iban-listesi"></div>
+            </div>
         </div>
     </div>
 
@@ -1613,6 +1619,7 @@
                         <div class="menu-card" onclick="openScreen('nakliye')"><div class="menu-icon">🚚</div><div class="menu-title">15. Nakliye &amp; Araç Kâr</div><div class="menu-desc">Sefer &amp; plaka kârlılığı</div></div>
                         <div class="menu-card" onclick="openScreen('ozemyem')"><div class="menu-icon">🌾</div><div class="menu-title">16. Özlem Yem</div><div class="menu-desc">Bayilik &amp; Bakiye</div></div>
                         <div class="menu-card" onclick="openScreen('sesli')"><div class="menu-icon">🎙️</div><div class="menu-title">Sesli Asistan</div><div class="menu-desc">Konuşarak ekle</div></div>
+                        <div class="menu-card yonetici-ozel" onclick="openScreen('denetim')"><div class="menu-icon">🕵️</div><div class="menu-title">Denetim Günlüğü</div><div class="menu-desc" id="menu-denetim-aciklama">Değişiklik &amp; silme geçmişi</div></div>
                         <div class="menu-card yonetici-ozel" onclick="openScreen('yedek')"><div class="menu-icon">💾</div><div class="menu-title">Yedekle</div><div class="menu-desc">JSON Yedek</div></div>
                         <div class="menu-card" onclick="openScreen('ayarlar')"><div class="menu-icon">⚙️</div><div class="menu-title">İşletme &amp; Tema Ayarları</div><div class="menu-desc">Logo, White-Label Renk &amp; ntfy</div></div>
                         <div class="menu-card" onclick="openScreen('guncelleme')">
@@ -1748,6 +1755,22 @@
                         <div class="form-group">
                             <label>Fiş Üst / İBAN / Yetkili Bilgisi</label>
                             <textarea id="ayr-fis-notu" rows="2" placeholder="Örn: Yem • Slaj • Küspe • Nakliye"></textarea>
+                        </div>
+
+                        <div class="logo-ayar-kutusu" style="border-color: rgba(59, 130, 246, 0.45);">
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                                <label style="margin:0;">🏦 Banka &amp; IBAN Kartları (Tek Tuşla WP &amp; Müşteri Portalı)</label>
+                                <button type="button" class="btn-secondary" style="background:#065f46; color:#fff;" onclick="ibanKartiWhatsAppPaylas()">📲 IBAN Kartını WP At</button>
+                            </div>
+                            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:8px;">
+                                <input type="text" id="ayr-yeni-banka" placeholder="Banka (Örn: Ziraat Bankası)">
+                                <input type="text" id="ayr-yeni-hesap-sahibi" placeholder="Hesap Sahibi (Ad Soyad / Firma)">
+                            </div>
+                            <div style="display:flex; gap:8px; margin-bottom:8px;">
+                                <input type="text" id="ayr-yeni-iban" placeholder="TR00 0000 0000 0000 0000 0000 00" style="font-family:monospace;">
+                                <button type="button" class="btn-secondary" style="white-space:nowrap;" onclick="ibanEkle()">➕ IBAN Ekle</button>
+                            </div>
+                            <div id="ayr-iban-listesi"></div>
                         </div>
                         <div class="gecmis-filtre-grid">
                             <div class="form-group">
@@ -2029,7 +2052,10 @@
                     <button class="btn-back" onclick="goHome()">⬅️ Ana Menüye Dön</button>
                     <div class="section-title">
                         <span>📒 Müşteri &amp; Silaj / Tarla Borç Takibi</span>
-                        <button type="button" class="btn-excel" onclick="tumCarilerExcelIndir()">📊 Tüm Cariler Excel</button>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button type="button" class="btn-secondary" style="background:#065f46; color:#fff;" onclick="ibanKartiWhatsAppPaylas()">🏦 IBAN Kartı At</button>
+                            <button type="button" class="btn-excel" onclick="tumCarilerExcelIndir()">📊 Tüm Cariler Excel</button>
+                        </div>
                     </div>
                     <div class="card">
                         <div class="form-group"><label>Kişi / Müşteri Ara</label><input type="text" id="borc-arama" oninput="borclariListele()" placeholder="İsim yazın..."></div>
@@ -2501,6 +2527,36 @@
                     </div>
                 </div>
 
+                <!-- DEĞİŞİKLİK & SİLME DENETİM GÜNLÜĞÜ -->
+                <div id="screen-denetim" class="hidden">
+                    <button class="btn-back" onclick="goHome()">⬅️ Ana Menüye Dön</button>
+                    <div class="section-title">
+                        <span>🕵️ Değişiklik &amp; Silme Denetim Günlüğü</span>
+                        <button type="button" class="btn-danger yonetici-ozel" onclick="denetimGunlugunuTemizle()">🗑️ Günlüğü Temizle</button>
+                    </div>
+                    <div class="card">
+                        <div style="font-size:12px; color:#94a3b8; margin-bottom:10px;">
+                            Silinen veya tutarı/detayı değiştirilen işlemlerin eski ve yeni halleri tarih-saat bilgisiyle burada saklanır.
+                        </div>
+                        <div class="gecmis-filtre-grid" style="margin-bottom:10px;">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label>Ara (Müşteri, Detay, Kullanıcı)</label>
+                                <input type="text" id="denetim-arama" oninput="denetimGunlugunuGoster()" placeholder="Örn: Ahmet, Silme...">
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label>İşlem Türü</label>
+                                <select id="denetim-tur-filtre" onchange="denetimGunlugunuGoster()">
+                                    <option value="__TUMU__">Tümü</option>
+                                    <option value="Silme">Silme</option>
+                                    <option value="Düzenleme">Düzenleme</option>
+                                    <option value="Geri Alma">Geri Alma</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="denetim-listesi">Henüz değişiklik veya silme kaydı bulunmuyor.</div>
+                    </div>
+                </div>
+
                 <!-- YEDEKLEME -->
                 <div id="screen-yedek" class="hidden">
                     <button class="btn-back" onclick="goHome()">⬅️ Ana Menüye Dön</button>
@@ -2631,6 +2687,7 @@
                                 <button type="button" class="btn-secondary" onclick="fisTumSatirlariDegistir(false)">Seçimi Temizle</button>
                                 <button type="button" class="btn-excel" onclick="fisMutabakatWhatsApp()">🤝 Mutabakat Mesajı</button>
                                 <button type="button" class="btn-excel" onclick="fisMusteriCanliLinkWhatsApp()">🔗 Canlı Ekstre Linki At</button>
+                                <button type="button" class="btn-excel" onclick="ibanKartiWhatsAppPaylas(aktifFisMusterisi)">🏦 IBAN Gönder</button>
                             </div>
                             <div id="fis-secim-listesi"></div>
                         </div>
@@ -3039,7 +3096,8 @@
                 yoneticiPin: '1234',
                 yoneticiTel: '',
                 ntfyKanal: VARSAYILAN_NTFY_KANAL,
-                temaRenk: '#10b981'
+                temaRenk: '#10b981',
+                ibanlar: []
             };
         }
 
@@ -3052,6 +3110,7 @@
                 gunSonuKayitlari: [],
                 fisKayitlari: [],
                 emanetler: [],
+                denetimGunlugu: [],
                 islemler: [],
                 stoklar: {},
                 kritikStok: {},
@@ -3154,6 +3213,8 @@
             birlesik.gunSonuKayitlari = diziyeCevir(birlesik.gunSonuKayitlari);
             birlesik.fisKayitlari = diziyeCevir(birlesik.fisKayitlari);
             birlesik.emanetler = diziyeCevir(birlesik.emanetler);
+            birlesik.denetimGunlugu = diziyeCevir(birlesik.denetimGunlugu);
+            birlesik.ayarlar.ibanlar = diziyeCevir(birlesik.ayarlar.ibanlar);
             birlesik.islemler = diziyeCevir(birlesik.islemler);
             birlesik.stoklar = fbObjeKeyleriCoz(birlesik.stoklar);
             birlesik.kritikStok = fbObjeKeyleriCoz(birlesik.kritikStok);
@@ -3489,6 +3550,7 @@
             db.ref(`publicPortals/${aktifKullanici.uid}`).set({
                 firmaAdi: ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ',
                 temaRenk: ayar.temaRenk || '#10b981',
+                ibanlar: diziyeCevir(ayar.ibanlar),
                 ntfyKanal: (ayar.ntfyKanal !== undefined ? ayar.ntfyKanal : VARSAYILAN_NTFY_KANAL),
                 guncelleme: new Date().toISOString(),
                 urunler: urunler,
@@ -3641,6 +3703,7 @@
                     if (data.ntfyKanal !== undefined) {
                         portalAktifNtfyKanal = data.ntfyKanal;
                     }
+                    portalIbanlariGoster(diziyeCevir(data.ibanlar));
                 }
 
                 if (cariKod && data && data.cariler && data.cariler[cariKod]) {
@@ -3984,6 +4047,7 @@
                     geciciSecilenLogo = dataUrl;
                     veritabani.ayarlar.logo = dataUrl;
                     logoArayuzunuGuncelle();
+            ayarlardakiIbanlariGoster();
                 };
                 img.src = e.target.result;
             };
@@ -4321,7 +4385,8 @@
                 yoneticiPin: yoneticiPin,
                 yoneticiTel: yoneticiTel,
                 ntfyKanal: ntfyKanal,
-                temaRenk: temaRenk
+                temaRenk: temaRenk,
+                ibanlar: diziyeCevir(veritabani.ayarlar && veritabani.ayarlar.ibanlar)
             };
             geciciSecilenLogo = null;
             temaRenginiUygula(temaRenk);
@@ -5106,7 +5171,7 @@
 
         /* --- EKRAN GEÇİŞLERİ --- */
         function hideAllScreens() {
-            ['menu', 'emanet', 'satis', 'toplu-foto-satis', 'onay', 'giris', 'tahsilat', 'borc', 'stok', 'sury', 'finans', 'musteriler', 'cek-senet', 'gunluk', 'aylik', 'gider', 'silaj', 'tarla', 'nakliye', 'ozemyem', 'sesli', 'yedek', 'gecmis', 'fis', 'ayarlar', 'guncelleme', 'siparis-portali'].forEach(s => {
+            ['menu', 'denetim', 'emanet', 'satis', 'toplu-foto-satis', 'onay', 'giris', 'tahsilat', 'borc', 'stok', 'sury', 'finans', 'musteriler', 'cek-senet', 'gunluk', 'aylik', 'gider', 'silaj', 'tarla', 'nakliye', 'ozemyem', 'sesli', 'yedek', 'gecmis', 'fis', 'ayarlar', 'guncelleme', 'siparis-portali'].forEach(s => {
                 let el = document.getElementById('screen-' + s);
                 if (el) el.classList.add('hidden');
             });
@@ -5123,6 +5188,7 @@
             bekleyenSayisiniGuncelle();
             emanetRozetGuncelle();
             if (!document.getElementById('screen-emanet').classList.contains('hidden')) emanetleriGoster();
+            if (!document.getElementById('screen-denetim').classList.contains('hidden')) denetimGunlugunuGoster();
             emanetRozetGuncelle();
             window.scrollTo(0, 0);
         }
@@ -5177,6 +5243,7 @@
             else if (screenName === 'nakliye') { nakliyeleriGoster(); nakliyeToplamHesapla(); }
             else if (screenName === 'gecmis') gecmisiGoster();
             else if (screenName === 'ayarlar') isletmeArayuzunuGuncelle();
+            else if (screenName === 'denetim') denetimGunlugunuGoster();
             else if (screenName === 'guncelleme') guncellemeArayuzunuGuncelle(sonGuncellemePaketi, false);
             else if (screenName === 'siparis-portali') b2bPortalEkraniniHazirla();
             window.scrollTo(0, 0);
@@ -5477,6 +5544,8 @@
 
         function cekSenetSil(id) {
             if (!confirm('Bu çek/senet kaydını silmek istediğinize emin misiniz?')) return;
+            let silinenCek = (veritabani.cekSenetler || []).find(c => c.id === id);
+            if (silinenCek) denetimKaydiEkle('Silme', `Çek/Senet: ${silinenCek.cari}`, `${silinenCek.tur} • ${Number(silinenCek.tutar||0).toFixed(2)} ₺`, 'Silindi');
             veritabani.cekSenetler = (veritabani.cekSenetler || []).filter(c => c.id !== id);
             verileriKaydet('Çek/Senet Silme');
             ekranlariYenile();
@@ -5993,6 +6062,176 @@
         }
 
         /* =========================================================
+           TEK TUŞLA IBAN KARTI & PORTAL ÖDEME BİLGİSİ
+           ========================================================= */
+        function ayarlardakiIbanlariGoster() {
+            let div = document.getElementById('ayr-iban-listesi');
+            if (!div) return;
+            let ibanlar = diziyeCevir(veritabani.ayarlar && veritabani.ayarlar.ibanlar);
+            if (ibanlar.length === 0) {
+                div.innerHTML = '<div style="font-size:11.5px; color:#94a3b8;">Henüz kayıtlı IBAN yok. Yukarıdan ekleyebilirsiniz.</div>';
+                return;
+            }
+            div.innerHTML = ibanlar.map((item, idx) => `
+                <div class="konum-satir-item">
+                    <div>
+                        <b style="color:#f8fafc;">🏦 ${item.banka || 'Banka'}</b>${item.sahip ? ` • <span style="color:#cbd5e1;">${item.sahip}</span>` : ''}
+                        <div style="font-size:11.5px; color:var(--accent-text); font-family:monospace;">${item.iban}</div>
+                    </div>
+                    <div style="display:flex; gap:5px;">
+                        <button type="button" class="btn-secondary" onclick="ibanMetniKopyala('${String(item.iban).replace(/'/g, "\'")}')">📋</button>
+                        <button type="button" class="btn-danger" onclick="ibanSil(${idx})">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function ibanEkle() {
+            let banka = document.getElementById('ayr-yeni-banka').value.trim();
+            let sahip = document.getElementById('ayr-yeni-hesap-sahibi').value.trim();
+            let iban = document.getElementById('ayr-yeni-iban').value.trim().toUpperCase();
+            if (!iban) return alert('Lütfen IBAN numarasını girin!');
+            if (!veritabani.ayarlar) veritabani.ayarlar = varsayilanAyarlar();
+            let liste = diziyeCevir(veritabani.ayarlar.ibanlar);
+            liste.push({ banka: banka || 'Banka Hesabı', sahip, iban });
+            veritabani.ayarlar.ibanlar = liste;
+            document.getElementById('ayr-yeni-banka').value = '';
+            document.getElementById('ayr-yeni-hesap-sahibi').value = '';
+            document.getElementById('ayr-yeni-iban').value = '';
+            ayarlardakiIbanlariGoster();
+            verileriKaydet();
+        }
+
+        function ibanSil(index) {
+            if (!confirm('Bu IBAN kaydını silmek istediğinize emin misiniz?')) return;
+            let liste = diziyeCevir(veritabani.ayarlar && veritabani.ayarlar.ibanlar);
+            liste.splice(index, 1);
+            veritabani.ayarlar.ibanlar = liste;
+            ayarlardakiIbanlariGoster();
+            verileriKaydet();
+        }
+
+        function ibanMetniKopyala(ibanStr) {
+            navigator.clipboard?.writeText(ibanStr).then(() => {
+                alert('IBAN kopyalandı: ' + ibanStr);
+            }).catch(() => {
+                prompt('Kopyalamak için kopyalayın:', ibanStr);
+            });
+        }
+
+        function ibanKartiWhatsAppPaylas(musteriAdi = '') {
+            let ayar = veritabani.ayarlar || varsayilanAyarlar();
+            let ibanlar = diziyeCevir(ayar.ibanlar);
+            if (ibanlar.length === 0) {
+                alert('Henüz kayıtlı IBAN yok! İşletme Ayarları > Banka & IBAN Kartları bölümünden IBAN ekleyin.');
+                return;
+            }
+            let satirlar = ibanlar.map(i => `🏦 *${i.banka || 'Banka'}*${i.sahip ? ' (' + i.sahip + ')' : ''}\nIBAN: \`${i.iban}\``).join('\n\n');
+            let mesaj = `💳 *${ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ'} - ÖDEME & IBAN BİLGİLERİ*\n` +
+                (musteriAdi ? `Sayın *${musteriAdi}*, ödemeleriniz için banka hesaplarımız:\n\n` : `Ödemeleriniz için banka hesap bilgilerimiz:\n\n`) +
+                satirlar;
+
+            let temizTel = '';
+            if (musteriAdi) {
+                let kart = (veritabani.cariKartlar || {})[musteriAdi] || {};
+                temizTel = String(kart.tel || '').replace(/\D/g, '');
+                if (temizTel.startsWith('0')) temizTel = '9' + temizTel;
+                else if (temizTel.length === 10) temizTel = '90' + temizTel;
+            }
+
+            let url = temizTel.length >= 11
+                ? `https://wa.me/${temizTel}?text=${encodeURIComponent(mesaj)}`
+                : `https://wa.me/?text=${encodeURIComponent(mesaj)}`;
+            window.open(url, '_blank');
+        }
+
+        function portalIbanlariGoster(ibanlar) {
+            let bolum = document.getElementById('portal-iban-bolumu');
+            let listeDiv = document.getElementById('portal-iban-listesi');
+            if (!bolum || !listeDiv) return;
+            if (!ibanlar || ibanlar.length === 0) {
+                bolum.classList.add('hidden');
+                return;
+            }
+            bolum.classList.remove('hidden');
+            listeDiv.innerHTML = ibanlar.map(item => `
+                <div class="konum-satir-item" style="margin-top:6px;">
+                    <div style="text-align:left;">
+                        <div style="font-weight:800; color:#f8fafc; font-size:12.5px;">${item.banka || 'Banka'}${item.sahip ? ' • ' + item.sahip : ''}</div>
+                        <div style="font-size:12px; color:var(--accent-text); font-family:monospace; word-break:break-all;">${item.iban}</div>
+                    </div>
+                    <button type="button" class="btn-secondary" style="white-space:nowrap;" onclick="ibanMetniKopyala('${String(item.iban).replace(/'/g, "\'")}')">📋 Kopyala</button>
+                </div>
+            `).join('');
+        }
+
+        /* =========================================================
+           DEĞİŞİKLİK & SİLME DENETİM GÜNLÜĞÜ
+           ========================================================= */
+        function denetimKaydiEkle(tur, hedef, eskiDeger, yeniDeger) {
+            if (!veritabani.denetimGunlugu) veritabani.denetimGunlugu = [];
+            let personelMi = localStorage.getItem('demirkapi_personel_modu') === '1';
+            veritabani.denetimGunlugu.unshift({
+                id: benzersizIdUret('dnt'),
+                zaman: new Date().toLocaleString('tr-TR'),
+                kullanici: (aktifKullanici && aktifKullanici.email) || 'Bilinmiyor',
+                rol: personelMi ? 'Personel Modu' : 'Yönetici',
+                tur: tur,
+                hedef: hedef,
+                eski: eskiDeger || '-',
+                yeni: yeniDeger || '-'
+            });
+            if (veritabani.denetimGunlugu.length > 300) {
+                veritabani.denetimGunlugu = veritabani.denetimGunlugu.slice(0, 300);
+            }
+        }
+
+        function denetimGunlugunuGoster() {
+            let div = document.getElementById('denetim-listesi');
+            if (!div) return;
+            let arama = (document.getElementById('denetim-arama')?.value || '').toLowerCase().trim();
+            let turFiltre = document.getElementById('denetim-tur-filtre')?.value || '__TUMU__';
+            let liste = (veritabani.denetimGunlugu || []).filter(d => {
+                if (turFiltre !== '__TUMU__' && d.tur !== turFiltre) return false;
+                if (arama) {
+                    let metin = `${d.hedef || ''} ${d.eski || ''} ${d.yeni || ''} ${d.kullanici || ''} ${d.tur || ''}`.toLowerCase();
+                    if (!metin.includes(arama)) return false;
+                }
+                return true;
+            });
+
+            if (liste.length === 0) {
+                div.innerHTML = '<div style="font-size:13px; color:#94a3b8; padding:8px 0;">Kayıtlı değişiklik veya silme işlemi bulunmuyor.</div>';
+                return;
+            }
+
+            div.innerHTML = liste.map(d => {
+                let renk = d.tur === 'Silme' ? '#fca5a5' : (d.tur === 'Düzenleme' ? '#fcd34d' : 'var(--accent-text)');
+                let bg = d.tur === 'Silme' ? 'rgba(239,68,68,0.16)' : (d.tur === 'Düzenleme' ? 'rgba(245,158,11,0.16)' : 'var(--accent-tint)');
+                return `
+                    <div style="background:#0d121d; border:1px solid var(--border-subtle); border-radius:9px; padding:10px; margin-bottom:8px; font-size:12px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+                            <span><span style="background:${bg}; color:${renk}; padding:2px 7px; border-radius:5px; font-weight:800;">${d.tur}</span> <b style="color:#f8fafc;">${d.hedef}</b></span>
+                            <span style="color:#94a3b8; font-size:11px;">${d.zaman}</span>
+                        </div>
+                        <div style="color:#cbd5e1; line-height:1.45;">
+                            <span style="color:#fca5a5;">Eski:</span> ${d.eski}<br>
+                            <span style="color:var(--accent-text);">Yeni:</span> ${d.yeni}
+                        </div>
+                        <div style="font-size:10.5px; color:#64748b; margin-top:4px;">👤 ${d.kullanici} (${d.rol})</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function denetimGunlugunuTemizle() {
+            if (!confirm('Denetim günlüğündeki tüm kayıtları temizlemek istediğinize emin misiniz?')) return;
+            veritabani.denetimGunlugu = [];
+            verileriKaydet();
+            denetimGunlugunuGoster();
+        }
+
+        /* =========================================================
            EMANET / PARÇA PARÇA TESLİMAT TAKİP MODÜLÜ
            ========================================================= */
         let aktifEmanetFiltresi = 'acik';
@@ -6230,6 +6469,8 @@ Kalan emanet: ${yeniKalan} adet.`);
 
         function emanetSil(emanetId) {
             if (!confirm('Bu emanet kaydını silmek istediğinize emin misiniz? (Cari bakiye etkilenmez)')) return;
+            let silinenEm = (veritabani.emanetler || []).find(e => e.id === emanetId);
+            if (silinenEm) denetimKaydiEkle('Silme', `Emanet: ${silinenEm.musteri}`, `${silinenEm.urun} (${silinenEm.teslimEdilen}/${silinenEm.toplamAdet})`, 'Silindi');
             veritabani.emanetler = (veritabani.emanetler || []).filter(e => e.id !== emanetId);
             verileriKaydet();
             ekranlariYenile();
@@ -6447,6 +6688,9 @@ Kalan emanet: ${yeniKalan} adet.`);
 
             if (!yeniAd) return alert('Ürün adı boş bırakılamaz!');
 
+            let eskiKatStok = (veritabani.urunFiyatlari || {})[eskiAd || yeniAd] || {};
+            let eskiStokAdet = Number((veritabani.stoklar || {})[eskiAd || yeniAd] || 0);
+            denetimKaydiEkle('Düzenleme', `Stok/Fiyat: ${yeniAd}`, `Stok:${eskiStokAdet} • Satış:${Number(eskiKatStok.satis||0).toFixed(2)}₺`, `Stok:${miktar} • Satış:${satis.toFixed(2)}₺`);
             if (eskiAd && eskiAd !== yeniAd) {
                 delete veritabani.stoklar[eskiAd];
                 if (veritabani.kritikStok) delete veritabani.kritikStok[eskiAd];
@@ -6777,6 +7021,7 @@ Kalan emanet: ${yeniKalan} adet.`);
 
             if (!confirm(uyariMetni)) return;
 
+            denetimKaydiEkle('Silme', `Müşteri Kartı: ${musteriAdi}`, `Bakiye: ${bakiye.toFixed(2)} ₺`, 'Silindi');
             let silinenMusteriIslemleri = (veritabani.islemler || []).filter(i => i.musteri === musteriAdi);
             sonSilinenYedek = {
                 tur: 'musteri',
@@ -6892,6 +7137,7 @@ Kalan emanet: ${yeniKalan} adet.`);
 
         function sonSilmeyiGeriAl() {
             if (!sonSilinenYedek) return;
+            denetimKaydiEkle('Geri Alma', sonSilinenYedek.tur === 'musteri' ? `Müşteri: ${sonSilinenYedek.musteri}` : `${sonSilinenYedek.kayitlar.length} İşlem`, 'Silinmişti', 'Geri yüklendi');
             if (sonSilinenYedek.tur === 'musteri') {
                 veritabani.borclar[sonSilinenYedek.musteri] = sonSilinenYedek.bakiye;
                 if (sonSilinenYedek.kart) veritabani.cariKartlar[sonSilinenYedek.musteri] = sonSilinenYedek.kart;
@@ -7050,6 +7296,7 @@ Kalan emanet: ${yeniKalan} adet.`);
             if (!islem) return;
             if (!confirm(`${islem.musteri} - ${islem.tip} (${Number(islem.tutar || 0).toFixed(2)} ₺) kaydını silmek istediğinize emin misiniz?\n(Bakiyeler otomatik güncellenir)`)) return;
 
+            denetimKaydiEkle('Silme', `İşlem: ${islem.musteri || '-'} (${islem.tip})`, `${Number(islem.tutar || 0).toFixed(2)} ₺ • ${islem.urun || islem.aciklama || '-'} • ${(islem.tarih || '').replace('T', ' ')}`, 'Silindi');
             sonSilinenYedek = { tur: 'islemler', kayitlar: [{ ...islem }] };
             veritabani.islemler.splice(index, 1);
             borclariIslemlerdenYenidenHesapla();
@@ -7076,6 +7323,7 @@ Kalan emanet: ${yeniKalan} adet.`);
                 veritabani.islemler.splice(idx, 1);
             });
 
+            denetimKaydiEkle('Silme', `Toplu İşlem Silme (${yedekListe.length} kayıt)`, yedekListe.slice(0, 5).map(x => `${x.musteri}:${Number(x.tutar||0).toFixed(0)}₺`).join(', '), 'Silindi');
             sonSilinenYedek = { tur: 'islemler', kayitlar: yedekListe };
             borclariIslemlerdenYenidenHesapla();
             verileriKaydet(`Toplu İşlem Silme (${seciliIndeksler.length} adet)`);
@@ -7132,6 +7380,9 @@ Kalan emanet: ${yeniKalan} adet.`);
                 return;
             }
 
+            let eskiOzet = `${islem.tip} | ${islem.musteri} | ${Number(islem.tutar || 0).toFixed(2)} ₺ | ${islem.aciklama || islem.urun || '-'}`;
+            let yeniOzet = `${yeniTip} | ${yeniMusteri} | ${yeniTutar.toFixed(2)} ₺ | ${yeniAciklama || '-'}`;
+            denetimKaydiEkle('Düzenleme', `İşlem: ${yeniMusteri}`, eskiOzet, yeniOzet);
             islem.tarih = yeniTarih || islem.tarih;
             islem.isoTarih = (yeniTarih || '').split('T')[0] || islem.isoTarih;
             islem.tip = yeniTip;
