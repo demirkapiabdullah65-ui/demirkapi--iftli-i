@@ -3046,7 +3046,8 @@ function firebaseAnahtarlariTemizle(veri) {
                         alert(`✅ Çevrimdışı kuyruktaki ${aktarilanAdet} adet işlem başarıyla buluta aktarıldı!`);
                     }
                 })
-                .catch((err) => {
+                .catch((err) => 
+                    {
                     senkronizasyonDevamEdiyor = false;
                     cevrimdisiKuyrukArayuzunuGuncelle();
                     if (manuelMi) {
