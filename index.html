@@ -1377,6 +1377,29 @@
         </div>
     </div>
 
+    <!-- SEÇMELİ GÜN SONU WHATSAPP PAYLAŞIM MODALI -->
+    <div id="gun-sonu-wp-modal" class="belge-modal-overlay hidden" onclick="this.classList.add('hidden')">
+        <div class="belge-modal-icerik" style="text-align:left; max-width:460px;" onclick="event.stopPropagation()">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <b style="font-size:15px; color:var(--accent-text);">📲 Gün Sonu WhatsApp Paylaşımı (Seçmeli)</b>
+                <button type="button" class="btn-danger" onclick="document.getElementById('gun-sonu-wp-modal').classList.add('hidden')">Kapat ✖</button>
+            </div>
+            <div style="font-size:12px; color:#94a3b8; margin-bottom:10px;">
+                Paylaşmak istediğiniz kalemleri işaretleyin. Sadece kasadaki nakdi göndermek için hızlı butonu kullanabilirsiniz.
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+                <button type="button" class="btn-secondary" style="background:rgba(16,185,129,0.2); color:var(--accent-text); border-color:var(--accent-border);" onclick="gunSonuWpHizliSec('kasa')">💵 Sadece Kasadaki Para</button>
+                <button type="button" class="btn-secondary" onclick="gunSonuWpHizliSec('tumu')">☑️ Tümünü Seç</button>
+            </div>
+            <div id="gun-sonu-wp-secim-listesi" style="background:#0d121d; border:1px solid var(--border-subtle); border-radius:9px; padding:8px 10px; margin-bottom:10px;"></div>
+            <div class="form-group" style="margin-bottom:10px;">
+                <label style="font-size:11.5px;">Ek Not (Opsiyonel)</label>
+                <input type="text" id="gs-wp-ek-not" placeholder="Örn: Akşam kasa durumu">
+            </div>
+            <button type="button" class="btn-green" style="margin-top:0;" onclick="gunSonuSecilileriWhatsAppGonder()">📲 Seçilenleri WhatsApp ile Gönder</button>
+        </div>
+    </div>
+
     <!-- GÖRSEL / BELGE ÖNİZLEME MODALI -->
     <div id="belge-onizleme-modal" class="belge-modal-overlay hidden" onclick="this.classList.add('hidden')">
         <div class="belge-modal-icerik" onclick="event.stopPropagation()">
@@ -4005,21 +4028,27 @@
             }
         }
 
-        /* --- OTOMATİK GÜN SONU WHATSAPP ÖZETİ --- */
+        /* --- SEÇMELİ GÜN SONU WHATSAPP ÖZETİ --- */
+        let gunSonuWpKalemler = [];
+
         function gunSonuWhatsAppOzetiGonder() {
-            let ayar = veritabani.ayarlar || varsayilanAyarlar();
             let bugunIso = new Date().toISOString().split('T')[0];
             let bugunTr = new Date().toLocaleDateString('tr-TR');
 
             let gunlukSatis = 0;
             let gunlukTahsilat = 0;
             let gunlukGider = 0;
+            let bankaGiris = 0;
 
             (veritabani.islemler || []).forEach(i => {
                 let t = String(i.isoTarih || i.tarih || '');
                 if (t.includes(bugunIso) || t.includes(bugunTr)) {
                     if (i.tip === 'Satış') gunlukSatis += Number(i.tutar || 0);
                     if (i.tip === 'Tahsilat' || i.tip === 'Satış (Peşinat)') gunlukTahsilat += Number(i.tutar || 0);
+                }
+                if (i.tip === 'Tahsilat' || i.tip === 'Satış (Peşinat)') {
+                    let kanal = i.kanal || 'Nakit (Kasa)';
+                    if (kanal.includes('Banka') || kanal.includes('Havale')) bankaGiris += Number(i.tutar || 0);
                 }
             });
 
@@ -4030,21 +4059,77 @@
                 }
             });
 
+            let bankaVirmanNet = 0;
+            (veritabani.virmanlar || []).forEach(v => {
+                let tutar = Number(v.tutar || 0);
+                if (v.yon === 'KasadanBankaya') bankaVirmanNet += tutar;
+                else if (v.yon === 'BankadanKasaya') bankaVirmanNet -= tutar;
+            });
+
             let netKasa = hesaplaNetKasaNakit();
+            let bankaBakiye = bankaGiris + bankaVirmanNet;
             let toplamAlacak = 0;
             Object.values(veritabani.borclar || {}).forEach(b => {
                 if (Number(b) > 0) toplamAlacak += Number(b);
             });
 
+            gunSonuWpKalemler = [
+                { key: 'satis', etiket: '🛒 Bugünkü Satış', deger: gunlukSatis, secili: true },
+                { key: 'tahsilat', etiket: '💰 Bugünkü Tahsilat', deger: gunlukTahsilat, secili: true },
+                { key: 'gider', etiket: '💸 Bugünkü Gider', deger: gunlukGider, secili: true },
+                { key: 'kasa', etiket: '💵 Güncel Net Kasa (Nakit)', deger: netKasa, secili: true },
+                { key: 'banka', etiket: '🏦 Banka Bakiyesi', deger: bankaBakiye, secili: false },
+                { key: 'alacak', etiket: '📒 Toplam Piyasa Alacağı', deger: toplamAlacak, secili: true }
+            ];
+
+            gunSonuWpListesiniCiz();
+            document.getElementById('gun-sonu-wp-modal').classList.remove('hidden');
+        }
+
+        function gunSonuWpListesiniCiz() {
+            let listeDiv = document.getElementById('gun-sonu-wp-secim-listesi');
+            if (!listeDiv) return;
+            listeDiv.innerHTML = gunSonuWpKalemler.map((item, idx) => `
+                <label class="fis-hareket-satir" style="margin-bottom:5px;">
+                    <input type="checkbox" ${item.secili ? 'checked' : ''} onchange="gunSonuWpKalemler[${idx}].secili = this.checked" style="margin-top:2px;">
+                    <div style="flex:1; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                        <b>${item.etiket}</b>
+                        <span style="color:var(--accent-text); font-weight:800;">${Number(item.deger || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2 })} ₺</span>
+                    </div>
+                </label>
+            `).join('');
+        }
+
+        function gunSonuWpHizliSec(mod) {
+            gunSonuWpKalemler.forEach(item => {
+                if (mod === 'kasa') {
+                    item.secili = (item.key === 'kasa');
+                } else {
+                    item.secili = true;
+                }
+            });
+            gunSonuWpListesiniCiz();
+        }
+
+        function gunSonuSecilileriWhatsAppGonder() {
+            let secilenler = gunSonuWpKalemler.filter(x => x.secili);
+            if (secilenler.length === 0) {
+                return alert('Lütfen paylaşmak için en az bir kalem seçin!');
+            }
+
+            let ayar = veritabani.ayarlar || varsayilanAyarlar();
+            let bugunTr = new Date().toLocaleDateString('tr-TR');
+            let ekNot = (document.getElementById('gs-wp-ek-not')?.value || '').trim();
+
+            let satirlar = secilenler.map(item =>
+                `${item.etiket.split(' ')[0]} *${item.etiket.slice(item.etiket.indexOf(' ') + 1)}:* ${Number(item.deger || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2 })} ₺`
+            ).join('\n');
+
             let mesaj = `📊 *${ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ'} - GÜN SONU ÖZETİ*\n` +
                 `📅 *Tarih:* ${bugunTr}\n` +
                 `━━━━━━━━━━━━━━━━━━━━\n` +
-                `🛒 *Bugünkü Satış:* ${gunlukSatis.toLocaleString('tr-TR', { minimumFractionDigits: 2 })} ₺\n` +
-                `💰 *Bugünkü Tahsilat:* ${gunlukTahsilat.toLocaleString('tr-TR', { minimumFractionDigits: 2 })} ₺\n` +
-                `💸 *Bugünkü Gider:* ${gunlukGider.toLocaleString('tr-TR', { minimumFractionDigits: 2 })} ₺\n` +
-                `━━━━━━━━━━━━━━━━━━━━\n` +
-                `💵 *Güncel Net Kasa (Nakit):* ${netKasa.toLocaleString('tr-TR', { minimumFractionDigits: 2 })} ₺\n` +
-                `📒 *Toplam Piyasa Alacağı:* ${toplamAlacak.toLocaleString('tr-TR', { minimumFractionDigits: 2 })} ₺`;
+                satirlar +
+                (ekNot ? `\n━━━━━━━━━━━━━━━━━━━━\n📝 *Not:* ${ekNot}` : '');
 
             let temizTel = String(ayar.yoneticiTel || '').replace(/\D/g, '');
             if (temizTel.startsWith('0')) temizTel = '9' + temizTel;
@@ -4053,6 +4138,8 @@
             let url = temizTel.length >= 11
                 ? `https://wa.me/${temizTel}?text=${encodeURIComponent(mesaj)}`
                 : `https://wa.me/?text=${encodeURIComponent(mesaj)}`;
+
+            document.getElementById('gun-sonu-wp-modal').classList.add('hidden');
             window.open(url, '_blank');
         }
 
