@@ -658,8 +658,11 @@
             cursor: pointer;
         }
 
-        /* Personel Modu Kısıtlamaları */
+        /* Personel Modu & Sektör Modu Kısıtlamaları */
         body.personel-modu .yonetici-ozel {
+            display: none !important;
+        }
+        body:not(.sektor-tarim) .tarim-ozel {
             display: none !important;
         }
 
@@ -1364,8 +1367,10 @@
             <button type="button" class="subbar-tab" id="subtab-emanet" onclick="openScreen('emanet')">📦 Emanet Teslimat</button>
             <button type="button" class="subbar-tab" id="subtab-hizli" onclick="openScreen('hizli-satis')">⚡ Hızlı Satış</button>
             <button type="button" class="subbar-tab" id="subtab-musteriler" onclick="openScreen('musteriler')">📍 Konumlar &amp; Cariler</button>
-            <button type="button" class="subbar-tab" id="subtab-tarla" onclick="openScreen('tarla')">🚜 Biçme &amp; Nakliye</button>
-            <button type="button" class="subbar-tab" id="subtab-ozemyem" onclick="openScreen('ozemyem')">🌾 Yem &amp; Silaj</button>
+            <button type="button" class="subbar-tab" id="subtab-teklifler" onclick="openScreen('teklifler')">📑 Teklifler</button>
+            <button type="button" class="subbar-tab" id="subtab-alislar" onclick="openScreen('alislar')">🚚 Alış / Tedarikçi</button>
+            <button type="button" class="subbar-tab tarim-ozel" id="subtab-tarla" onclick="openScreen('tarla')">🚜 Biçme &amp; Nakliye</button>
+            <button type="button" class="subbar-tab tarim-ozel" id="subtab-ozemyem" onclick="openScreen('ozemyem')">🌾 Yem &amp; Silaj</button>
             <button type="button" class="subbar-tab" id="subtab-portal" onclick="openScreen('siparis-portali')">🔗 Müşteri Portalı</button>
         </div>
         <button type="button" class="btn-top-new-sale" onclick="openScreen('satis')">+ Yeni Satış</button>
@@ -1390,6 +1395,23 @@
                 <button type="button" onclick="document.getElementById('kurulum-modal').classList.add('hidden')" style="background:none; border:none; font-size:18px; color:#e2e8f0; cursor:pointer;">✖</button>
             </div>
             <div id="kurulum-talimat-metni" style="font-size:13px; color:#e2e8f0; line-height:1.6;"></div>
+        </div>
+    </div>
+
+    <!-- SATICI LİSANS SÜRESİ DOLDU / KİLİT EKRANI -->
+    <div id="lisans-kilidi-overlay" class="belge-modal-overlay hidden" style="z-index: 9999; background: rgba(5, 8, 15, 0.96);">
+        <div class="belge-modal-icerik" style="max-width: 440px; border-color: rgba(248, 113, 113, 0.55); padding: 22px;">
+            <div style="font-size: 42px; margin-bottom: 8px;">🔐</div>
+            <div style="font-size: 19px; font-weight: 800; color: #fca5a5; margin-bottom: 8px;">Lisans Süresi Doldu</div>
+            <div id="lisans-kilit-mesaj" style="font-size: 13px; color: #cbd5e1; line-height: 1.55; margin-bottom: 14px;">
+                Bu işletmenin kullanım lisansı sona ermiştir. Devam etmek için lütfen yazılım sağlayıcınızla iletişime geçin.
+            </div>
+            <div id="lisans-destek-bilgi" style="background: #0d121d; border: 1px solid var(--border-subtle); border-radius: 9px; padding: 10px; font-size: 12.5px; color: var(--accent-text); margin-bottom: 14px;"></div>
+            <div class="form-group" style="text-align:left;">
+                <label style="font-size:11.5px;">Satıcı Lisans Açma / Uzatma PIN Kodu</label>
+                <input type="password" id="lisans-ac-pin" placeholder="Satıcı PIN kodu...">
+            </div>
+            <button type="button" class="btn-green" onclick="lisansKilidiniSaticiPinIleAc()">🔓 Lisansı Yenile &amp; Kilidi Aç</button>
         </div>
     </div>
 
@@ -1612,13 +1634,13 @@
                         </div>
 
                         <div class="right-stats-stack">
-                            <div class="mini-stat-box" onclick="openScreen('tarla')" style="cursor:pointer;">
-                                <div class="mini-stat-title">Biçilen Tarlalar</div>
-                                <div class="mini-stat-num" id="kpi-bicilen-tarla">0 Dönüm</div>
+                            <div class="mini-stat-box" id="kpi-sag-1-kutu" onclick="kpiSagKutuTikla(1)" style="cursor:pointer;">
+                                <div class="mini-stat-title" id="kpi-sag-1-baslik">Açık Fiyat Teklifleri</div>
+                                <div class="mini-stat-num" id="kpi-bicilen-tarla">0 Teklif</div>
                             </div>
-                            <div class="mini-stat-box" onclick="openScreen('nakliye')" style="cursor:pointer;">
-                                <div class="mini-stat-title">Nakliye</div>
-                                <div class="mini-stat-num" id="kpi-nakliye-sefer">0 Sefer</div>
+                            <div class="mini-stat-box" id="kpi-sag-2-kutu" onclick="kpiSagKutuTikla(2)" style="cursor:pointer;">
+                                <div class="mini-stat-title" id="kpi-sag-2-baslik">Tedarikçi Alışları</div>
+                                <div class="mini-stat-num" id="kpi-nakliye-sefer">0 Fatura</div>
                             </div>
                         </div>
                     </div>
@@ -1663,6 +1685,16 @@
                             <div class="menu-title">Hızlı Perakende Satış</div>
                             <div class="menu-desc">Peşin satış + Anında stok &amp; fiş</div>
                         </div>
+                        <div class="menu-card" onclick="openScreen('teklifler')" style="border-color: rgba(168, 85, 247, 0.45); background: linear-gradient(135deg, #211533 0%, #111622 100%);">
+                            <div class="menu-icon">📑</div>
+                            <div class="menu-title">Fiyat Teklifleri (Proforma)</div>
+                            <div class="menu-desc" id="menu-teklif-aciklama">Teklif hazırla &amp; tek tıkla satışa çevir</div>
+                        </div>
+                        <div class="menu-card" onclick="openScreen('alislar')" style="border-color: rgba(14, 165, 233, 0.45); background: linear-gradient(135deg, #102332 0%, #111622 100%);">
+                            <div class="menu-icon">🚚</div>
+                            <div class="menu-title">Alış &amp; Tedarikçi Faturaları</div>
+                            <div class="menu-desc">Mal alımı, stok girişi &amp; tedarikçi borcu</div>
+                        </div>
                         <div class="menu-card" onclick="openScreen('satis')"><div class="menu-icon">🛒</div><div class="menu-title">1. Satış / Talep</div><div class="menu-desc">Onay kuyruğuna gönder</div></div>
                         <div class="menu-card yonetici-ozel" onclick="openScreen('onay')">
                             <div class="menu-icon">🔔</div>
@@ -1675,17 +1707,17 @@
                         <div class="menu-card" onclick="openScreen('tahsilat')"><div class="menu-icon">💰</div><div class="menu-title">4. Tahsilat / Ödeme</div><div class="menu-desc">Onay kuyruğuna gönder</div></div>
                         <div class="menu-card" onclick="openScreen('borc')"><div class="menu-icon">📒</div><div class="menu-title">5. Borç Takibi / Cariler</div><div class="menu-desc">Akan Bakiye, Konum &amp; 58mm Fiş</div></div>
                         <div class="menu-card" onclick="openScreen('stok')"><div class="menu-icon">📦</div><div class="menu-title">6. Stok &amp; Katalog</div><div class="menu-desc">Fiyat düzenle &amp; portal gizle</div></div>
-                        <div class="menu-card" onclick="openScreen('sury')"><div class="menu-icon">🐄</div><div class="menu-title">7. Sürü Takibi</div><div class="menu-desc">Küpe, aşı &amp; doğum</div></div>
+                        <div class="menu-card tarim-ozel" onclick="openScreen('sury')"><div class="menu-icon">🐄</div><div class="menu-title">7. Sürü Takibi</div><div class="menu-desc">Küpe, aşı &amp; doğum</div></div>
                         <div class="menu-card yonetici-ozel" onclick="openScreen('finans')"><div class="menu-icon">📈</div><div class="menu-title">8. Finans &amp; Gün Sonu</div><div class="menu-desc">Kasa mutabakat &amp; WP rapor</div></div>
                         <div class="menu-card" onclick="openScreen('musteriler')"><div class="menu-icon">👥</div><div class="menu-title">9. Müşteriler / Cari Kart</div><div class="menu-desc">GPS Konum, Arama &amp; Toplu WP</div></div>
                         <div class="menu-card" onclick="openScreen('cek-senet')"><div class="menu-icon">🧾</div><div class="menu-title">17. Çek &amp; Senet</div><div class="menu-desc">Vade &amp; Portföy Takibi</div></div>
                         <div class="menu-card yonetici-ozel" onclick="openScreen('gunluk')"><div class="menu-icon">📅</div><div class="menu-title">10. Günlük Rapor</div><div class="menu-desc">Günlük hareketler</div></div>
                         <div class="menu-card yonetici-ozel" onclick="openScreen('aylik')"><div class="menu-icon">📊</div><div class="menu-title">11. Aylık Kâr / Ciro</div><div class="menu-desc">Aylık finansal özet</div></div>
                         <div class="menu-card yonetici-ozel" onclick="openScreen('gider')"><div class="menu-icon">💸</div><div class="menu-title">12. Gider &amp; Araç Yakıt</div><div class="menu-desc">Mazot, plaka &amp; masraf</div></div>
-                        <div class="menu-card" onclick="openScreen('silaj')"><div class="menu-icon">🌽</div><div class="menu-title">13. Alınan Silajlar</div><div class="menu-desc">Stopaj &amp; dönüm hesaplı</div></div>
-                        <div class="menu-card" onclick="openScreen('tarla')"><div class="menu-icon">🚜</div><div class="menu-title">14. Biçilen Tarlalar</div><div class="menu-desc">GPS / m² dönüm hesaplı</div></div>
+                        <div class="menu-card tarim-ozel" onclick="openScreen('silaj')"><div class="menu-icon">🌽</div><div class="menu-title">13. Alınan Silajlar</div><div class="menu-desc">Stopaj &amp; dönüm hesaplı</div></div>
+                        <div class="menu-card tarim-ozel" onclick="openScreen('tarla')"><div class="menu-icon">🚜</div><div class="menu-title">14. Biçilen Tarlalar</div><div class="menu-desc">GPS / m² dönüm hesaplı</div></div>
                         <div class="menu-card" onclick="openScreen('nakliye')"><div class="menu-icon">🚚</div><div class="menu-title">15. Nakliye &amp; Araç Kâr</div><div class="menu-desc">Sefer &amp; plaka kârlılığı</div></div>
-                        <div class="menu-card" onclick="openScreen('ozemyem')"><div class="menu-icon">🌾</div><div class="menu-title">16. Özlem Yem</div><div class="menu-desc">Bayilik &amp; Bakiye</div></div>
+                        <div class="menu-card tarim-ozel" onclick="openScreen('ozemyem')"><div class="menu-icon">🌾</div><div class="menu-title">16. Özlem Yem</div><div class="menu-desc">Bayilik &amp; Bakiye</div></div>
                         <div class="menu-card" onclick="openScreen('sesli')"><div class="menu-icon">🎙️</div><div class="menu-title">Sesli Asistan</div><div class="menu-desc">Konuşarak ekle</div></div>
                         <div class="menu-card yonetici-ozel" onclick="openScreen('denetim')"><div class="menu-icon">🕵️</div><div class="menu-title">Denetim Günlüğü</div><div class="menu-desc" id="menu-denetim-aciklama">Değişiklik &amp; silme geçmişi</div></div>
                         <div class="menu-card yonetici-ozel" onclick="openScreen('yedek')"><div class="menu-icon">💾</div><div class="menu-title">Yedekle</div><div class="menu-desc">JSON Yedek</div></div>
@@ -1800,10 +1832,38 @@
                             </div>
                         </div>
 
+                        <div class="logo-ayar-kutusu" style="border-color: rgba(168, 85, 247, 0.45);">
+                            <label style="margin-bottom:4px;">🏢 İşletme Sektör Modu (Her İşe Uyarlama)</label>
+                            <div style="font-size:11.5px; color:#94a3b8; margin-bottom:8px;">Müşterinin sektörünü seçin; ilgili modüller ve birimler otomatik uyum sağlar.</div>
+                            <div class="gecmis-filtre-grid">
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label>Sektör Seçimi</label>
+                                    <select id="ayr-sektor-modu" onchange="sektorModuSecildi()">
+                                        <option value="genel">🏪 Genel Ticaret / Toptan &amp; Perakende</option>
+                                        <option value="nalbur">🛠️ Nalburiye / İnşaat / Yedek Parça</option>
+                                        <option value="hizmet">🔧 Hizmet / Teknik Servis</option>
+                                        <option value="tarim">🌾 Tarım, Yem &amp; Hayvancılık</option>
+                                    </select>
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label>Varsayılan Ürün Birimi</label>
+                                    <select id="ayr-varsayilan-birim">
+                                        <option value="Adet">Adet</option>
+                                        <option value="Çuval">Çuval</option>
+                                        <option value="Kg">Kg</option>
+                                        <option value="Ton">Ton</option>
+                                        <option value="Koli">Koli</option>
+                                        <option value="Metre">Metre</option>
+                                        <option value="Litre">Litre</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
                         <div class="gecmis-filtre-grid">
                             <div class="form-group">
-                                <label>İşletme / Çiftlik Adı</label>
-                                <input type="text" id="ayr-isletme-adi" placeholder="Örn: Demirkapı Çiftliği">
+                                <label>İşletme / Firma Adı</label>
+                                <input type="text" id="ayr-isletme-adi" placeholder="Örn: Yıldız Ticaret">
                             </div>
                             <div class="form-group">
                                 <label>📲 Yönetici WhatsApp Numarası (Gün Sonu Özeti İçin)</label>
@@ -1872,6 +1932,41 @@
                                 </div>
                                 <div class="form-group" style="margin-bottom:0; display:flex; align-items:flex-end;">
                                     <button type="button" class="btn-secondary" style="width:100%; padding:10px; border-color:rgba(251,191,36,0.5); color:#fde68a;" onclick="personelModunaGec()">👷 Personel Moduna Geç</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="logo-ayar-kutusu" style="border-color: rgba(248, 113, 113, 0.45);">
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                                <label style="margin:0; color:#fca5a5;">🔑 Satıcı Lisansı &amp; Marka Koruma Paneli</label>
+                                <button type="button" class="btn-secondary" onclick="saticiPaneliAc()">🔐 Satıcı Panelini Aç</button>
+                            </div>
+                            <div style="font-size:11.5px; color:#94a3b8; margin-top:4px;">Uygulamayı sattığınız müşterilere lisans bitiş tarihi, destek imzası ve marka kilidi tanımlayabilirsiniz.</div>
+                            <div id="satici-lisans-panel" class="hidden" style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--border-strong);">
+                                <div class="gecmis-filtre-grid">
+                                    <div class="form-group">
+                                        <label>Lisans Durumu</label>
+                                        <select id="lic-durum">
+                                            <option value="suresiz">✅ Aktif (Süresiz Lisans)</option>
+                                            <option value="sureli">⏳ Süreli / Demo Lisans</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Lisans Bitiş Tarihi</label>
+                                        <input type="date" id="lic-bitis">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Satıcı / Destek İmza &amp; Tel</label>
+                                        <input type="text" id="lic-imza" placeholder="Örn: Destek: 05XX XXX XX XX">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Yeni Satıcı Master PIN</label>
+                                        <input type="password" id="lic-master-pin" placeholder="Varsayılan: 2026">
+                                    </div>
+                                </div>
+                                <div class="form-group" style="display:flex; align-items:center; gap:8px; margin-bottom:0;">
+                                    <input type="checkbox" id="lic-firma-kilitle">
+                                    <label for="lic-firma-kilitle" style="margin:0; font-size:12px;">Müşterinin İşletme Adını değiştirmesini kilitle</label>
                                 </div>
                             </div>
                         </div>
@@ -2021,6 +2116,101 @@
                             <input type="text" id="emanet-arama" oninput="emanetleriGoster()" placeholder="Müşteri veya ürün ara...">
                         </div>
                         <div id="emanet-listesi">Kayıtlı emanet bulunmuyor.</div>
+                    </div>
+                </div>
+
+                <!-- 📑 FİYAT TEKLİFLERİ (PROFORMA) -->
+                <div id="screen-teklifler" class="hidden">
+                    <button class="btn-back" onclick="goHome()">⬅️ Ana Menüye Dön</button>
+                    <div class="section-title">📑 Fiyat Teklifleri (Proforma)</div>
+                    <div class="card" style="border-color: rgba(168, 85, 247, 0.45);">
+                        <h3 style="margin-top:0; font-size:15px; color:#d8b4fe;">➕ Yeni Fiyat Teklifi Hazırla</h3>
+                        <div class="gecmis-filtre-grid">
+                            <div class="form-group">
+                                <label>Teklif Tarihi</label>
+                                <input type="datetime-local" id="tek-tarih">
+                            </div>
+                            <div class="form-group">
+                                <label>Geçerlilik Tarihi</label>
+                                <input type="date" id="tek-gecerlilik">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Müşteri / Firma Adı *</label>
+                            <input type="text" id="tek-musteri" list="musteri-listesi-datalist" placeholder="Müşteri adı...">
+                        </div>
+                        <label><b>Teklif Kalemleri</b></label>
+                        <div id="tek-urunler-konteynir"></div>
+                        <button type="button" class="btn-secondary" style="width:100%; margin-bottom:12px;" onclick="teklifSatiriEkle()">➕ Başka Kalem Ekle</button>
+                        <div id="tek-genel-toplam" style="background:rgba(168, 85, 247, 0.14); border:1px solid rgba(192, 132, 252, 0.4); padding:10px; border-radius:8px; margin-bottom:10px; font-weight:800; color:#e9d5ff; text-align:right;">
+                            Teklif Toplamı: 0.00 ₺
+                        </div>
+                        <div class="form-group">
+                            <label>Teklif Şartları / Not</label>
+                            <input type="text" id="tek-not" placeholder="Örn: Nakliye dahil, 7 gün geçerlidir">
+                        </div>
+                        <button type="button" class="btn-green" onclick="teklifKaydet()">Teklifi Kaydet 📑</button>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-top:0; font-size:15px; color:var(--accent-text);">📋 Kayıtlı Fiyat Teklifleri</h3>
+                        <div id="teklif-listesi">Henüz fiyat teklifi oluşturulmamış.</div>
+                    </div>
+                </div>
+
+                <!-- 🚚 GENEL ALIŞ & TEDARİKÇİ YÖNETİMİ -->
+                <div id="screen-alislar" class="hidden">
+                    <button class="btn-back" onclick="goHome()">⬅️ Ana Menüye Dön</button>
+                    <div class="section-title">🚚 Alış Faturaları &amp; Tedarikçi Yönetimi</div>
+                    <div class="card" style="border-color: rgba(14, 165, 233, 0.45);">
+                        <h3 style="margin-top:0; font-size:15px; color:#7dd3fc;">➕ Yeni Mal / Ürün Alımı Gir</h3>
+                        <div style="font-size:12px; color:#94a3b8; margin-bottom:10px;">
+                            Herhangi bir toptancı veya tedarikçiden aldığınız malları girin; ürünler otomatik stoğa eklenir ve kalan borç tedarikçi carisine işlenir.
+                        </div>
+                        <div class="gecmis-filtre-grid">
+                            <div class="form-group">
+                                <label>Alış Tarihi</label>
+                                <input type="datetime-local" id="al-tarih">
+                            </div>
+                            <div class="form-group">
+                                <label>Tedarikçi / Toptancı Adı *</label>
+                                <input type="text" id="al-tedarikci" list="musteri-listesi-datalist" placeholder="Örn: ABC Toptan A.Ş.">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Fatura / İrsaliye No (Opsiyonel)</label>
+                            <input type="text" id="al-fatura-no" placeholder="Örn: FAT-2026-001">
+                        </div>
+                        <label><b>Alınan Ürünler</b></label>
+                        <div id="al-urunler-konteynir"></div>
+                        <button type="button" class="btn-secondary" style="width:100%; margin-bottom:12px;" onclick="alisSatiriEkle()">➕ Başka Ürün Ekle</button>
+                        <div id="al-genel-toplam" style="background:rgba(14, 165, 233, 0.14); border:1px solid rgba(56, 189, 248, 0.4); padding:10px; border-radius:8px; margin-bottom:10px; font-weight:800; color:#bae6fd; text-align:right;">
+                            Fatura Toplamı: 0.00 ₺
+                        </div>
+                        <div class="gecmis-filtre-grid">
+                            <div class="form-group">
+                                <label>Peşin Ödenen (TL)</label>
+                                <input type="number" step="0.01" id="al-odenen" placeholder="0">
+                            </div>
+                            <div class="form-group">
+                                <label>Ödeme Kanalı</label>
+                                <select id="al-kanal">
+                                    <option value="Nakit (Kasa)">Nakit (Kasa)</option>
+                                    <option value="Havale / EFT (Banka)">Havale / EFT (Banka)</option>
+                                    <option value="Vadeli / Açık Hesap">Vadeli / Açık Hesap</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Not / Açıklama</label>
+                            <input type="text" id="al-not" placeholder="Örn: Depo teslim">
+                        </div>
+                        <button type="button" class="btn-green" onclick="alisFaturasiKaydet()">Alışı Kaydet &amp; Stoğa İşle ✅</button>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-top:0; font-size:15px; color:var(--accent-text);">📜 Geçmiş Alış Faturaları</h3>
+                        <div id="alis-listesi">Henüz alış faturası girilmemiş.</div>
                     </div>
                 </div>
 
@@ -3273,7 +3463,14 @@
                 yoneticiTel: '',
                 ntfyKanal: VARSAYILAN_NTFY_KANAL,
                 temaRenk: '#10b981',
-                ibanlar: []
+                ibanlar: [],
+                sektorModu: 'tarim',
+                varsayilanBirim: 'Adet',
+                lisansDurum: 'suresiz',
+                lisansBitis: '',
+                lisansImza: '',
+                lisansMasterPin: '2026',
+                lisansFirmaKilitle: false
             };
         }
 
@@ -3288,6 +3485,8 @@
                 emanetler: [],
                 denetimGunlugu: [],
                 virmanlar: [],
+                teklifler: [],
+                alisFaturalari: [],
                 islemler: [],
                 stoklar: {},
                 kritikStok: {},
@@ -3392,6 +3591,8 @@
             birlesik.emanetler = diziyeCevir(birlesik.emanetler);
             birlesik.denetimGunlugu = diziyeCevir(birlesik.denetimGunlugu);
             birlesik.virmanlar = diziyeCevir(birlesik.virmanlar);
+            birlesik.teklifler = diziyeCevir(birlesik.teklifler);
+            birlesik.alisFaturalari = diziyeCevir(birlesik.alisFaturalari);
             birlesik.ayarlar.ibanlar = diziyeCevir(birlesik.ayarlar.ibanlar);
             birlesik.islemler = diziyeCevir(birlesik.islemler);
             birlesik.stoklar = fbObjeKeyleriCoz(birlesik.stoklar);
@@ -4290,6 +4491,18 @@
                     veritabani.ayarlar.logo = dataUrl;
                     logoArayuzunuGuncelle();
             ayarlardakiIbanlariGoster();
+            sektorModunuUygula();
+            lisansDurumunuKontrolEt();
+            if (document.getElementById('ayr-sektor-modu')) {
+                document.getElementById('ayr-sektor-modu').value = ayar.sektorModu || 'tarim';
+                document.getElementById('ayr-varsayilan-birim').value = ayar.varsayilanBirim || 'Adet';
+                let adInp = document.getElementById('ayr-isletme-adi');
+                if (adInp) adInp.disabled = Boolean(ayar.lisansFirmaKilitle);
+                if (document.getElementById('lic-durum')) document.getElementById('lic-durum').value = ayar.lisansDurum || 'suresiz';
+                if (document.getElementById('lic-bitis')) document.getElementById('lic-bitis').value = ayar.lisansBitis || '';
+                if (document.getElementById('lic-imza')) document.getElementById('lic-imza').value = ayar.lisansImza || '';
+                if (document.getElementById('lic-firma-kilitle')) document.getElementById('lic-firma-kilitle').checked = Boolean(ayar.lisansFirmaKilitle);
+            }
                 };
                 img.src = e.target.result;
             };
@@ -4428,6 +4641,8 @@
             else if (screenName === 'borc') document.getElementById('subtab-borc')?.classList.add('active');
             else if (screenName === 'emanet') document.getElementById('subtab-emanet')?.classList.add('active');
             else if (screenName === 'hizli-satis') document.getElementById('subtab-hizli')?.classList.add('active');
+            else if (screenName === 'teklifler') document.getElementById('subtab-teklifler')?.classList.add('active');
+            else if (screenName === 'alislar') document.getElementById('subtab-alislar')?.classList.add('active');
             else if (screenName === 'musteriler') document.getElementById('subtab-musteriler')?.classList.add('active');
             else if (screenName === 'tarla' || screenName === 'nakliye') document.getElementById('subtab-tarla')?.classList.add('active');
             else if (screenName === 'ozemyem' || screenName === 'silaj') document.getElementById('subtab-ozemyem')?.classList.add('active');
@@ -4458,12 +4673,16 @@
                 stokDegerToplam += a * birim;
             });
 
+            let ayar = veritabani.ayarlar || varsayilanAyarlar();
+            let tarimModu = (ayar.sektorModu || 'tarim') === 'tarim';
+
             let toplamDonum = 0;
             (veritabani.bicilenTarlalar || []).forEach(t => {
                 if ((t.birim || 'Dönüm') === 'Dönüm') toplamDonum += Number(t.miktar || 0);
             });
-
             let seferSayisi = (veritabani.nakliyeler || []).length;
+            let acikTeklifSayisi = (veritabani.teklifler || []).filter(t => t.durum === 'Bekliyor').length;
+            let alisSayisi = (veritabani.alisFaturalari || []).length;
 
             let elTahsilat = document.getElementById('kpi-toplam-tahsilat');
             let elBorc = document.getElementById('kpi-aktif-borc');
@@ -4476,8 +4695,19 @@
             if (elBorc) elBorc.innerText = `${aktifBorcToplam.toLocaleString('tr-TR', { minimumFractionDigits: 2 })} ₺`;
             if (elStok) elStok.innerText = `${stokDegerToplam.toLocaleString('tr-TR', { minimumFractionDigits: 2 })} ₺`;
             if (elStokAdet) elStokAdet.innerText = `${stokAdetToplam.toLocaleString('tr-TR')} Adet`;
-            if (elTarla) elTarla.innerText = `${toplamDonum.toLocaleString('tr-TR')} Dönüm`;
-            if (elNakliye) elNakliye.innerText = `${seferSayisi} Sefer`;
+            let b1 = document.getElementById('kpi-sag-1-baslik');
+            let b2 = document.getElementById('kpi-sag-2-baslik');
+            if (tarimModu) {
+                if (b1) b1.innerText = 'Biçilen Tarlalar';
+                if (b2) b2.innerText = 'Nakliye';
+                if (elTarla) elTarla.innerText = `${toplamDonum.toLocaleString('tr-TR')} Dönüm`;
+                if (elNakliye) elNakliye.innerText = `${seferSayisi} Sefer`;
+            } else {
+                if (b1) b1.innerText = 'Açık Fiyat Teklifleri';
+                if (b2) b2.innerText = 'Tedarikçi Alışları';
+                if (elTarla) elTarla.innerText = `${acikTeklifSayisi} Teklif`;
+                if (elNakliye) elNakliye.innerText = `${alisSayisi} Fatura`;
+            }
         }
 
         function vadeUyarilariniGuncelle() {
@@ -4629,7 +4859,14 @@
                 yoneticiTel: yoneticiTel,
                 ntfyKanal: ntfyKanal,
                 temaRenk: temaRenk,
-                ibanlar: diziyeCevir(veritabani.ayarlar && veritabani.ayarlar.ibanlar)
+                ibanlar: diziyeCevir(veritabani.ayarlar && veritabani.ayarlar.ibanlar),
+                sektorModu: document.getElementById('ayr-sektor-modu')?.value || 'tarim',
+                varsayilanBirim: document.getElementById('ayr-varsayilan-birim')?.value || 'Adet',
+                lisansDurum: document.getElementById('lic-durum')?.value || (veritabani.ayarlar && veritabani.ayarlar.lisansDurum) || 'suresiz',
+                lisansBitis: document.getElementById('lic-bitis')?.value || (veritabani.ayarlar && veritabani.ayarlar.lisansBitis) || '',
+                lisansImza: document.getElementById('lic-imza')?.value.trim() || (veritabani.ayarlar && veritabani.ayarlar.lisansImza) || '',
+                lisansMasterPin: document.getElementById('lic-master-pin')?.value.trim() || (veritabani.ayarlar && veritabani.ayarlar.lisansMasterPin) || '2026',
+                lisansFirmaKilitle: document.getElementById('lic-firma-kilitle')?.checked || false
             };
             geciciSecilenLogo = null;
             temaRenginiUygula(temaRenk);
@@ -4921,6 +5158,8 @@
             if (document.getElementById('s-tarih')) document.getElementById('s-tarih').value = simdi;
             if (document.getElementById('em-tarih')) document.getElementById('em-tarih').value = simdi;
             if (document.getElementById('vir-tarih')) document.getElementById('vir-tarih').value = simdi;
+            if (document.getElementById('tek-tarih')) document.getElementById('tek-tarih').value = simdi;
+            if (document.getElementById('al-tarih')) document.getElementById('al-tarih').value = simdi;
             if (document.getElementById('t-tarih')) document.getElementById('t-tarih').value = simdi;
             if (document.getElementById('gider-tarih')) document.getElementById('gider-tarih').value = simdi;
             if (document.getElementById('silaj-tarih')) document.getElementById('silaj-tarih').value = simdi;
@@ -5415,7 +5654,7 @@
 
         /* --- EKRAN GEÇİŞLERİ --- */
         function hideAllScreens() {
-            ['menu', 'denetim', 'emanet', 'hizli-satis', 'satis', 'toplu-foto-satis', 'onay', 'giris', 'tahsilat', 'borc', 'stok', 'sury', 'finans', 'musteriler', 'cek-senet', 'gunluk', 'aylik', 'gider', 'silaj', 'tarla', 'nakliye', 'ozemyem', 'sesli', 'yedek', 'gecmis', 'fis', 'ayarlar', 'guncelleme', 'siparis-portali'].forEach(s => {
+            ['menu', 'denetim', 'emanet', 'hizli-satis', 'teklifler', 'alislar', 'satis', 'toplu-foto-satis', 'onay', 'giris', 'tahsilat', 'borc', 'stok', 'sury', 'finans', 'musteriler', 'cek-senet', 'gunluk', 'aylik', 'gider', 'silaj', 'tarla', 'nakliye', 'ozemyem', 'sesli', 'yedek', 'gecmis', 'fis', 'ayarlar', 'guncelleme', 'siparis-portali'].forEach(s => {
                 let el = document.getElementById('screen-' + s);
                 if (el) el.classList.add('hidden');
             });
@@ -5433,6 +5672,8 @@
             emanetRozetGuncelle();
             if (!document.getElementById('screen-emanet').classList.contains('hidden')) emanetleriGoster();
             if (!document.getElementById('screen-denetim').classList.contains('hidden')) denetimGunlugunuGoster();
+            if (!document.getElementById('screen-teklifler').classList.contains('hidden')) teklifleriGoster();
+            if (!document.getElementById('screen-alislar').classList.contains('hidden')) alislariGoster();
             emanetRozetGuncelle();
             window.scrollTo(0, 0);
         }
@@ -5444,7 +5685,11 @@
             varsayilanTarihAyarla();
             musteriListesiniGuncelle();
 
-            if (screenName === 'hizli-satis') {
+            if (screenName === 'teklifler') {
+                teklifEkraniniHazirla();
+            } else if (screenName === 'alislar') {
+                alisEkraniniHazirla();
+            } else if (screenName === 'hizli-satis') {
                 hizliSatisEkraniniHazirla();
             } else if (screenName === 'emanet') {
                 emanetEkraniniHazirla();
@@ -6306,6 +6551,411 @@
                 guncelDb.bekleyenler = guncelDb.bekleyenler.filter((b, i) => !(b && ((b.id && seciliIdler.has(b.id)) || (!b.id && indeksler.includes(i)))));
                 return guncelDb.bekleyenler.length !== eskiLen;
             }, null);
+        }
+
+        /* =========================================================
+           SEKTÖR MODU, SATICI LİSANS & MARKA KORUMA PANELİ
+           ========================================================= */
+        function sektorModunuUygula() {
+            let ayar = veritabani.ayarlar || varsayilanAyarlar();
+            let mod = ayar.sektorModu || 'tarim';
+            document.body.classList.toggle('sektor-tarim', mod === 'tarim');
+            dashboardKpiGuncelle();
+        }
+
+        function sektorModuSecildi() {
+            let mod = document.getElementById('ayr-sektor-modu')?.value || 'tarim';
+            if (!veritabani.ayarlar) veritabani.ayarlar = varsayilanAyarlar();
+            veritabani.ayarlar.sektorModu = mod;
+            sektorModunuUygula();
+        }
+
+        function kpiSagKutuTikla(kutuNo) {
+            let ayar = veritabani.ayarlar || varsayilanAyarlar();
+            let tarimModu = (ayar.sektorModu || 'tarim') === 'tarim';
+            if (kutuNo === 1) openScreen(tarimModu ? 'tarla' : 'teklifler');
+            else openScreen(tarimModu ? 'nakliye' : 'alislar');
+        }
+
+        function saticiPaneliAc() {
+            let panel = document.getElementById('satici-lisans-panel');
+            if (!panel.classList.contains('hidden')) {
+                panel.classList.add('hidden');
+                return;
+            }
+            let dogruPin = (veritabani.ayarlar && veritabani.ayarlar.lisansMasterPin) || '2026';
+            let girilen = prompt('Satıcı Master PIN kodunu girin (Varsayılan: 2026):');
+            if (girilen === null) return;
+            if (String(girilen).trim() === String(dogruPin).trim()) {
+                panel.classList.remove('hidden');
+            } else {
+                alert('Hatalı Satıcı Master PIN!');
+            }
+        }
+
+        function lisansDurumunuKontrolEt() {
+            let overlay = document.getElementById('lisans-kilidi-overlay');
+            if (!overlay) return;
+            let ayar = veritabani.ayarlar || varsayilanAyarlar();
+            let destekEl = document.getElementById('lisans-destek-bilgi');
+            if (destekEl) {
+                destekEl.innerText = ayar.lisansImza || 'Yazılım Sağlayıcınız ile iletişime geçin.';
+            }
+            if (ayar.lisansDurum === 'sureli' && ayar.lisansBitis) {
+                let bugun = new Date().toISOString().split('T')[0];
+                if (bugun > ayar.lisansBitis) {
+                    overlay.classList.remove('hidden');
+                    return;
+                }
+            }
+            overlay.classList.add('hidden');
+        }
+
+        function lisansKilidiniSaticiPinIleAc() {
+            let ayar = veritabani.ayarlar || varsayilanAyarlar();
+            let dogruPin = ayar.lisansMasterPin || '2026';
+            let girilen = document.getElementById('lisans-ac-pin')?.value.trim();
+            if (girilen !== String(dogruPin).trim()) {
+                return alert('Hatalı Satıcı PIN kodu!');
+            }
+            let yeniBitis = prompt('Yeni lisans bitiş tarihini YYYY-AA-GG olarak girin (Süresiz yapmak için boş bırakın):', '');
+            if (yeniBitis === null) return;
+            if (!yeniBitis.trim()) {
+                veritabani.ayarlar.lisansDurum = 'suresiz';
+                veritabani.ayarlar.lisansBitis = '';
+            } else {
+                veritabani.ayarlar.lisansDurum = 'sureli';
+                veritabani.ayarlar.lisansBitis = yeniBitis.trim();
+            }
+            verileriKaydet();
+            document.getElementById('lisans-ac-pin').value = '';
+            lisansDurumunuKontrolEt();
+            alert('✅ Lisans güncellendi ve kilit açıldı!');
+        }
+
+        /* =========================================================
+           FİYAT TEKLİFİ (PROFORMA) & TEK TUŞLA SATIŞ
+           ========================================================= */
+        function teklifEkraniniHazirla() {
+            document.getElementById('tek-urunler-konteynir').innerHTML = '';
+            teklifSatiriEkle();
+            teklifleriGoster();
+        }
+
+        function teklifSatiriEkle() {
+            let konteynir = document.getElementById('tek-urunler-konteynir');
+            let id = 'tek_satir_' + Date.now() + Math.floor(Math.random() * 1000);
+            let urunler = [...new Set([...Object.keys(veritabani.stoklar || {}), ...Object.keys(veritabani.urunFiyatlari || {})])];
+            let secenekler = '<option value="">-- Katalogdan Seç --</option>' + urunler.map(u => {
+                let kat = (veritabani.urunFiyatlari || {})[u] || {};
+                let f = Number(kat.satis || 0);
+                return `<option value="${u.replace(/"/g, '&quot;')}">${u}${f > 0 ? ' (' + f.toFixed(2) + '₺)' : ''}</option>`;
+            }).join('');
+
+            let div = document.createElement('div');
+            div.className = 'urun-satir';
+            div.id = id;
+            div.innerHTML = `
+                <button type="button" onclick="this.parentElement.remove(); teklifToplamHesapla();" style="position:absolute; top:8px; right:8px; background:rgba(239,68,68,0.2); color:#fca5a5; border:1px solid rgba(248,113,113,0.4); border-radius:6px; padding:3px 7px; font-size:11px; cursor:pointer;">✖</button>
+                <div class="gecmis-filtre-grid" style="padding-right:32px; margin-bottom:8px;">
+                    <select class="tek-select" onchange="teklifUrunSecildi(this)">${secenekler}</select>
+                    <input type="text" class="tek-urun-ad" placeholder="Veya ürün/hizmet yazın...">
+                </div>
+                <div class="gecmis-filtre-grid">
+                    <input type="number" step="0.01" class="tek-adet" value="1" placeholder="Miktar" oninput="teklifToplamHesapla()">
+                    <input type="number" step="0.01" class="tek-fiyat" placeholder="Birim Fiyat (TL)" oninput="teklifToplamHesapla()">
+                </div>
+            `;
+            konteynir.appendChild(div);
+            teklifToplamHesapla();
+        }
+
+        function teklifUrunSecildi(sel) {
+            let row = sel.closest('.urun-satir');
+            if (!row) return;
+            let urun = sel.value;
+            if (urun) {
+                row.querySelector('.tek-urun-ad').value = '';
+                let kat = (veritabani.urunFiyatlari || {})[urun];
+                if (kat && Number(kat.satis || 0) > 0) {
+                    row.querySelector('.tek-fiyat').value = Number(kat.satis);
+                }
+            }
+            teklifToplamHesapla();
+        }
+
+        function teklifToplamHesapla() {
+            let toplam = 0;
+            document.querySelectorAll('#tek-urunler-konteynir .urun-satir').forEach(row => {
+                let adet = Number(row.querySelector('.tek-adet').value || 0);
+                let fiyat = Number(row.querySelector('.tek-fiyat').value || 0);
+                toplam += adet * fiyat;
+            });
+            let el = document.getElementById('tek-genel-toplam');
+            if (el) el.innerText = `Teklif Toplamı: ${toplam.toFixed(2)} ₺`;
+        }
+
+        function teklifKaydet() {
+            let musteri = document.getElementById('tek-musteri').value.trim();
+            let tarih = document.getElementById('tek-tarih').value || new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+            let gecerlilik = document.getElementById('tek-gecerlilik').value || '';
+            let not = document.getElementById('tek-not').value.trim();
+            if (!musteri) return alert('Lütfen müşteri / firma adını girin!');
+
+            let sepet = [];
+            let genelToplam = 0;
+            document.querySelectorAll('#tek-urunler-konteynir .urun-satir').forEach(row => {
+                let ad = row.querySelector('.tek-urun-ad').value.trim() || row.querySelector('.tek-select').value;
+                let adet = Number(row.querySelector('.tek-adet').value || 0);
+                let fiyat = Number(row.querySelector('.tek-fiyat').value || 0);
+                if (ad && adet > 0) {
+                    let toplam = adet * fiyat;
+                    genelToplam += toplam;
+                    sepet.push({ urun: ad, adet, fiyat, toplam });
+                }
+            });
+            if (sepet.length === 0) return alert('En az bir teklif kalemi girin!');
+
+            if (!veritabani.teklifler) veritabani.teklifler = [];
+            veritabani.teklifler.unshift({
+                id: benzersizIdUret('tek'),
+                teklifNo: `TKL-${new Date().getFullYear()}-${String(veritabani.teklifler.length + 1).padStart(3, '0')}`,
+                tarih,
+                gecerlilik,
+                musteri,
+                sepet,
+                genelToplam,
+                not,
+                durum: 'Bekliyor'
+            });
+            verileriKaydet();
+            document.getElementById('tek-musteri').value = '';
+            document.getElementById('tek-not').value = '';
+            teklifEkraniniHazirla();
+            ekranlariYenile();
+            alert('✅ Fiyat teklifi kaydedildi!');
+        }
+
+        function teklifSatisaCevir(teklifId) {
+            let t = (veritabani.teklifler || []).find(x => x.id === teklifId);
+            if (!t || t.durum === 'Satışa Döndü') return;
+            if (!confirm(`"${t.musteri}" için ${Number(t.genelToplam).toFixed(2)} ₺ tutarındaki teklif doğrudan SATIŞ olarak işlensin mi?`)) return;
+
+            let simdi = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+            talebiUygula({
+                id: benzersizIdUret('tkl_sat'),
+                tip: 'Satış',
+                musteri: t.musteri,
+                tarih: simdi,
+                sepet: t.sepet,
+                genelToplam: t.genelToplam,
+                pesin: 0,
+                kanal: 'Vadeli / Açık Hesap',
+                not: `${t.teklifNo} Teklifinden Satış${t.not ? ' • ' + t.not : ''}`
+            }, veritabani);
+
+            t.durum = 'Satışa Döndü';
+            verileriKaydet();
+            musteriListesiniGuncelle();
+            ekranlariYenile();
+            alert('✅ Teklif satışa dönüştürüldü, stoktan düşüldü ve cari hesaba işlendi!');
+        }
+
+        function teklifWhatsAppPaylas(teklifId) {
+            let t = (veritabani.teklifler || []).find(x => x.id === teklifId);
+            if (!t) return;
+            let ayar = veritabani.ayarlar || varsayilanAyarlar();
+            let kalemler = (t.sepet || []).map(s => `• ${s.urun}: ${s.adet} x ${Number(s.fiyat).toFixed(2)} ₺ = *${Number(s.toplam).toFixed(2)} ₺*`).join('\n');
+            let mesaj = `📑 *${ayar.isletmeAdi || 'İŞLETME'} - FİYAT TEKLİFİ (PROFORMA)*\n*Teklif No:* ${t.teklifNo}\n*Sayın:* ${t.musteri}\n*Tarih:* ${String(t.tarih || '').replace('T', ' ')}${t.gecerlilik ? '\n*Geçerlilik:* ' + t.gecerlilik : ''}\n\n${kalemler}\n\n*TOPLAM TEKLİF TUTARI:* *${Number(t.genelToplam).toFixed(2)} ₺*${t.not ? '\n*Not:* ' + t.not : ''}`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(mesaj)}`, '_blank');
+        }
+
+        function teklifSil(teklifId) {
+            if (!confirm('Bu teklifi silmek istediğinize emin misiniz?')) return;
+            veritabani.teklifler = (veritabani.teklifler || []).filter(x => x.id !== teklifId);
+            verileriKaydet();
+            ekranlariYenile();
+        }
+
+        function teklifleriGoster() {
+            let div = document.getElementById('teklif-listesi');
+            if (!div) return;
+            let liste = veritabani.teklifler || [];
+            if (liste.length === 0) {
+                div.innerHTML = '<div style="font-size:13px; color:#94a3b8;">Henüz fiyat teklifi oluşturulmamış.</div>';
+                return;
+            }
+            div.innerHTML = liste.map(t => {
+                let donduMu = t.durum === 'Satışa Döndü';
+                let kalemOzet = (t.sepet || []).map(s => `${s.urun} (${s.adet}x${Number(s.fiyat).toFixed(0)}₺)`).join(', ');
+                return `
+                    <div style="background:#0d121d; border:1px solid ${donduMu ? 'var(--accent-border)' : 'rgba(168,85,247,0.4)'}; border-radius:9px; padding:11px; margin-bottom:9px; font-size:12.5px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                            <b>📑 ${t.teklifNo} • ${t.musteri}</b>
+                            <span style="font-size:11px; font-weight:800; color:${donduMu ? 'var(--accent-text)' : '#d8b4fe'};">${donduMu ? '✅ Satışa Döndü' : '⏳ Bekliyor'}</span>
+                        </div>
+                        <div style="color:#cbd5e1; margin-bottom:4px;">${kalemOzet}</div>
+                        <div style="font-weight:800; color:#f8fafc; margin-bottom:6px;">Toplam: ${Number(t.genelToplam || 0).toFixed(2)} ₺ <small style="color:#94a3b8; font-weight:normal;">(${String(t.tarih || '').replace('T', ' ')})</small></div>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            ${!donduMu ? `<button type="button" class="btn-green" style="margin-top:0; width:auto; flex:1; padding:7px 10px; font-size:12px;" onclick="teklifSatisaCevir('${t.id}')">✅ Satışa Çevir</button>` : ''}
+                            <button type="button" class="btn-secondary" style="background:#065f46; color:#fff;" onclick="teklifWhatsAppPaylas('${t.id}')">📲 WP Teklif At</button>
+                            <button type="button" class="btn-danger yonetici-ozel" onclick="teklifSil('${t.id}')">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /* =========================================================
+           GENEL ALIŞ & TEDARİKÇİ FATURALARI YÖNETİMİ
+           ========================================================= */
+        function alisEkraniniHazirla() {
+            document.getElementById('al-urunler-konteynir').innerHTML = '';
+            alisSatiriEkle();
+            alislariGoster();
+        }
+
+        function alisSatiriEkle() {
+            let konteynir = document.getElementById('al-urunler-konteynir');
+            let id = 'al_satir_' + Date.now() + Math.floor(Math.random() * 1000);
+            let urunler = [...new Set([...Object.keys(veritabani.stoklar || {}), ...Object.keys(veritabani.urunFiyatlari || {})])];
+            let secenekler = '<option value="">-- Mevcut Ürün Seç --</option>' + urunler.map(u => `<option value="${u.replace(/"/g, '&quot;')}">${u}</option>`).join('');
+
+            let div = document.createElement('div');
+            div.className = 'urun-satir';
+            div.id = id;
+            div.innerHTML = `
+                <button type="button" onclick="this.parentElement.remove(); alisToplamHesapla();" style="position:absolute; top:8px; right:8px; background:rgba(239,68,68,0.2); color:#fca5a5; border:1px solid rgba(248,113,113,0.4); border-radius:6px; padding:3px 7px; font-size:11px; cursor:pointer;">✖</button>
+                <div class="gecmis-filtre-grid" style="padding-right:32px; margin-bottom:8px;">
+                    <select class="al-select" onchange="this.closest('.urun-satir').querySelector('.al-urun-ad').value = '';">${secenekler}</select>
+                    <input type="text" class="al-urun-ad" placeholder="Veya yeni ürün adı yazın...">
+                </div>
+                <div class="gecmis-filtre-grid">
+                    <input type="number" step="0.01" class="al-adet" value="1" placeholder="Alınan Miktar" oninput="alisToplamHesapla()">
+                    <input type="number" step="0.01" class="al-fiyat" placeholder="Alış Birim Fiyatı (TL)" oninput="alisToplamHesapla()">
+                </div>
+            `;
+            konteynir.appendChild(div);
+            alisToplamHesapla();
+        }
+
+        function alisToplamHesapla() {
+            let toplam = 0;
+            document.querySelectorAll('#al-urunler-konteynir .urun-satir').forEach(row => {
+                let adet = Number(row.querySelector('.al-adet').value || 0);
+                let fiyat = Number(row.querySelector('.al-fiyat').value || 0);
+                toplam += adet * fiyat;
+            });
+            let el = document.getElementById('al-genel-toplam');
+            if (el) el.innerText = `Fatura Toplamı: ${toplam.toFixed(2)} ₺`;
+        }
+
+        function alisFaturasiKaydet() {
+            let tarih = document.getElementById('al-tarih').value || new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+            let isoBugun = tarih.split('T')[0];
+            let tedarikci = document.getElementById('al-tedarikci').value.trim();
+            let faturaNo = document.getElementById('al-fatura-no').value.trim();
+            let odenen = Number(document.getElementById('al-odenen').value || 0);
+            let kanal = document.getElementById('al-kanal').value;
+            let not = document.getElementById('al-not').value.trim();
+
+            if (!tedarikci) return alert('Lütfen tedarikçi / toptancı adını girin!');
+            let sepet = [];
+            let genelToplam = 0;
+            document.querySelectorAll('#al-urunler-konteynir .urun-satir').forEach(row => {
+                let urun = row.querySelector('.al-urun-ad').value.trim() || row.querySelector('.al-select').value;
+                let adet = Number(row.querySelector('.al-adet').value || 0);
+                let fiyat = Number(row.querySelector('.al-fiyat').value || 0);
+                if (urun && adet > 0) {
+                    let toplam = adet * fiyat;
+                    genelToplam += toplam;
+                    sepet.push({ urun, adet, fiyat, toplam });
+                }
+            });
+            if (sepet.length === 0) return alert('En az bir ürün ve miktar girin!');
+
+            sepet.forEach(item => {
+                veritabani.stoklar[item.urun] = Number(veritabani.stoklar[item.urun] || 0) + item.adet;
+                if (!veritabani.girisler) veritabani.girisler = {};
+                veritabani.girisler[item.urun] = Number(veritabani.girisler[item.urun] || 0) + item.adet;
+                if (!veritabani.urunFiyatlari) veritabani.urunFiyatlari = {};
+                let eskiKat = veritabani.urunFiyatlari[item.urun] || { alis: 0, satis: 0, portalGizli: false };
+                veritabani.urunFiyatlari[item.urun] = { ...eskiKat, alis: item.fiyat };
+                veritabani.islemler.unshift({
+                    id: benzersizIdUret('isl'),
+                    tarih,
+                    isoTarih: isoBugun,
+                    tip: 'Silaj Alımı', // Cari hesapta alacaklandırıcı (tedarikçiye borç) etkisiyle aynı yön
+                    musteri: tedarikci,
+                    urun: `${item.urun} (Alış)`,
+                    adet: item.adet,
+                    fiyat: item.fiyat,
+                    tutar: item.toplam,
+                    kanal,
+                    aciklama: `${faturaNo ? 'Fat:' + faturaNo + ' • ' : ''}${not || 'Tedarikçi Mal Alımı'}`
+                });
+            });
+
+            let kalanTedarikciBorcu = genelToplam - odenen;
+            veritabani.borclar[tedarikci] = Number(veritabani.borclar[tedarikci] || 0) - kalanTedarikciBorcu;
+
+            if (odenen > 0) {
+                veritabani.islemler.unshift({
+                    id: benzersizIdUret('isl'),
+                    tarih,
+                    isoTarih: isoBugun,
+                    tip: 'Ödeme Yapıldı',
+                    musteri: tedarikci,
+                    tutar: odenen,
+                    kanal,
+                    aciklama: `Alış Peşinatı${faturaNo ? ' (' + faturaNo + ')' : ''}`
+                });
+            }
+
+            if (!veritabani.alisFaturalari) veritabani.alisFaturalari = [];
+            veritabani.alisFaturalari.unshift({
+                id: benzersizIdUret('al'),
+                tarih,
+                tedarikci,
+                faturaNo,
+                sepet,
+                genelToplam,
+                odenen,
+                not
+            });
+
+            verileriKaydet();
+            document.getElementById('al-tedarikci').value = '';
+            document.getElementById('al-fatura-no').value = '';
+            document.getElementById('al-odenen').value = '';
+            document.getElementById('al-not').value = '';
+            alisEkraniniHazirla();
+            musteriListesiniGuncelle();
+            ekranlariYenile();
+            alert(`✅ ${tedarikci} alış faturası kaydedildi, ürünler stoğa eklendi!`);
+        }
+
+        function alislariGoster() {
+            let div = document.getElementById('alis-listesi');
+            if (!div) return;
+            let liste = veritabani.alisFaturalari || [];
+            if (liste.length === 0) {
+                div.innerHTML = '<div style="font-size:13px; color:#94a3b8;">Henüz alış faturası girilmemiş.</div>';
+                return;
+            }
+            div.innerHTML = liste.map(a => {
+                let kalemOzet = (a.sepet || []).map(s => `${s.urun} (${s.adet}x${Number(s.fiyat).toFixed(0)}₺)`).join(', ');
+                return `
+                    <div style="padding:10px 0; border-bottom:1px solid var(--border-subtle); font-size:12.5px;">
+                        <div style="display:flex; justify-content:space-between;">
+                            <b>🚚 ${a.tedarikci} ${a.faturaNo ? '(' + a.faturaNo + ')' : ''}</b>
+                            <span style="color:#94a3b8;">${String(a.tarih || '').replace('T', ' ')}</span>
+                        </div>
+                        <div style="color:#cbd5e1; margin:3px 0;">${kalemOzet}</div>
+                        <div><b>Fatura:</b> ${Number(a.genelToplam || 0).toFixed(2)} ₺ • <b>Ödenen:</b> ${Number(a.odenen || 0).toFixed(2)} ₺</div>
+                    </div>
+                `;
+            }).join('');
         }
 
         /* =========================================================
