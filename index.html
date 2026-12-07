@@ -905,8 +905,23 @@
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
             background: #ffffff;
             color: #000000 !important;
+            font-weight: 800;
             margin: 0 auto 14px auto;
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+        }
+
+        #fis-alani * {
+            font-weight: 800;
+            color: #000000;
+        }
+
+        #fis-alani .fis-baslik,
+        #fis-alani .fis-musteri,
+        #fis-alani .t58-item-title,
+        #fis-alani .fis-bakiye-tutar,
+        #fis-alani b,
+        #fis-alani strong {
+            font-weight: 900 !important;
         }
 
         #fis-alani.termal-80 {
@@ -1258,6 +1273,7 @@
             #fis-alani, #fis-alani * {
                 visibility: visible !important;
                 color: #000000 !important;
+                font-weight: 800 !important;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
@@ -8713,6 +8729,16 @@ Kalan emanet: ${yeniKalan} adet.`);
             let ayar = veritabani.ayarlar || varsayilanAyarlar();
             let canliLink = musteriOzelPortalLinkGetir(aktifFisMusterisi);
 
+            if (aktifTahsilatMakbuzu) {
+                const m = aktifTahsilatMakbuzu;
+                const odenen = Number(m.tutar || 0);
+                const yaziyla = turkceSayiyiYaziyaCevir(odenen);
+                const guncelBakiye = Number((veritabani.borclar || {})[aktifFisMusterisi] || 0);
+                const mesaj = `🧾 *${ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ'} - TAHSİLAT MAKBUZU*\n*Sayın:* ${aktifFisMusterisi}\n*Tarih:* ${String(m.tarih || '').replace('T', ' ')}\n*Kanal:* ${m.kanal || 'Nakit (Kasa)'}\n\n*Tahsil Edilen:* *${odenen.toFixed(2)} ₺*\n*Yalnız:* # ${yaziyla} #\n*Açıklama:* ${m.aciklama || 'Cari hesap tahsilatı'}\n\n*Güncel Kalan Bakiye:* ${guncelBakiye.toFixed(2)} ₺\n*Canlı Ekstre Linki:* ${canliLink}`;
+                window.open(`https://wa.me/?text=${encodeURIComponent(mesaj)}`, '_blank');
+                return;
+            }
+
             if (goruntulenenArsivFis) {
                 const arsiv = goruntulenenArsivFis;
                 let akanBakiye = 0;
@@ -8746,7 +8772,7 @@ Kalan emanet: ${yeniKalan} adet.`);
                 satirMetinleri.push(`• ${String(h.tarih || '').replace('T', ' ')} | ${urunBilgisi}: *${isaret}${bilgi.tutar.toFixed(2)} ₺* (Bak: ${akanBakiye.toFixed(2)} ₺)`);
             });
 
-            const seciliBakiye = seciliBorcToplam - seciliTahsilatToplam;
+            const seciliBakiye = (fisSadeceBorcModu && seciliBorcToplam >= guncelBakiye - 0.009) ? guncelBakiye : (seciliBorcToplam - seciliTahsilatToplam);
             const mesaj = `🧾 *${ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ'}*\n*Sayın:* ${aktifFisMusterisi}\n*Tarih:* ${new Date().toLocaleDateString('tr-TR')}\n\n${satirMetinleri.join('\n')}\n\n*Fiş Net Bakiyesi:* ${seciliBakiye.toFixed(2)} ₺\n*Güncel Genel Bakiye:* ${guncelBakiye.toFixed(2)} ₺\n*Canlı Ekstre Linki:* ${canliLink}`;
             window.open(`https://wa.me/?text=${encodeURIComponent(mesaj)}`, '_blank');
         }
