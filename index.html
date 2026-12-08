@@ -384,10 +384,10 @@
 
         .quick-circle-row {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 10px;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
             margin-bottom: 18px;
-            padding: 4px 2px;
+            padding: 4px 0;
         }
         .quick-circle-item {
             display: flex;
@@ -402,8 +402,8 @@
             font-family: inherit;
         }
         .quick-circle-btn {
-            width: 58px;
-            height: 58px;
+            width: 52px;
+            height: 52px;
             border-radius: 999px;
             background: radial-gradient(circle at 30% 30%, var(--accent-tint), rgba(15, 23, 42, 0.92));
             border: 1.5px solid var(--accent-border);
@@ -1801,11 +1801,15 @@
                         </div>
                     </div>
 
-                    <!-- 4'LÜ DAİRESEL HIZLI İŞLEM BUTONLARI -->
+                    <!-- 5'Lİ DAİRESEL HIZLI İŞLEM BUTONLARI -->
                     <div class="quick-circle-row">
                         <button type="button" class="quick-circle-item" onclick="openScreen('hizli-satis')">
-                            <div class="quick-circle-btn">🛒</div>
+                            <div class="quick-circle-btn">⚡</div>
                             <span class="quick-circle-label">Hızlı Satış</span>
+                        </button>
+                        <button type="button" class="quick-circle-item" onclick="openScreen('satis')">
+                            <div class="quick-circle-btn">🛒</div>
+                            <span class="quick-circle-label">Satış</span>
                         </button>
                         <button type="button" class="quick-circle-item" onclick="openScreen('tahsilat')">
                             <div class="quick-circle-btn">💰</div>
@@ -3406,18 +3410,16 @@
             return canvas.toDataURL('image/png');
         }
 
-        function pwaAltyapisiniBaslat() {
-            const icon192 = cariHesapIkonOlustur(192);
-            const icon512 = cariHesapIkonOlustur(512);
-
+        function pwaManifestYaz(icon192, icon512, isletmeAdi = 'Demirkapı Cari Takip') {
             document.getElementById('app-favicon').href = icon192;
             document.getElementById('app-apple-icon').href = icon192;
 
             const startUrl = window.location.href.startsWith('http') ? window.location.href : './index.html';
+            const tamAd = String(isletmeAdi || 'Cari Takip').trim();
             const manifestObj = {
-                name: 'Demirkapı Cari Takip',
-                short_name: 'Demirkapı Cari',
-                description: 'Satış, stok, borç takibi, Excel aktarım ve cari hesap yönetim uygulaması.',
+                name: tamAd,
+                short_name: tamAd.slice(0, 18),
+                description: 'Satış, stok, borç takibi, teklif ve cari hesap yönetim uygulaması.',
                 start_url: startUrl,
                 display: 'standalone',
                 background_color: '#090d14',
@@ -3431,6 +3433,43 @@
 
             const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
             document.getElementById('app-manifest-link').href = URL.createObjectURL(manifestBlob);
+        }
+
+        function logodanKareIkonUret(img, boyut) {
+            const canvas = document.createElement('canvas');
+            canvas.width = boyut;
+            canvas.height = boyut;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, boyut, boyut);
+            const pad = Math.round(boyut * 0.08);
+            const maxW = boyut - pad * 2;
+            const maxH = boyut - pad * 2;
+            const oran = Math.min(maxW / img.width, maxH / img.height);
+            const drawW = Math.round(img.width * oran);
+            const drawH = Math.round(img.height * oran);
+            const x = Math.round((boyut - drawW) / 2);
+            const y = Math.round((boyut - drawH) / 2);
+            ctx.drawImage(img, x, y, drawW, drawH);
+            return canvas.toDataURL('image/png');
+        }
+
+        function pwaIkonVeManifestGuncelle(logoSrc, isletmeAdi) {
+            if (!logoSrc) {
+                pwaManifestYaz(cariHesapIkonOlustur(192), cariHesapIkonOlustur(512), isletmeAdi || 'Demirkapı Cari Takip');
+                return;
+            }
+            const img = new Image();
+            img.onload = function() {
+                const icon192 = logodanKareIkonUret(img, 192);
+                const icon512 = logodanKareIkonUret(img, 512);
+                pwaManifestYaz(icon192, icon512, isletmeAdi || 'Cari Takip');
+            };
+            img.src = logoSrc;
+        }
+
+        function pwaAltyapisiniBaslat() {
+            pwaManifestYaz(cariHesapIkonOlustur(192), cariHesapIkonOlustur(512), 'Demirkapı Cari Takip');
 
             const zatenUygulamaModunda = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
             if (zatenUygulamaModunda) {
@@ -4527,9 +4566,11 @@
             let onizlemeKutu = document.getElementById('ayr-logo-onizleme-kutu');
             let onizlemeImg = document.getElementById('ayr-logo-onizleme-img');
 
+            pwaIkonVeManifestGuncelle(ayar.ikonLogo || ayar.logo || '', ayar.isletmeAdi || 'Cari Takip');
+
             if (logoBox) {
-                if (ayar.logo) {
-                    logoBox.innerHTML = `<img src="${ayar.logo}" alt="Logo">`;
+                if (ayar.ikonLogo || ayar.logo) {
+                    logoBox.innerHTML = `<img src="${ayar.ikonLogo || ayar.logo}" alt="Logo">`;
                     logoBox.classList.add('has-custom-logo');
                 } else {
                     logoBox.innerHTML = '📊';
@@ -4610,24 +4651,14 @@
                     ctx.putImageData(imgData, 0, 0);
 
                     let dataUrl = canvas.toDataURL('image/png');
+                    let renkliIkonUrl = logodanKareIkonUret(img, 256);
                     geciciSecilenLogo = dataUrl;
+                    if (!veritabani.ayarlar) veritabani.ayarlar = varsayilanAyarlar();
                     veritabani.ayarlar.logo = dataUrl;
+                    veritabani.ayarlar.ikonLogo = renkliIkonUrl;
                     logoArayuzunuGuncelle();
-            ayarlardakiIbanlariGoster();
-            altKullanicilariListele();
-            uygulamaDiliniUygula(ayar.dil || localStorage.getItem('demirkapi_dil') || 'tr');
-            sektorModunuUygula();
-            lisansDurumunuKontrolEt();
-            if (document.getElementById('ayr-sektor-modu')) {
-                document.getElementById('ayr-sektor-modu').value = ayar.sektorModu || 'tarim';
-                document.getElementById('ayr-varsayilan-birim').value = ayar.varsayilanBirim || 'Adet';
-                let adInp = document.getElementById('ayr-isletme-adi');
-                if (adInp) adInp.disabled = Boolean(ayar.lisansFirmaKilitle);
-                if (document.getElementById('lic-durum')) document.getElementById('lic-durum').value = ayar.lisansDurum || 'suresiz';
-                if (document.getElementById('lic-bitis')) document.getElementById('lic-bitis').value = ayar.lisansBitis || '';
-                if (document.getElementById('lic-imza')) document.getElementById('lic-imza').value = ayar.lisansImza || '';
-                if (document.getElementById('lic-firma-kilitle')) document.getElementById('lic-firma-kilitle').checked = Boolean(ayar.lisansFirmaKilitle);
-            }
+                    pwaIkonVeManifestGuncelle(renkliIkonUrl, veritabani.ayarlar.isletmeAdi);
+                    if (aktifKullanici) verileriKaydet();
                 };
                 img.src = e.target.result;
             };
@@ -4638,8 +4669,10 @@
             if (!confirm('Firma logosu kaldırılsın mı?')) return;
             geciciSecilenLogo = '';
             veritabani.ayarlar.logo = '';
+            veritabani.ayarlar.ikonLogo = '';
             document.getElementById('ayr-logo-dosya').value = '';
             logoArayuzunuGuncelle();
+            pwaIkonVeManifestGuncelle('', veritabani.ayarlar.isletmeAdi);
             verileriKaydet('Logo Kaldırma');
         }
 
@@ -4962,6 +4995,21 @@
                 document.getElementById('ayr-ntfy-kanal').value = (ayar.ntfyKanal !== undefined ? ayar.ntfyKanal : VARSAYILAN_NTFY_KANAL);
             }
             logoArayuzunuGuncelle();
+            ayarlardakiIbanlariGoster();
+            altKullanicilariListele();
+            uygulamaDiliniUygula(ayar.dil || localStorage.getItem('demirkapi_dil') || 'tr');
+            sektorModunuUygula();
+            lisansDurumunuKontrolEt();
+            if (document.getElementById('ayr-sektor-modu')) {
+                document.getElementById('ayr-sektor-modu').value = ayar.sektorModu || 'tarim';
+                document.getElementById('ayr-varsayilan-birim').value = ayar.varsayilanBirim || 'Adet';
+                let adInp = document.getElementById('ayr-isletme-adi');
+                if (adInp) adInp.disabled = Boolean(ayar.lisansFirmaKilitle);
+                if (document.getElementById('lic-durum')) document.getElementById('lic-durum').value = ayar.lisansDurum || 'suresiz';
+                if (document.getElementById('lic-bitis')) document.getElementById('lic-bitis').value = ayar.lisansBitis || '';
+                if (document.getElementById('lic-imza')) document.getElementById('lic-imza').value = ayar.lisansImza || '';
+                if (document.getElementById('lic-firma-kilitle')) document.getElementById('lic-firma-kilitle').checked = Boolean(ayar.lisansFirmaKilitle);
+            }
         }
 
         function isletmeAyarlariniKaydet() {
@@ -4979,6 +5027,7 @@
                 fisNotu: not,
                 sehir: sehir,
                 logo: geciciSecilenLogo !== null ? geciciSecilenLogo : ((veritabani.ayarlar && veritabani.ayarlar.logo) || ''),
+                ikonLogo: (veritabani.ayarlar && veritabani.ayarlar.ikonLogo) || '',
                 fisBoyut: fisBoyut,
                 yoneticiPin: yoneticiPin,
                 yoneticiTel: yoneticiTel,
