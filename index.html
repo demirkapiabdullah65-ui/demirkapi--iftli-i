@@ -1523,6 +1523,30 @@
         </div>
     </div>
 
+    <!-- ÇALIŞAN TELEFONU QR BAĞLANTI MODALI -->
+    <div id="calisan-qr-modal" class="belge-modal-overlay hidden" onclick="this.classList.add('hidden')">
+        <div class="belge-modal-icerik" style="max-width:420px;" onclick="event.stopPropagation()">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <b style="font-size:15px; color:var(--accent-text);">📱 Çalışan Telefonu Bağla (QR &amp; Link)</b>
+                <button type="button" class="btn-danger" onclick="document.getElementById('calisan-qr-modal').classList.add('hidden')">Kapat ✖</button>
+            </div>
+            <div id="calisan-qr-baslik" style="font-size:13px; color:#f8fafc; font-weight:700; margin-bottom:8px;"></div>
+            <div style="font-size:12px; color:#94a3b8; margin-bottom:12px; line-height:1.45;">
+                Çalışanın telefon kamerasıyla bu QR kodu okutun veya WhatsApp’tan bağlantı linkini gönderin. E-posta/şifre sormadan doğrudan kendi rolüyle giriş yapar.
+            </div>
+            <div style="background:#ffffff; padding:12px; border-radius:12px; display:inline-block; margin-bottom:12px;">
+                <img id="calisan-qr-img" src="" alt="Çalışan QR Kodu" style="width:210px; height:210px; display:block;">
+            </div>
+            <div class="form-group" style="margin-bottom:10px;">
+                <input type="text" id="calisan-qr-link-input" readonly style="font-size:11.5px; color:var(--accent-text); text-align:center;">
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn-green" style="margin-top:0; flex:1;" onclick="calisanLinkKopyala()">📋 Linki Kopyala</button>
+                <button type="button" class="btn-secondary" style="background:#065f46; color:#fff; padding:11px 14px;" onclick="calisanLinkWhatsApp()">📲 WhatsApp Gönder</button>
+            </div>
+        </div>
+    </div>
+
     <!-- SÖZ VERİLEN ÖDEME / ARAMA HATIRLATICISI MODALI -->
     <div id="odeme-sozu-modal" class="belge-modal-overlay hidden" onclick="this.classList.add('hidden')">
         <div class="belge-modal-icerik" style="text-align:left; max-width:440px;" onclick="event.stopPropagation()">
@@ -3582,6 +3606,7 @@
         /* B2B & Self-Servis Müşteri Portalı Parametre Kontrolü */
         const urlParams = new URLSearchParams(window.location.search);
         const isPublicPortalMode = urlParams.get('portal') === '1' && Boolean(urlParams.get('uid'));
+        const empUrlToken = urlParams.get('emp') || '';
         let portalPublicUrunler = [];
         let portalAktifNtfyKanal = VARSAYILAN_NTFY_KANAL;
 
@@ -4973,8 +4998,20 @@
                 kullaniciVeriRef.off();
                 kullaniciVeriRef = null;
             }
+            localStorage.removeItem('demirkapi_emp_session');
+            localStorage.removeItem('demirkapi_aktif_alt_kullanici');
+            localStorage.removeItem('demirkapi_personel_modu');
             bulutBagliMi = false;
+            if (window.location.search.includes('emp=')) {
+                window.location.href = window.location.href.split('?')[0];
+                return;
+            }
             auth.signOut();
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('top-subbar').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+            document.getElementById('cikis-butonu').classList.add('hidden');
+            document.getElementById('header-rol-btn')?.classList.add('hidden');
         }
 
         function isletmeArayuzunuGuncelle() {
@@ -5964,8 +6001,17 @@
         }
 
         /* --- FIREBASE OTURUM DİNLEYİCİSİ --- */
+        function kayitliCalisanOturumuOku() {
+            try {
+                let raw = localStorage.getItem('demirkapi_emp_session');
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) { return null; }
+        }
+
         if (isPublicPortalMode) {
             publicPortalBaslat();
+        } else if (empUrlToken || kayitliCalisanOturumuOku()) {
+            calisanOturumunuBaslat(empUrlToken || kayitliCalisanOturumuOku().token);
         } else {
             auth.onAuthStateChanged((user) => {
                 if (kullaniciVeriRef) {
@@ -6937,7 +6983,11 @@
         }
 
         function altKullaniciSil(id) {
-            if (!confirm('Bu alt kullanıcıyı silmek istediğinize emin misiniz?')) return;
+            if (!confirm('Bu alt kullanıcıyı silmek istediğinize emin misiniz? Bağlı telefonu varsa erişimi hemen kesilir.')) return;
+            let silinen = (veritabani.altKullanicilar || []).find(u => u.id === id);
+            if (silinen && silinen.token) {
+                db.ref('employeeAccess/' + silinen.token).remove().catch(() => {});
+            }
             veritabani.altKullanicilar = (veritabani.altKullanicilar || []).filter(u => u.id !== id);
             altKullanicilariListele();
             verileriKaydet();
@@ -6953,10 +7003,129 @@
             }
             div.innerHTML = liste.map(u => `
                 <div class="konum-satir-item">
-                    <div><b>👤 ${u.ad}</b> • <span style="color:var(--accent-text); text-transform:uppercase; font-size:11px;">${u.rol}</span> <small style="color:#64748b;">(PIN: ${'*'.repeat(u.pin.length)})</small></div>
-                    <button type="button" class="btn-danger" onclick="altKullaniciSil('${u.id}')">🗑️</button>
+                    <div><b>👤 ${u.ad}</b> • <span style="color:var(--accent-text); text-transform:uppercase; font-size:11px;">${u.rol}</span> <small style="color:#64748b;">(PIN: ${'*'.repeat(String(u.pin || '').length)})</small></div>
+                    <div style="display:flex; gap:5px; align-items:center;">
+                        <button type="button" class="btn-secondary" style="border-color:var(--accent-border); color:var(--accent-text);" onclick="calisanQrModalAc('${u.id}')">📱 QR / Link</button>
+                        <button type="button" class="btn-danger" onclick="altKullaniciSil('${u.id}')">🗑️</button>
+                    </div>
                 </div>
             `).join('');
+        }
+
+        let aktifQrCalisanAdi = '';
+
+        async function calisanQrModalAc(altId) {
+            if (!aktifKullanici || !aktifKullanici.uid) {
+                return alert('QR bağlantı oluşturmak için ana yönetici hesabıyla giriş yapmış olmalısınız.');
+            }
+            let u = (veritabani.altKullanicilar || []).find(x => x.id === altId);
+            if (!u) return;
+
+            if (!u.token) {
+                u.token = benzersizIdUret('emp');
+                verileriKaydet();
+            }
+
+            let ayar = veritabani.ayarlar || varsayilanAyarlar();
+            await db.ref('employeeAccess/' + u.token).set({
+                ownerUid: aktifKullanici.uid,
+                altKullaniciId: u.id,
+                ad: u.ad,
+                rol: u.rol,
+                firmaAdi: ayar.isletmeAdi || 'İŞLETME',
+                aktif: true,
+                olusturma: new Date().toISOString()
+            }).catch(() => {});
+
+            let baseUrl = window.location.href.split('?')[0].split('#')[0];
+            let link = `${baseUrl}?emp=${encodeURIComponent(u.token)}`;
+            aktifQrCalisanAdi = u.ad;
+
+            document.getElementById('calisan-qr-baslik').innerText = `👤 ${u.ad} (${u.rol.toUpperCase()})`;
+            document.getElementById('calisan-qr-link-input').value = link;
+            document.getElementById('calisan-qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(link)}`;
+            document.getElementById('calisan-qr-modal').classList.remove('hidden');
+        }
+
+        function calisanLinkKopyala() {
+            let inp = document.getElementById('calisan-qr-link-input');
+            if (!inp || !inp.value) return;
+            navigator.clipboard?.writeText(inp.value).then(() => {
+                alert('Çalışan bağlantı linki kopyalandı!');
+            }).catch(() => {
+                inp.select();
+                document.execCommand('copy');
+                alert('Link kopyalandı.');
+            });
+        }
+
+        function calisanLinkWhatsApp() {
+            let link = document.getElementById('calisan-qr-link-input')?.value;
+            if (!link) return;
+            let mesaj = `Merhaba *${aktifQrCalisanAdi}*,\nUygulamaya e-posta ve şifre girmeden doğrudan kendi yetkinle giriş yapmak için bu bağlantıya tıkla:\n\n${link}`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(mesaj)}`, '_blank');
+        }
+
+        async function calisanOturumunuBaslat(token) {
+            try {
+                let snap = await db.ref('employeeAccess/' + token).once('value');
+                let erisim = snap.val();
+                if (!erisim || !erisim.ownerUid || erisim.aktif === false) {
+                    localStorage.removeItem('demirkapi_emp_session');
+                    localStorage.removeItem('demirkapi_aktif_alt_kullanici');
+                    localStorage.removeItem('demirkapi_personel_modu');
+                    alert('⚠️ Bu çalışan bağlantı linki geçersiz veya yönetici tarafından iptal edilmiş.');
+                    window.location.href = window.location.href.split('?')[0];
+                    return;
+                }
+
+                // Oturum bilgisini sakla ki sonraki açılışlarda doğrudan açılsın
+                localStorage.setItem('demirkapi_emp_session', JSON.stringify({
+                    token: token,
+                    ownerUid: erisim.ownerUid,
+                    ad: erisim.ad,
+                    rol: erisim.rol
+                }));
+                localStorage.setItem('demirkapi_aktif_alt_kullanici', JSON.stringify({
+                    id: erisim.altKullaniciId,
+                    ad: erisim.ad,
+                    rol: erisim.rol
+                }));
+                localStorage.setItem('demirkapi_personel_modu', '1');
+
+                aktifKullanici = { uid: erisim.ownerUid, email: `${erisim.ad} (${erisim.rol.toUpperCase()})` };
+                document.getElementById('auth-screen').classList.add('hidden');
+                document.getElementById('app-shell').classList.remove('hidden');
+                document.getElementById('top-subbar').classList.remove('hidden');
+                document.getElementById('cikis-butonu').classList.remove('hidden');
+                document.getElementById('header-rol-btn')?.classList.remove('hidden');
+                document.getElementById('header-kullanici-eposta').innerText = `${erisim.ad} • ${erisim.rol.toUpperCase()}`;
+                personelModunuUygula();
+
+                bulutDurumuGuncelle();
+                if (kullaniciVeriRef) kullaniciVeriRef.off();
+                kullaniciVeriRef = db.ref('kullanicilar/' + erisim.ownerUid);
+
+                kullaniciVeriRef.on('value', (snapshot) => {
+                    let bulutHamVeri = snapshot.val();
+                    if (bulutHamVeri) {
+                        veritabani = veritabaniAlanlariniTamamla(bulutHamVeri);
+                    }
+                    bulutBagliMi = true;
+                    bulutDurumuGuncelle();
+                    isletmeArayuzunuGuncelle();
+                    musteriListesiniGuncelle();
+                    ekranlariYenile();
+                    havaDurumunuGuncelle();
+                }, () => {
+                    bulutBagliMi = false;
+                    bulutDurumuGuncelle();
+                });
+
+                goHome();
+            } catch (e) {
+                alert('⚠️ Çalışan bağlantısı kurulamadı: ' + e.message);
+            }
         }
 
         function altKullaniciPinGirisAc() {
