@@ -808,6 +808,115 @@
             gap: 8px;
         }
 
+        /* 🤖 AKILLI İŞLETME ASİSTANI */
+        .asistan-fab {
+            position: fixed;
+            right: 16px;
+            bottom: 74px;
+            z-index: 1050;
+            background: linear-gradient(135deg, var(--emerald-btn) 0%, #0ea5e9 100%);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 999px;
+            padding: 11px 16px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.42);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: transform 0.15s ease;
+        }
+        .asistan-fab:hover { transform: translateY(-2px) scale(1.03); }
+
+        .asistan-panel {
+            position: fixed;
+            right: 14px;
+            bottom: 72px;
+            width: min(390px, calc(100vw - 28px));
+            max-height: 74vh;
+            background: #0d1320;
+            border: 1px solid var(--accent-border);
+            border-radius: 18px;
+            box-shadow: 0 20px 55px rgba(0, 0, 0, 0.72);
+            z-index: 1200;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .asistan-header {
+            background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%);
+            padding: 12px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .asistan-mesajlar {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            min-height: 220px;
+            max-height: 46vh;
+        }
+        .asistan-msg {
+            padding: 9px 12px;
+            border-radius: 12px;
+            font-size: 12.5px;
+            line-height: 1.45;
+            max-width: 90%;
+            word-break: break-word;
+        }
+        .asistan-msg.bot {
+            background: #141c2e;
+            border: 1px solid var(--border-subtle);
+            color: #e2e8f0;
+            align-self: flex-start;
+        }
+        .asistan-msg.user {
+            background: var(--accent-tint);
+            border: 1px solid var(--accent-border);
+            color: #ffffff;
+            align-self: flex-end;
+        }
+        .asistan-oneri-bar {
+            display: flex;
+            gap: 5px;
+            overflow-x: auto;
+            padding: 6px 10px;
+            border-top: 1px solid var(--border-subtle);
+            background: #0a0f1a;
+        }
+        .asistan-chip {
+            background: #172033;
+            color: #cbd5e1;
+            border: 1px solid var(--border-subtle);
+            border-radius: 999px;
+            padding: 4px 9px;
+            font-size: 11px;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .asistan-chip:hover { border-color: var(--accent-border); color: #fff; }
+        .asistan-input-bar {
+            display: flex;
+            gap: 6px;
+            padding: 9px 10px;
+            background: #0b101b;
+            border-top: 1px solid var(--border-subtle);
+            align-items: center;
+        }
+        .asistan-input-bar input {
+            flex: 1;
+            border-radius: 999px;
+            padding: 8px 13px;
+            font-size: 13px;
+        }
+
         /* Alt Navigasyon */
         .bottom-nav {
             position: fixed;
@@ -3499,6 +3608,41 @@
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+
+        <!-- 🤖 YÜZEN ASİSTAN BUTONU & SOHBET PANELİ -->
+        <button type="button" id="asistan-fab-btn" class="asistan-fab" onclick="asistanPanelAcKapat()">🤖 Asistan</button>
+
+        <div id="asistan-panel" class="asistan-panel hidden">
+            <div class="asistan-header">
+                <div>
+                    <div style="font-weight:800; font-size:14px; color:#ffffff;">🤖 Akıllı İşletme Asistanı</div>
+                    <div style="font-size:11px; color:var(--accent-text);">Yazın veya konuşun, hemen yapayım</div>
+                </div>
+                <button type="button" class="btn-danger" style="padding:4px 8px;" onclick="asistanPanelAcKapat()">✖</button>
+            </div>
+            <div id="asistan-mesajlar" class="asistan-mesajlar">
+                <div class="asistan-msg bot">
+                    Merhaba! Bana her şeyi yazabilir veya mikrofonla söyleyebilirsiniz:<br>
+                    • <i>"Ahmet'in borcu ne kadar?"</i><br>
+                    • <i>"Ahmet'ten 5000 TL tahsilat al"</i><br>
+                    • <i>"Mehmet'e 10 adet Süt Yemi 500 TL'den sat"</i><br>
+                    • <i>"1500 TL mazot gideri ekle"</i><br>
+                    • <i>"Kasada ne kadar var?"</i> / <i>"Bugün ne sattık?"</i>
+                </div>
+            </div>
+            <div class="asistan-oneri-bar">
+                <button type="button" class="asistan-chip" onclick="asistanHazirSor('Kasada ne kadar var?')">💵 Kasa</button>
+                <button type="button" class="asistan-chip" onclick="asistanHazirSor('Bugün ne kadar sattık?')">📊 Bugün</button>
+                <button type="button" class="asistan-chip" onclick="asistanHazirSor('En çok borcu olanlar kim?')">📒 Borçlular</button>
+                <button type="button" class="asistan-chip" onclick="asistanHazirSor('Kritik stokta ne var?')">📦 Kritik Stok</button>
+                <button type="button" class="asistan-chip" onclick="asistanHazirSor('Bugün kimi arayacağım?')">📞 Aranacaklar</button>
+            </div>
+            <div class="asistan-input-bar">
+                <button type="button" id="asistan-mic-btn" class="btn-secondary" style="border-radius:999px; padding:8px 10px;" onclick="asistanSesliDinle()" title="Sesle Söyle">🎙️</button>
+                <input type="text" id="asistan-input" placeholder="Komut yazın..." onkeydown="if(event.key==='Enter') asistanKomutGonder()">
+                <button type="button" class="btn-green" style="width:auto; margin-top:0; border-radius:999px; padding:8px 13px;" onclick="asistanKomutGonder()">➤</button>
             </div>
         </div>
 
@@ -10296,6 +10440,267 @@ Kalan emanet: ${yeniKalan} adet.`);
                 } catch (err) { alert("Dosya okuma hatası!"); }
             };
             reader.readAsText(dosya);
+        }
+
+        /* =========================================================
+           🤖 AKILLI İŞLETME ASİSTANI (DOĞAL DİL KOMUT MOTORU)
+           ========================================================= */
+        let asistanBekleyenAksiyon = null;
+
+        function asistanPanelAcKapat() {
+            let panel = document.getElementById('asistan-panel');
+            if (!panel) return;
+            panel.classList.toggle('hidden');
+            if (!panel.classList.contains('hidden')) {
+                setTimeout(() => document.getElementById('asistan-input')?.focus(), 100);
+            }
+        }
+
+        function asistanMesajEkle(kim, htmlMetin) {
+            let kutu = document.getElementById('asistan-mesajlar');
+            if (!kutu) return;
+            let div = document.createElement('div');
+            div.className = `asistan-msg ${kim}`;
+            div.innerHTML = htmlMetin;
+            kutu.appendChild(div);
+            kutu.scrollTop = kutu.scrollHeight;
+        }
+
+        function asistanHazirSor(metin) {
+            let inp = document.getElementById('asistan-input');
+            if (inp) inp.value = metin;
+            asistanKomutGonder();
+        }
+
+        function asistanSesliDinle() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                asistanMesajEkle('bot', '⚠️ Bu tarayıcı mikrofonla ses tanımayı desteklemiyor. Yazarak komut verebilirsiniz.');
+                return;
+            }
+            const rec = new SpeechRecognition();
+            rec.lang = 'tr-TR';
+            let micBtn = document.getElementById('asistan-mic-btn');
+            if (micBtn) micBtn.innerText = '🔴';
+            rec.onresult = (e) => {
+                let cumle = e.results[0][0].transcript;
+                if (micBtn) micBtn.innerText = '🎙️';
+                document.getElementById('asistan-input').value = cumle;
+                asistanKomutGonder();
+            };
+            rec.onerror = () => { if (micBtn) micBtn.innerText = '🎙️'; };
+            rec.onend = () => { if (micBtn) micBtn.innerText = '🎙️'; };
+            rec.start();
+        }
+
+        function asistanMusteriBul(metin) {
+            let k = metin.toLowerCase('tr-TR');
+            let adaylar = [...new Set([
+                ...Object.keys(veritabani.borclar || {}),
+                ...Object.keys(veritabani.cariKartlar || {})
+            ])].filter(Boolean);
+            adaylar.sort((a, b) => b.length - a.length);
+            for (let m of adaylar) {
+                if (k.includes(m.toLowerCase('tr-TR'))) return m;
+            }
+            return null;
+        }
+
+        function asistanUrunBul(metin) {
+            let k = metin.toLowerCase('tr-TR');
+            let adaylar = [...new Set([
+                ...Object.keys(veritabani.stoklar || {}),
+                ...Object.keys(veritabani.urunFiyatlari || {})
+            ])].filter(Boolean);
+            adaylar.sort((a, b) => b.length - a.length);
+            for (let u of adaylar) {
+                if (k.includes(u.toLowerCase('tr-TR'))) return u;
+            }
+            return null;
+        }
+
+        function asistanAksiyonOnayla() {
+            if (!asistanBekleyenAksiyon) return;
+            let ak = asistanBekleyenAksiyon;
+            asistanBekleyenAksiyon = null;
+            let simdi = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+            let isoBugun = simdi.split('T')[0];
+
+            if (ak.tip === 'Tahsilat') {
+                talebiUygula({
+                    id: benzersizIdUret('ast'),
+                    tip: 'Tahsilat',
+                    islemTipi: 'Tahsilat',
+                    musteri: ak.musteri,
+                    tutar: ak.tutar,
+                    kanal: ak.kanal || 'Nakit (Kasa)',
+                    tarih: simdi,
+                    aciklama: 'Asistan ile Tahsilat'
+                }, veritabani);
+                verileriKaydet();
+                ekranlariYenile();
+                asistanMesajEkle('bot', `✅ <b>${ak.musteri}</b> için <b>${ak.tutar.toFixed(2)} ₺</b> tahsilat işlendi! Güncel bakiye: <b>${Number(veritabani.borclar[ak.musteri] || 0).toFixed(2)} ₺</b>`);
+            } else if (ak.tip === 'Satış') {
+                let toplam = ak.adet * ak.fiyat;
+                talebiUygula({
+                    id: benzersizIdUret('ast'),
+                    tip: 'Satış',
+                    musteri: ak.musteri,
+                    tarih: simdi,
+                    sepet: [{ urun: ak.urun, adet: ak.adet, fiyat: ak.fiyat, toplam }],
+                    genelToplam: toplam,
+                    pesin: ak.pesin || 0,
+                    kanal: ak.pesin > 0 ? 'Nakit (Kasa)' : 'Vadeli / Açık Hesap',
+                    not: 'Asistan ile Satış'
+                }, veritabani);
+                verileriKaydet();
+                ekranlariYenile();
+                asistanMesajEkle('bot', `✅ <b>${ak.musteri}</b> müşterisine <b>${ak.adet} ${ak.urun}</b> (${toplam.toFixed(2)} ₺) satışı işlendi!`);
+            } else if (ak.tip === 'Gider') {
+                veritabani.giderler.unshift({
+                    tarih: simdi,
+                    tur: ak.tur,
+                    plaka: ak.plaka || '',
+                    tutar: ak.tutar,
+                    kanal: 'Nakit (Kasa)',
+                    aciklama: 'Asistan ile eklendi'
+                });
+                verileriKaydet();
+                ekranlariYenile();
+                asistanMesajEkle('bot', `✅ <b>${ak.tur}</b> (${ak.tutar.toFixed(2)} ₺) giderlere kaydedildi!`);
+            } else if (ak.tip === 'OdemeSozu') {
+                if (!veritabani.odemeSozleri) veritabani.odemeSozleri = [];
+                veritabani.odemeSozleri.unshift({
+                    id: benzersizIdUret('soz'),
+                    musteri: ak.musteri,
+                    tarih: ak.tarih || isoBugun,
+                    tutar: ak.tutar || 0,
+                    not: ak.not || 'Asistan hatırlatması',
+                    durum: 'Bekliyor'
+                });
+                verileriKaydet();
+                ekranlariYenile();
+                asistanMesajEkle('bot', `✅ <b>${ak.musteri}</b> için ödeme hatırlatıcısı (${ak.tarih || isoBugun}) eklendi!`);
+            }
+        }
+
+        function asistanKomutGonder() {
+            let inp = document.getElementById('asistan-input');
+            let ham = (inp?.value || '').trim();
+            if (!ham) return;
+            inp.value = '';
+            asistanMesajEkle('user', ham);
+
+            let k = ham.toLowerCase('tr-TR');
+            let sayilar = (ham.match(/\d+(?:[.,]\d+)?/g) || []).map(n => parseFloat(n.replace(',', '.'))).filter(n => !isNaN(n));
+            let bulunanMusteri = asistanMusteriBul(ham);
+            let bulunanUrun = asistanUrunBul(ham);
+
+            if (k.includes('hızlı satış') && (k.includes('aç') || k.includes('git'))) {
+                openScreen('hizli-satis'); asistanMesajEkle('bot', '⚡ Hızlı Satış ekranını açtım.'); return;
+            }
+            if ((k.includes('teklif') || k.includes('proforma')) && (k.includes('aç') || k.includes('hazırla'))) {
+                openScreen('teklifler'); asistanMesajEkle('bot', '📑 Fiyat Teklifleri ekranını açtım.'); return;
+            }
+            if (k.includes('gün sonu') && (k.includes('wp') || k.includes('whatsapp') || k.includes('paylaş') || k.includes('at'))) {
+                gunSonuWhatsAppOzetiGonder(); asistanMesajEkle('bot', '📲 Seçmeli Gün Sonu WhatsApp penceresini açtım.'); return;
+            }
+            if (k.includes('iban') && (k.includes('at') || k.includes('gönder') || k.includes('paylaş'))) {
+                ibanKartiWhatsAppPaylas(bulunanMusteri || ''); asistanMesajEkle('bot', '🏦 IBAN paylaşımını başlattım.'); return;
+            }
+            if (k.includes('ayar') && k.includes('aç')) {
+                openScreen('ayarlar'); asistanMesajEkle('bot', '⚙️ İşletme Ayarlarını açtım.'); return;
+            }
+            if (k.includes('denetim') && k.includes('aç')) {
+                openScreen('denetim'); asistanMesajEkle('bot', '🕵️ Denetim Günlüğünü açtım.'); return;
+            }
+
+            if (k.includes('kasa') && (k.includes('ne kadar') || k.includes('kaç') || k.includes('durum') || k.includes('para'))) {
+                let netKasa = hesaplaNetKasaNakit();
+                asistanMesajEkle('bot', `💵 Güncel Net Kasa (Nakit): <b>${netKasa.toLocaleString('tr-TR', { minimumFractionDigits: 2 })} ₺</b>`);
+                return;
+            }
+            if ((k.includes('bugün') || k.includes('bugun')) && (k.includes('sat') || k.includes('ciro') || k.includes('tahsilat'))) {
+                let bugunIso = new Date().toISOString().split('T')[0];
+                let sTop = 0, tTop = 0;
+                (veritabani.islemler || []).forEach(i => {
+                    if (String(i.isoTarih || i.tarih || '').includes(bugunIso)) {
+                        if (i.tip === 'Satış') sTop += Number(i.tutar || 0);
+                        if (i.tip === 'Tahsilat' || i.tip === 'Satış (Peşinat)') tTop += Number(i.tutar || 0);
+                    }
+                });
+                asistanMesajEkle('bot', `📊 <b>Bugünkü Özet:</b><br>• Satış: <b>${sTop.toFixed(2)} ₺</b><br>• Tahsilat: <b>${tTop.toFixed(2)} ₺</b>`);
+                return;
+            }
+            if (k.includes('borcu olan') || k.includes('borçlular') || k.includes('kimde alacağımız')) {
+                let sirali = Object.entries(veritabani.borclar || {}).filter(([, b]) => Number(b) > 0.01).sort((a, b) => Number(b[1]) - Number(a[1])).slice(0, 5);
+                if (sirali.length === 0) { asistanMesajEkle('bot', '✅ Şu an borçlu müşteri bulunmuyor.'); return; }
+                let liste = sirali.map(([m, b], i) => `${i + 1}. <b>${m}</b>: ${Number(b).toFixed(2)} ₺`).join('<br>');
+                asistanMesajEkle('bot', `📒 <b>En Yüksek Borçlular:</b><br>${liste}`);
+                return;
+            }
+            if (k.includes('kritik stok') || k.includes('biten ürün')) {
+                let kritikler = Object.entries(veritabani.stoklar || {}).filter(([u, adet]) => Number(adet) <= Number((veritabani.kritikStok || {})[u] || 5));
+                if (kritikler.length === 0) { asistanMesajEkle('bot', '✅ Kritik seviyenin altında ürün yok.'); return; }
+                asistanMesajEkle('bot', `⚠️ <b>Kritik Stoktaki Ürünler:</b><br>` + kritikler.map(([u, a]) => `• <b>${u}</b>: ${a} kaldı`).join('<br>'));
+                return;
+            }
+            if (k.includes('arayacağım') || k.includes('aranacak') || k.includes('söz')) {
+                let bugun = new Date().toISOString().split('T')[0];
+                let sozler = (veritabani.odemeSozleri || []).filter(s => s.durum === 'Bekliyor' && s.tarih <= bugun);
+                if (sozler.length === 0) { asistanMesajEkle('bot', '📞 Bugün aranacak bekleyen ödeme sözü yok.'); return; }
+                asistanMesajEkle('bot', `📞 <b>Bugün Aranacaklar:</b><br>` + sozler.map(s => `• <b>${s.musteri}</b> (${Number(s.tutar || 0).toFixed(0)} ₺)`).join('<br>'));
+                return;
+            }
+
+            if (bulunanMusteri && (k.includes('borc') || k.includes('borç') || k.includes('bakiye') || k.includes('emanet') || k.includes('konum') || k.includes('fiş'))) {
+                let bakiye = Number((veritabani.borclar || {})[bulunanMusteri] || 0);
+                let emanetler = (veritabani.emanetler || []).filter(e => e.musteri === bulunanMusteri && (Number(e.toplamAdet) - Number(e.teslimEdilen)) > 0);
+                let emMetin = emanetler.length > 0 ? `<br>📦 Açık Emanet: ` + emanetler.map(e => `${e.urun} (${Number(e.toplamAdet) - Number(e.teslimEdilen)} kaldı)`).join(', ') : '';
+                let safeM = bulunanMusteri.replace(/'/g, "\'");
+                if (k.includes('konum')) { musteriIlkKonumaGit(bulunanMusteri); }
+                if (k.includes('fiş')) { fisOlustur(bulunanMusteri); }
+                asistanMesajEkle('bot', `👤 <b>${bulunanMusteri}</b><br>Bakiye: <b>${bakiye.toFixed(2)} ₺</b>${emMetin}<div style="margin-top:6px; display:flex; gap:5px;"><button type="button" class="btn-secondary" onclick="fisOlustur('${safeM}')">🧾 Fiş Aç</button><button type="button" class="btn-secondary" onclick="musteriIlkKonumaGit('${safeM}')">🧭 Konum</button></div>`);
+                return;
+            }
+
+            if ((k.includes('tahsilat') || k.includes('ödedi') || k.includes('aldım') || k.includes('al ')) && sayilar.length > 0) {
+                let tutar = sayilar[0];
+                let mAd = bulunanMusteri || ham.split(' ')[0].replace(/'ten|'tan|'den|'dan/gi, '');
+                let kanal = k.includes('havale') || k.includes('banka') || k.includes('eft') ? 'Havale / EFT (Banka)' : (k.includes('kart') || k.includes('pos') ? 'Kredi Kartı / POS' : 'Nakit (Kasa)');
+                asistanBekleyenAksiyon = { tip: 'Tahsilat', musteri: mAd, tutar, kanal };
+                asistanMesajEkle('bot', `💰 <b>Tahsilat Onayı:</b><br>Müşteri: <b>${mAd}</b><br>Tutar: <b>${tutar.toFixed(2)} ₺</b> (${kanal})<div style="margin-top:6px;"><button type="button" class="btn-green" style="margin-top:0; padding:6px 10px; font-size:12px;" onclick="asistanAksiyonOnayla()">✅ Onayla ve İşle</button></div>`);
+                return;
+            }
+
+            if ((k.includes('gider') || k.includes('masraf') || k.includes('mazot') || k.includes('yakıt')) && sayilar.length > 0) {
+                let tutar = sayilar[0];
+                asistanBekleyenAksiyon = { tip: 'Gider', tur: ham.replace(/\d+/g, '').replace(/tl|lira|gider|ekle|yaz/gi, '').trim() || 'Genel Gider', tutar };
+                asistanMesajEkle('bot', `💸 <b>Gider Onayı:</b><br>Başlık: <b>${asistanBekleyenAksiyon.tur}</b><br>Tutar: <b>${tutar.toFixed(2)} ₺</b><div style="margin-top:6px;"><button type="button" class="btn-green" style="margin-top:0; padding:6px 10px; font-size:12px;" onclick="asistanAksiyonOnayla()">✅ Onayla ve Ekle</button></div>`);
+                return;
+            }
+
+            if ((k.includes('sat') || k.includes('ver')) && sayilar.length >= 1) {
+                let mAd = bulunanMusteri || ham.split(' ')[0].replace(/'e|'a|'ye|'ya/gi, '');
+                let uAd = bulunanUrun || 'Satış Kalemi';
+                let adet = sayilar[0] || 1;
+                let katFiyat = (veritabani.urunFiyatlari && veritabani.urunFiyatlari[uAd]) ? Number(veritabani.urunFiyatlari[uAd].satis || 0) : 0;
+                let fiyat = sayilar.length >= 2 ? sayilar[1] : katFiyat;
+                let pesin = k.includes('peşin') ? (adet * fiyat) : 0;
+                asistanBekleyenAksiyon = { tip: 'Satış', musteri: mAd, urun: uAd, adet, fiyat, pesin };
+                asistanMesajEkle('bot', `🛒 <b>Satış Onayı:</b><br>Müşteri: <b>${mAd}</b><br>Ürün: <b>${adet} x ${uAd}</b> (${fiyat.toFixed(2)} ₺)<br>Toplam: <b>${(adet * fiyat).toFixed(2)} ₺</b><div style="margin-top:6px;"><button type="button" class="btn-green" style="margin-top:0; padding:6px 10px; font-size:12px;" onclick="asistanAksiyonOnayla()">✅ Onayla ve Sat</button></div>`);
+                return;
+            }
+
+            if (k.includes('ödeyecek') || k.includes('not al') || k.includes('hatırlat')) {
+                let mAd = bulunanMusteri || ham.split(' ')[0];
+                let tutar = sayilar[0] || 0;
+                asistanBekleyenAksiyon = { tip: 'OdemeSozu', musteri: mAd, tutar, not: ham };
+                asistanMesajEkle('bot', `📞 <b>Ödeme Sözü Onayı:</b><br>Müşteri: <b>${mAd}</b>${tutar > 0 ? '<br>Tutar: ' + tutar + ' ₺' : ''}<div style="margin-top:6px;"><button type="button" class="btn-green" style="margin-top:0; padding:6px 10px; font-size:12px;" onclick="asistanAksiyonOnayla()">✅ Hatırlatıcı Ekle</button></div>`);
+                return;
+            }
+
+            asistanMesajEkle('bot', `Tam anlayamadım; şunun gibi deneyebilirsiniz:<br>• <i>"Ahmet'in borcu ne kadar?"</i><br>• <i>"Ahmet'ten 3000 TL tahsilat al"</i><br>• <i>"Mehmet'e 5 adet Süt Yemi 500 liradan sat"</i><br>• <i>"1000 TL mazot gideri ekle"</i>`);
         }
 
         /* --- SAYFA AÇILIŞ İLKLENDİRMESİ --- */
