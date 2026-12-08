@@ -325,6 +325,136 @@
             flex-wrap: wrap;
         }
 
+        /* 6. Cüzdan Kartlı & Dairesel İkonlu Süper Uygulama Ana Menü */
+        .hero-wallet-card {
+            background: linear-gradient(135deg, #0d2b24 0%, #10192b 55%, #0c1220 100%);
+            border: 1px solid var(--accent-border);
+            border-radius: 16px;
+            padding: 16px 18px;
+            margin-bottom: 16px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            display: grid;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 14px;
+            align-items: center;
+        }
+        .wallet-main-label {
+            font-size: 11.5px;
+            color: #94a3b8;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .wallet-main-val {
+            font-size: 28px;
+            font-weight: 900;
+            color: #ffffff;
+            letter-spacing: -0.5px;
+            margin: 4px 0 8px 0;
+        }
+        .wallet-sub-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(148, 163, 184, 0.16);
+        }
+        .wallet-side-stats {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            border-left: 1px solid rgba(148, 163, 184, 0.14);
+            padding-left: 14px;
+        }
+        .wallet-mini-pill {
+            background: rgba(15, 23, 42, 0.55);
+            border: 1px solid rgba(148, 163, 184, 0.14);
+            border-radius: 10px;
+            padding: 8px 11px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: border-color 0.15s ease;
+        }
+        .wallet-mini-pill:hover { border-color: var(--accent-border); }
+
+        .quick-circle-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 18px;
+            padding: 4px 2px;
+        }
+        .quick-circle-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 7px;
+            background: none;
+            border: none;
+            color: #e2e8f0;
+            cursor: pointer;
+            padding: 6px 4px;
+            font-family: inherit;
+        }
+        .quick-circle-btn {
+            width: 58px;
+            height: 58px;
+            border-radius: 999px;
+            background: radial-gradient(circle at 30% 30%, var(--accent-tint), rgba(15, 23, 42, 0.92));
+            border: 1.5px solid var(--accent-border);
+            box-shadow: 0 0 18px var(--accent-glow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            transition: transform 0.14s ease, box-shadow 0.14s ease;
+        }
+        .quick-circle-item:hover .quick-circle-btn {
+            transform: translateY(-2px) scale(1.04);
+            box-shadow: 0 0 24px var(--accent-glow);
+        }
+        .quick-circle-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #f1f5f9;
+        }
+
+        .menu-icon-pill {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            margin-bottom: 9px;
+        }
+
+        @media (max-width: 720px) {
+            .hero-wallet-card {
+                grid-template-columns: 1fr;
+                padding: 15px;
+            }
+            .wallet-side-stats {
+                border-left: none;
+                border-top: 1px solid rgba(148, 163, 184, 0.14);
+                padding-left: 0;
+                padding-top: 10px;
+                grid-template-columns: 1fr 1fr;
+            }
+            .wallet-side-stats .wallet-mini-pill:first-child {
+                grid-column: span 2;
+            }
+            .wallet-main-val { font-size: 25px; }
+        }
+
         /* Dashboard Üst Grid */
         .dashboard-top-grid {
             display: grid;
@@ -1382,17 +1512,6 @@
         <button type="button" class="btn-top-new-sale" onclick="openScreen('satis')">+ Yeni Satış</button>
     </div>
 
-    <!-- YENİ SÜRÜM UYARI ŞERİDİ -->
-    <div id="yeni-surum-banner" class="container hidden" style="padding-bottom:0; margin-top:10px;">
-        <div class="card" style="border:1px solid rgba(251, 191, 36, 0.5); background:rgba(245, 158, 11, 0.12); margin-bottom:0;">
-            <div id="yeni-surum-banner-metin" style="font-size:13px; color:#fde68a; margin-bottom:10px;"></div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button type="button" class="btn-green" style="margin-top:0; flex:1;" onclick="guncellemeDosyasiniIndir()">⬇️ Güncellemeyi İndir</button>
-                <button type="button" class="btn-secondary" onclick="openScreen('guncelleme')">Güncelleme Ekranı</button>
-            </div>
-        </div>
-    </div>
-
     <!-- CİHAZA KURULUM BİLGİ PENCERESİ -->
     <div id="kurulum-modal" class="container hidden" style="max-width:460px; margin-top:12px; padding-bottom:0;">
         <div class="card" style="border:1px solid var(--accent-border); background:#111827;">
@@ -1646,127 +1765,203 @@
                     <!-- VADESİ GELEN / GEÇEN ÖDEMELER UYARI KUTUSU -->
                     <div id="vade-uyari-alani" class="vade-uyari-kutusu hidden"></div>
 
-                    <div class="dashboard-top-grid">
+                    <!-- 6. CÜZDAN KARTI & CANLI ÖZET -->
+                    <div class="hero-wallet-card">
                         <div>
-                            <div class="section-title" style="margin-bottom:8px;">
-                                <span>KPI</span>
-                                <span id="hava-ozet-etiket" style="font-size:11.5px; color:#94a3b8; font-weight:500;">📍 Sakarya • Yükleniyor...</span>
+                            <div class="wallet-main-label">
+                                <span>💳 TOPLAM TAHSİLAT (KASA &amp; BANKA)</span>
+                                <span id="hava-ozet-etiket" style="font-size:11px; color:var(--accent-text); font-weight:600;">📍 Sakarya</span>
                             </div>
-                            <div class="kpi-grid-3">
-                                <div class="kpi-card blue yonetici-ozel" onclick="openScreen('finans')" style="cursor:pointer;">
-                                    <div class="kpi-label">Toplam Tahsilat</div>
-                                    <div class="kpi-val" id="kpi-toplam-tahsilat">0,00 ₺</div>
-                                    <div class="kpi-sub">Kasa &amp; Banka Giriş</div>
+                            <div class="wallet-main-val yonetici-ozel" id="kpi-toplam-tahsilat" onclick="openScreen('finans')" style="cursor:pointer;">0,00 ₺</div>
+                            <div class="wallet-sub-row">
+                                <div onclick="openScreen('borc')" style="cursor:pointer;">
+                                    <div style="font-size:11px; color:#94a3b8; font-weight:600;">Aktif Alacaklar (Borçlular)</div>
+                                    <div style="font-size:17px; font-weight:800; color:#fde68a;" id="kpi-aktif-borc">0,00 ₺</div>
                                 </div>
-                                <div class="kpi-card gold" onclick="openScreen('borc')" style="cursor:pointer;">
-                                    <div class="kpi-label">Aktif Borçlular (Alacak)</div>
-                                    <div class="kpi-val" id="kpi-aktif-borc">0,00 ₺</div>
-                                    <div class="kpi-sub">Cari Bakiye Toplamı</div>
-                                </div>
-                                <div class="kpi-card slate" onclick="openScreen('stok')" style="cursor:pointer;">
-                                    <div class="kpi-label">Silaj &amp; Yem Bakiye</div>
-                                    <div class="kpi-val" id="kpi-stok-bakiye">0,00 ₺</div>
-                                    <div class="kpi-sub" id="kpi-stok-adet">0 Adet</div>
-                                </div>
+                                <button type="button" class="btn-secondary yonetici-ozel" style="font-size:11.5px; padding:6px 11px; border-color:var(--accent-border); color:var(--accent-text);" onclick="openScreen('finans')">Özet Detayları ›</button>
                             </div>
                         </div>
 
-                        <div class="right-stats-stack">
-                            <div class="mini-stat-box" id="kpi-sag-1-kutu" onclick="kpiSagKutuTikla(1)" style="cursor:pointer;">
-                                <div class="mini-stat-title" id="kpi-sag-1-baslik">Açık Fiyat Teklifleri</div>
-                                <div class="mini-stat-num" id="kpi-bicilen-tarla">0 Teklif</div>
+                        <div class="wallet-side-stats">
+                            <div class="wallet-mini-pill" onclick="openScreen('stok')">
+                                <div>
+                                    <div style="font-size:11px; color:#94a3b8;">Stok Değeri</div>
+                                    <div style="font-size:14px; font-weight:800; color:#f8fafc;" id="kpi-stok-bakiye">0,00 ₺</div>
+                                </div>
+                                <span style="font-size:11px; color:var(--accent-text); font-weight:700;" id="kpi-stok-adet">0 Adet</span>
                             </div>
-                            <div class="mini-stat-box" id="kpi-sag-2-kutu" onclick="kpiSagKutuTikla(2)" style="cursor:pointer;">
-                                <div class="mini-stat-title" id="kpi-sag-2-baslik">Tedarikçi Alışları</div>
-                                <div class="mini-stat-num" id="kpi-nakliye-sefer">0 Fatura</div>
+                            <div class="wallet-mini-pill" id="kpi-sag-1-kutu" onclick="kpiSagKutuTikla(1)">
+                                <div style="font-size:11px; color:#94a3b8;" id="kpi-sag-1-baslik">Açık Teklifler</div>
+                                <div style="font-size:13.5px; font-weight:800; color:#e2e8f0;" id="kpi-bicilen-tarla">0 Teklif</div>
+                            </div>
+                            <div class="wallet-mini-pill" id="kpi-sag-2-kutu" onclick="kpiSagKutuTikla(2)">
+                                <div style="font-size:11px; color:#94a3b8;" id="kpi-sag-2-baslik">Alış Faturaları</div>
+                                <div style="font-size:13.5px; font-weight:800; color:#e2e8f0;" id="kpi-nakliye-sefer">0 Fatura</div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Hava Durumu Kartı -->
-                    <div class="card" id="hava-durumu-kutusu" style="background: #121826; border-color: var(--border-subtle); color: white; margin-bottom: 16px; padding: 12px 15px;">
+                    <!-- 4'LÜ DAİRESEL HIZLI İŞLEM BUTONLARI -->
+                    <div class="quick-circle-row">
+                        <button type="button" class="quick-circle-item" onclick="openScreen('hizli-satis')">
+                            <div class="quick-circle-btn">🛒</div>
+                            <span class="quick-circle-label">Hızlı Satış</span>
+                        </button>
+                        <button type="button" class="quick-circle-item" onclick="openScreen('tahsilat')">
+                            <div class="quick-circle-btn">💰</div>
+                            <span class="quick-circle-label">Tahsilat</span>
+                        </button>
+                        <button type="button" class="quick-circle-item" onclick="openScreen('borc')">
+                            <div class="quick-circle-btn">🧾</div>
+                            <span class="quick-circle-label">Fiş &amp; Borç</span>
+                        </button>
+                        <button type="button" class="quick-circle-item" onclick="ibanKartiWhatsAppPaylas()">
+                            <div class="quick-circle-btn">🏦</div>
+                            <span class="quick-circle-label">IBAN At</span>
+                        </button>
+                    </div>
+
+                    <!-- Hava Durumu Şeridi -->
+                    <div class="card" id="hava-durumu-kutusu" style="background: #101725; border-color: var(--border-subtle); color: white; margin-bottom: 14px; padding: 10px 14px;">
                         <div style="display:flex; justify-content:space-between; align-items:center;">
-                            <div>
-                                <div id="hava-konum-baslik" style="font-size:12px; color:#94a3b8;">📍 Sakarya Konumu</div>
-                                <div id="hava-derece" style="font-size:22px; font-weight:800; margin:2px 0;">Yükleniyor...</div>
-                                <div id="hava-durum-metin" style="font-size:12px; color:#cbd5e1;">Hava durumu bilgisi alınıyor</div>
+                            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                                <span id="hava-konum-baslik" style="font-size:12px; color:#94a3b8;">📍 Sakarya</span>
+                                <span id="hava-derece" style="font-size:16px; font-weight:800; color:#f8fafc;">Yükleniyor...</span>
+                                <span id="hava-durum-metin" style="font-size:12px; color:#cbd5e1;">Hava durumu alınıyor</span>
                             </div>
-                            <div id="hava-ikon" style="font-size:32px;">🌤️</div>
+                            <div id="hava-ikon" style="font-size:24px;">🌤️</div>
                         </div>
                     </div>
 
-                    <div class="section-title">Ana Sayfa</div>
+                    <div class="section-title" style="font-size:15px; margin-bottom:10px;">Tüm İşlemler &amp; Modüller</div>
                     <div class="menu-grid">
-                        <div class="menu-card" onclick="openScreen('musteriler')" style="border-color: var(--accent-border); background: linear-gradient(135deg, #0f2922 0%, #111622 100%);">
-                            <div class="menu-icon">📍</div>
-                            <div class="menu-title">Müşteri Konum Hafızası</div>
-                            <div class="menu-desc">GPS ile ev/ahır kaydet &amp; Yol tarifi al</div>
+                        <div class="menu-card" onclick="openScreen('borc')" style="border-radius:14px;">
+                            <div class="menu-icon-pill" style="background:rgba(245,158,11,0.14); border-color:rgba(251,191,36,0.35);">📒</div>
+                            <div class="menu-title">Borç Takibi / Cariler</div>
+                            <div class="menu-desc">Akan bakiye, söz &amp; 58mm fiş</div>
                         </div>
-                        <div class="menu-card" onclick="openScreen('siparis-portali')" style="border-color: var(--accent-border); background: linear-gradient(135deg, #132522 0%, #111622 100%);">
-                            <div class="menu-icon">🔗</div>
-                            <div class="menu-title">Müşteri Borç &amp; Sipariş Portalı</div>
-                            <div class="menu-desc">Self-servis ekstre &amp; B2B linki</div>
-                        </div>
-                        <div class="menu-card yonetici-ozel" onclick="gunSonuWhatsAppOzetiGonder()" style="border-color: rgba(59, 130, 246, 0.45); background: linear-gradient(135deg, #152138 0%, #111622 100%);">
-                            <div class="menu-icon">📲</div>
-                            <div class="menu-title">Gün Sonu WP Özeti</div>
-                            <div class="menu-desc">Tek tuşla yönetici raporu at</div>
-                        </div>
-                        <div class="menu-card" onclick="openScreen('emanet')" style="border-color: rgba(245, 158, 11, 0.45); background: linear-gradient(135deg, #271f11 0%, #111622 100%);">
-                            <div class="menu-icon">📦</div>
+                        <div class="menu-card" onclick="openScreen('emanet')" style="border-radius:14px;">
+                            <div class="menu-icon-pill" style="background:rgba(245,158,11,0.14); border-color:rgba(251,191,36,0.35);">📦</div>
                             <div class="menu-title">Emanet / Parça Teslimat</div>
                             <div class="menu-desc" id="menu-emanet-aciklama">Ön ödemeli kalan teslimatlar (0)</div>
                             <div id="menu-emanet-badge" class="badge hidden" style="background:#f59e0b; color:#000;">0</div>
                         </div>
-                        <div class="menu-card" onclick="openScreen('hizli-satis')" style="border-color: rgba(59, 130, 246, 0.5); background: linear-gradient(135deg, #132238 0%, #111622 100%);">
-                            <div class="menu-icon">⚡</div>
-                            <div class="menu-title">Hızlı Perakende Satış</div>
-                            <div class="menu-desc">Peşin satış + Anında stok &amp; fiş</div>
+                        <div class="menu-card" onclick="openScreen('musteriler')" style="border-radius:14px;">
+                            <div class="menu-icon-pill" style="background:var(--accent-tint); border-color:var(--accent-border);">📍</div>
+                            <div class="menu-title">Müşteri Konum Hafızası</div>
+                            <div class="menu-desc">Cari kart, GPS konum &amp; yol tarifi</div>
                         </div>
-                        <div class="menu-card" onclick="openScreen('teklifler')" style="border-color: rgba(168, 85, 247, 0.45); background: linear-gradient(135deg, #211533 0%, #111622 100%);">
-                            <div class="menu-icon">📑</div>
-                            <div class="menu-title">Fiyat Teklifleri (Proforma)</div>
-                            <div class="menu-desc" id="menu-teklif-aciklama">Teklif hazırla &amp; tek tıkla satışa çevir</div>
+                        <div class="menu-card" onclick="openScreen('stok')" style="border-radius:14px;">
+                            <div class="menu-icon-pill" style="background:rgba(59,130,246,0.14); border-color:rgba(96,165,250,0.35);">📦</div>
+                            <div class="menu-title">Stok &amp; Fiyat Kataloğu</div>
+                            <div class="menu-desc">Ürün ekle, fiyat düzenle &amp; portal</div>
                         </div>
-                        <div class="menu-card" onclick="openScreen('alislar')" style="border-color: rgba(14, 165, 233, 0.45); background: linear-gradient(135deg, #102332 0%, #111622 100%);">
-                            <div class="menu-icon">🚚</div>
-                            <div class="menu-title">Alış &amp; Tedarikçi Faturaları</div>
-                            <div class="menu-desc">Mal alımı, stok girişi &amp; tedarikçi borcu</div>
+                        <div class="menu-card" onclick="openScreen('teklifler')" style="border-radius:14px;">
+                            <div class="menu-icon-pill" style="background:rgba(168,85,247,0.14); border-color:rgba(192,132,252,0.35);">📑</div>
+                            <div class="menu-title">Fiyat Teklifleri</div>
+                            <div class="menu-desc" id="menu-teklif-aciklama">Teklif hazırla &amp; satışa çevir</div>
                         </div>
-                        <div class="menu-card" onclick="openScreen('satis')"><div class="menu-icon">🛒</div><div class="menu-title">1. Satış / Talep</div><div class="menu-desc">Onay kuyruğuna gönder</div></div>
-                        <div class="menu-card yonetici-ozel" onclick="openScreen('onay')">
-                            <div class="menu-icon">🔔</div>
-                            <div class="menu-title">2. Onay Bekleyenler</div>
+                        <div class="menu-card" onclick="openScreen('alislar')" style="border-radius:14px;">
+                            <div class="menu-icon-pill" style="background:rgba(14,165,233,0.14); border-color:rgba(56,189,248,0.35);">🚚</div>
+                            <div class="menu-title">Alış &amp; Tedarikçi</div>
+                            <div class="menu-desc">Mal alımı, stok &amp; tedarikçi borcu</div>
+                        </div>
+                        <div class="menu-card" onclick="openScreen('siparis-portali')" style="border-radius:14px;">
+                            <div class="menu-icon-pill" style="background:var(--accent-tint); border-color:var(--accent-border);">🔗</div>
+                            <div class="menu-title">Müşteri Borç &amp; Sipariş Portalı</div>
+                            <div class="menu-desc">Canlı ekstre, IBAN &amp; dekont</div>
+                        </div>
+                        <div class="menu-card yonetici-ozel" onclick="openScreen('onay')" style="border-radius:14px;">
+                            <div class="menu-icon-pill" style="background:rgba(239,68,68,0.14); border-color:rgba(248,113,113,0.35);">🔔</div>
+                            <div class="menu-title">Onay Bekleyenler</div>
                             <div class="menu-desc" id="menu-onay-aciklama">Bekleyen liste (0)</div>
                             <div id="menu-badge" class="badge hidden">0</div>
                         </div>
-                        <div class="menu-card" onclick="openScreen('toplu-foto-satis')"><div class="menu-icon">📊</div><div class="menu-title">Excel / Resim Oto Aktar</div><div class="menu-desc">Sadece Satış sayfasını alır</div></div>
-                        <div class="menu-card" onclick="openScreen('giris')"><div class="menu-icon">📥</div><div class="menu-title">3. Stok &amp; Fiyat Ekle</div><div class="menu-desc">Stok, alış &amp; satış fiyatı</div></div>
-                        <div class="menu-card" onclick="openScreen('tahsilat')"><div class="menu-icon">💰</div><div class="menu-title">4. Tahsilat / Ödeme</div><div class="menu-desc">Onay kuyruğuna gönder</div></div>
-                        <div class="menu-card" onclick="openScreen('borc')"><div class="menu-icon">📒</div><div class="menu-title">5. Borç Takibi / Cariler</div><div class="menu-desc">Akan Bakiye, Konum &amp; 58mm Fiş</div></div>
-                        <div class="menu-card" onclick="openScreen('stok')"><div class="menu-icon">📦</div><div class="menu-title">6. Stok &amp; Katalog</div><div class="menu-desc">Fiyat düzenle &amp; portal gizle</div></div>
-                        <div class="menu-card tarim-ozel" onclick="openScreen('sury')"><div class="menu-icon">🐄</div><div class="menu-title">7. Sürü Takibi</div><div class="menu-desc">Küpe, aşı &amp; doğum</div></div>
-                        <div class="menu-card yonetici-ozel" onclick="openScreen('finans')"><div class="menu-icon">📈</div><div class="menu-title">8. Finans &amp; Gün Sonu</div><div class="menu-desc">Kasa mutabakat &amp; WP rapor</div></div>
-                        <div class="menu-card" onclick="openScreen('musteriler')"><div class="menu-icon">👥</div><div class="menu-title">9. Müşteriler / Cari Kart</div><div class="menu-desc">GPS Konum, Arama &amp; Toplu WP</div></div>
-                        <div class="menu-card" onclick="openScreen('cek-senet')"><div class="menu-icon">🧾</div><div class="menu-title">17. Çek &amp; Senet</div><div class="menu-desc">Vade &amp; Portföy Takibi</div></div>
-                        <div class="menu-card yonetici-ozel" onclick="openScreen('gunluk')"><div class="menu-icon">📅</div><div class="menu-title">10. Günlük Rapor</div><div class="menu-desc">Günlük hareketler</div></div>
-                        <div class="menu-card yonetici-ozel" onclick="openScreen('aylik')"><div class="menu-icon">📊</div><div class="menu-title">11. Aylık Kâr / Ciro</div><div class="menu-desc">Aylık finansal özet</div></div>
-                        <div class="menu-card yonetici-ozel" onclick="openScreen('gider')"><div class="menu-icon">💸</div><div class="menu-title">12. Gider &amp; Araç Yakıt</div><div class="menu-desc">Mazot, plaka &amp; masraf</div></div>
-                        <div class="menu-card tarim-ozel" onclick="openScreen('silaj')"><div class="menu-icon">🌽</div><div class="menu-title">13. Alınan Silajlar</div><div class="menu-desc">Stopaj &amp; dönüm hesaplı</div></div>
-                        <div class="menu-card tarim-ozel" onclick="openScreen('tarla')"><div class="menu-icon">🚜</div><div class="menu-title">14. Biçilen Tarlalar</div><div class="menu-desc">GPS / m² dönüm hesaplı</div></div>
-                        <div class="menu-card" onclick="openScreen('nakliye')"><div class="menu-icon">🚚</div><div class="menu-title">15. Nakliye &amp; Araç Kâr</div><div class="menu-desc">Sefer &amp; plaka kârlılığı</div></div>
-                        <div class="menu-card tarim-ozel" onclick="openScreen('ozemyem')"><div class="menu-icon">🌾</div><div class="menu-title">16. Özlem Yem</div><div class="menu-desc">Bayilik &amp; Bakiye</div></div>
-                        <div class="menu-card" onclick="openScreen('sesli')"><div class="menu-icon">🎙️</div><div class="menu-title">Sesli Asistan</div><div class="menu-desc">Konuşarak ekle</div></div>
-                        <div class="menu-card yonetici-ozel" onclick="openScreen('denetim')"><div class="menu-icon">🕵️</div><div class="menu-title">Denetim Günlüğü</div><div class="menu-desc" id="menu-denetim-aciklama">Değişiklik &amp; silme geçmişi</div></div>
-                        <div class="menu-card yonetici-ozel" onclick="openScreen('yedek')"><div class="menu-icon">💾</div><div class="menu-title">Yedekle</div><div class="menu-desc">JSON Yedek</div></div>
-                        <div class="menu-card" onclick="openScreen('ayarlar')"><div class="menu-icon">⚙️</div><div class="menu-title">İşletme &amp; Tema Ayarları</div><div class="menu-desc">Logo, White-Label Renk &amp; ntfy</div></div>
-                        <div class="menu-card" onclick="openScreen('guncelleme')">
-                            <div class="menu-icon">🔄</div>
-                            <div class="menu-title">Güncelleme</div>
-                            <div class="menu-desc" id="menu-guncelleme-aciklama">Sürüm v1.4.0 • Güncel</div>
-                            <div id="guncelleme-badge" class="badge hidden">!</div>
+                        <div class="menu-card" onclick="openScreen('satis')" style="border-radius:14px;">
+                            <div class="menu-icon-pill">🛒</div>
+                            <div class="menu-title">Vadeli Satış / Talep</div>
+                            <div class="menu-desc">Sepet &amp; onay kuyruğu</div>
                         </div>
-                        <div class="menu-card" onclick="openScreen('gecmis')" style="grid-column: span 2;"><div class="menu-icon">🧾</div><div class="menu-title">İşlem Geçmişi</div><div class="menu-desc">Tüm hareketler, Excel &amp; fiş görselleri</div></div>
+                        <div class="menu-card yonetici-ozel" onclick="gunSonuWhatsAppOzetiGonder()" style="border-radius:14px;">
+                            <div class="menu-icon-pill" style="background:var(--accent-tint); border-color:var(--accent-border);">📲</div>
+                            <div class="menu-title">Gün Sonu WP Özeti</div>
+                            <div class="menu-desc">Seçmeli kasa &amp; gün sonu raporu</div>
+                        </div>
+                        <div class="menu-card yonetici-ozel" onclick="openScreen('finans')" style="border-radius:14px;">
+                            <div class="menu-icon-pill">📈</div>
+                            <div class="menu-title">Finans, Virman &amp; Kasa</div>
+                            <div class="menu-desc">Kasa-banka transferi &amp; mutabakat</div>
+                        </div>
+                        <div class="menu-card" onclick="openScreen('cek-senet')" style="border-radius:14px;">
+                            <div class="menu-icon-pill">🧾</div>
+                            <div class="menu-title">Çek &amp; Senet</div>
+                            <div class="menu-desc">Vade &amp; portföy takibi</div>
+                        </div>
+                        <div class="menu-card" onclick="openScreen('toplu-foto-satis')" style="border-radius:14px;">
+                            <div class="menu-icon-pill">📊</div>
+                            <div class="menu-title">Excel / Resim Oto Aktar</div>
+                            <div class="menu-desc">Toplu satış verisi aktar</div>
+                        </div>
+                        <div class="menu-card yonetici-ozel" onclick="openScreen('gunluk')" style="border-radius:14px;">
+                            <div class="menu-icon-pill">📅</div>
+                            <div class="menu-title">Günlük Rapor</div>
+                            <div class="menu-desc">Günlük hareketler</div>
+                        </div>
+                        <div class="menu-card yonetici-ozel" onclick="openScreen('aylik')" style="border-radius:14px;">
+                            <div class="menu-icon-pill">📊</div>
+                            <div class="menu-title">Aylık Kâr / Ciro</div>
+                            <div class="menu-desc">Aylık finansal özet</div>
+                        </div>
+                        <div class="menu-card yonetici-ozel" onclick="openScreen('gider')" style="border-radius:14px;">
+                            <div class="menu-icon-pill">💸</div>
+                            <div class="menu-title">Gider &amp; Araç Masrafı</div>
+                            <div class="menu-desc">Yakıt, plaka &amp; genel masraf</div>
+                        </div>
+                        <div class="menu-card" onclick="openScreen('nakliye')" style="border-radius:14px;">
+                            <div class="menu-icon-pill">🚚</div>
+                            <div class="menu-title">Nakliye &amp; Araç Kâr</div>
+                            <div class="menu-desc">Sefer &amp; plaka kârlılığı</div>
+                        </div>
+                        <div class="menu-card tarim-ozel" onclick="openScreen('sury')" style="border-radius:14px;">
+                            <div class="menu-icon-pill">🐄</div>
+                            <div class="menu-title">Sürü Takibi</div>
+                            <div class="menu-desc">Küpe, aşı &amp; doğum</div>
+                        </div>
+                        <div class="menu-card tarim-ozel" onclick="openScreen('silaj')" style="border-radius:14px;">
+                            <div class="menu-icon-pill">🌽</div>
+                            <div class="menu-title">Alınan Silajlar</div>
+                            <div class="menu-desc">Stopaj &amp; dönüm hesaplı</div>
+                        </div>
+                        <div class="menu-card tarim-ozel" onclick="openScreen('tarla')" style="border-radius:14px;">
+                            <div class="menu-icon-pill">🚜</div>
+                            <div class="menu-title">Biçilen Tarlalar</div>
+                            <div class="menu-desc">GPS / m² dönüm hesaplı</div>
+                        </div>
+                        <div class="menu-card tarim-ozel" onclick="openScreen('ozemyem')" style="border-radius:14px;">
+                            <div class="menu-icon-pill">🌾</div>
+                            <div class="menu-title">Özlem Yem</div>
+                            <div class="menu-desc">Bayilik &amp; bakiye</div>
+                        </div>
+                        <div class="menu-card yonetici-ozel" onclick="openScreen('denetim')" style="border-radius:14px;">
+                            <div class="menu-icon-pill">🕵️</div>
+                            <div class="menu-title">Denetim Günlüğü</div>
+                            <div class="menu-desc" id="menu-denetim-aciklama">Değişiklik &amp; silme geçmişi</div>
+                        </div>
+                        <div class="menu-card yonetici-ozel" onclick="openScreen('yedek')" style="border-radius:14px;">
+                            <div class="menu-icon-pill">💾</div>
+                            <div class="menu-title">Yedekle</div>
+                            <div class="menu-desc">JSON yedek al / yükle</div>
+                        </div>
+                        <div class="menu-card" onclick="openScreen('ayarlar')" style="border-radius:14px;">
+                            <div class="menu-icon-pill">⚙️</div>
+                            <div class="menu-title">İşletme, Sektör &amp; Lisans</div>
+                            <div class="menu-desc">Sektör, logo, tema, dil &amp; PIN</div>
+                        </div>
+                        <div class="menu-card" onclick="openScreen('gecmis')" style="grid-column: span 2; border-radius:14px;">
+                            <div class="menu-icon-pill">🧾</div>
+                            <div class="menu-title">İşlem Geçmişi</div>
+                            <div class="menu-desc">Tüm hareketler, Excel &amp; makbuzlar</div>
+                        </div>
                     </div>
                 </div>
 
@@ -1815,23 +2010,6 @@
                                 <button type="button" class="btn-secondary" style="padding:11px 14px;" onclick="musteriOzelLinkTestEt()">👁️ Ekstreyi Önizle</button>
                             </div>
                         </div>
-                    </div>
-                </div>
-
-                <!-- GÜNCELLEME EKRANI -->
-                <div id="screen-guncelleme" class="hidden">
-                    <button class="btn-back" onclick="goHome()">⬅️ Ana Menüye Dön</button>
-                    <div class="section-title">🔄 Güncelleme</div>
-                    <div class="card">
-                        <div style="font-size:13px; color:#cbd5e1; margin-bottom:12px;">
-                            Mevcut Sürüm: <b id="mevcut-surum-etiketi">v1.4.0</b><br>
-                            <span style="font-size:12px; color:#94a3b8;">Güncelleme indirildiğinde mevcut müşteri, stok ve bakiye verileriniz korunur.</span>
-                        </div>
-                        <button type="button" class="btn-secondary" style="width:100%; padding:10px; margin-bottom:12px;" onclick="uzakGuncellemeKontrolEt(true)">🔍 Güncellemeleri Kontrol Et</button>
-                        <div id="guncelleme-durum-alani" style="font-size:13px; line-height:1.6; padding:12px; background:#0d121d; border:1px solid var(--border-subtle); border-radius:9px;">
-                            Güncelleme kontrolü bekleniyor...
-                        </div>
-                        <button id="guncelleme-indir-butonu" type="button" class="btn-green hidden" onclick="guncellemeDosyasiniIndir()">⬇️ Yeni Güncellemeyi İndir</button>
                     </div>
                 </div>
 
@@ -1901,7 +2079,7 @@
                         <div class="gecmis-filtre-grid">
                             <div class="form-group">
                                 <label>İşletme / Firma Adı</label>
-                                <input type="text" id="ayr-isletme-adi" placeholder="Örn: Yıldız Ticaret">
+                                <input type="text" id="ayr-isletme-adi" placeholder="Örn: Demirkapı Çiftliği">
                             </div>
                             <div class="form-group">
                                 <label>📲 Yönetici WhatsApp Numarası (Gün Sonu Özeti İçin)</label>
@@ -2926,22 +3104,6 @@
                     </div>
                 </div>
 
-                <!-- SESLİ ASİSTAN -->
-                <div id="screen-sesli" class="hidden">
-                    <button class="btn-back" onclick="goHome()">⬅️ Ana Menüye Dön</button>
-                    <div class="section-title">🎙️ Sesli Komut Asistanı</div>
-                    <div class="card" style="text-align: center; padding: 28px 15px;">
-                        <div style="font-size: 46px; margin-bottom: 12px;" id="mic-icon">🎤</div>
-                        <div id="sesli-durum" style="font-weight: bold; font-size: 15px; color: var(--accent-text); margin-bottom: 12px;">Dinlemeye Hazır</div>
-                        <div style="font-size: 13px; color: #94a3b8; margin-bottom: 18px; line-height: 1.5;">
-                            Mikrofon butonuna basıp konuşun:<br>
-                            <i>Örn: "Ahmet'ten 5000 lira tahsilat aldım"</i>
-                        </div>
-                        <button class="btn-green" onclick="sesliDinlemeyiBaslat()" style="font-size: 16px; padding: 14px;">🎙️ Konuşmaya Başla</button>
-                        <div id="sesli-sonuc" style="margin-top: 18px; font-weight: bold; background: #0d121d; color: #e2e8f0; padding: 12px; border-radius: 9px; border: 1px solid var(--border-subtle); font-size: 13.5px; text-align: left;"></div>
-                    </div>
-                </div>
-
                 <!-- DEĞİŞİKLİK & SİLME DENETİM GÜNLÜĞÜ -->
                 <div id="screen-denetim" class="hidden">
                     <button class="btn-back" onclick="goHome()">⬅️ Ana Menüye Dön</button>
@@ -3129,11 +3291,8 @@
     </div>
 
     <script>
-        /* --- SATIŞ / GÜNCELLEME SÜRÜM AYARLARI --- */
-        const UYGULAMA_SURUMU = "1.4.0";
-        const SURUM_BILGI_URL = "./version.json";
+        /* --- TEMEL SÜRÜM & ID YARDIMCISI --- */
         const VARSAYILAN_NTFY_KANAL = "demirkapi_siparis_2026_x9";
-        let sonGuncellemePaketi = null;
         let idSayac = 1;
 
         function benzersizIdUret(onEk = "id") {
@@ -3143,95 +3302,6 @@
             }
             return `${onEk}_${Date.now()}_${idSayac}_${Math.random().toString(36).slice(2, 8)}`;
         }
-
-        function surumKarisikMiBuyuk(uzak, mevcut) {
-            const p1 = String(uzak || "").trim().split(".").map(n => parseInt(n, 10) || 0);
-            const p2 = String(mevcut || "").trim().split(".").map(n => parseInt(n, 10) || 0);
-            const len = Math.max(p1.length, p2.length);
-            for (let i = 0; i < len; i++) {
-                const a = p1[i] || 0;
-                const b = p2[i] || 0;
-                if (a > b) return true;
-                if (a < b) return false;
-            }
-            return false;
-        }
-
-        function guncellemeArayuzunuGuncelle(paket, manuelMi = false) {
-            const mevcutEtiket = document.getElementById("mevcut-surum-etiketi");
-            const menuAciklama = document.getElementById("menu-guncelleme-aciklama");
-            const badge = document.getElementById("guncelleme-badge");
-            const durumAlani = document.getElementById("guncelleme-durum-alani");
-            const indirBtn = document.getElementById("guncelleme-indir-butonu");
-            const ustBanner = document.getElementById("yeni-surum-banner");
-            const ustBannerMetin = document.getElementById("yeni-surum-banner-metin");
-
-            if (mevcutEtiket) mevcutEtiket.innerText = `v${UYGULAMA_SURUMU}`;
-
-            if (paket && paket.surum && surumKarisikMiBuyuk(paket.surum, UYGULAMA_SURUMU)) {
-                sonGuncellemePaketi = paket;
-                if (badge) {
-                    badge.innerText = "!";
-                    badge.classList.remove("hidden");
-                }
-                if (menuAciklama) {
-                    menuAciklama.innerText = `Yeni sürüm hazır: v${paket.surum} (İndir)`;
-                }
-                if (ustBanner && ustBannerMetin) {
-                    ustBannerMetin.innerHTML = `<b>🆕 Yeni Güncelleme Geldi: v${paket.surum}</b> (Mevcut: v${UYGULAMA_SURUMU}) — ${paket.notlar || "Yeni özellikler eklendi."}`;
-                    ustBanner.classList.remove("hidden");
-                }
-                if (durumAlani) {
-                    durumAlani.innerHTML = `
-                        <div style="color:#fde68a;">
-                            <b>🆕 Yeni Sürüm Mevcut: v${paket.surum}</b> (Mevcut sürümünüz: v${UYGULAMA_SURUMU})<br>
-                            <b>Güncelleme Notları:</b> ${paket.notlar || "Yeni özellik ve iyileştirmeler eklendi."}
-                        </div>
-                    `;
-                }
-                if (indirBtn) indirBtn.classList.remove("hidden");
-            } else {
-                sonGuncellemePaketi = null;
-                if (badge) badge.classList.add("hidden");
-                if (menuAciklama) menuAciklama.innerText = `Sürüm v${UYGULAMA_SURUMU} • Güncel`;
-                if (ustBanner) ustBanner.classList.add("hidden");
-                if (indirBtn) indirBtn.classList.add("hidden");
-                if (durumAlani && manuelMi) {
-                    durumAlani.innerHTML = `<span style="color:var(--accent-text); font-weight:700;">✅ Uygulamanız en güncel sürümde (v${UYGULAMA_SURUMU}).</span>`;
-                }
-            }
-        }
-
-        async function uzakGuncellemeKontrolEt(manuelMi = false) {
-            const durumAlani = document.getElementById("guncelleme-durum-alani");
-            if (durumAlani && manuelMi) {
-                durumAlani.innerHTML = "⏳ Güncelleme sunucusu kontrol ediliyor...";
-            }
-            try {
-                const ayirici = SURUM_BILGI_URL.includes("?") ? "&" : "?";
-                const resp = await fetch(`${SURUM_BILGI_URL}${ayirici}t=${Date.now()}`, { cache: "no-store" });
-                if (!resp.ok) throw new Error("Ağ yanıtı alınamadı");
-                const data = await resp.json();
-                guncellemeArayuzunuGuncelle(data, manuelMi);
-            } catch (e) {
-                if (durumAlani && manuelMi) {
-                    durumAlani.innerHTML = `<span style="color:#94a3b8;">ℹ️ Güncelleme dosyasına şu an ulaşılamadı (v${UYGULAMA_SURUMU} aktif).</span>`;
-                }
-            }
-        }
-
-        function guncellemeDosyasiniIndir() {
-            const hedefUrl = (sonGuncellemePaketi && sonGuncellemePaketi.indirmeUrl) || "./index.html";
-            const surumAdi = (sonGuncellemePaketi && sonGuncellemePaketi.surum) || UYGULAMA_SURUMU;
-            const link = document.createElement("a");
-            link.href = hedefUrl;
-            link.download = `Cari_Hesap_v${surumAdi}.html`;
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-        }
-
-        window.addEventListener("load", () => uzakGuncellemeKontrolEt(false));
 
         /* --- WHITE-LABEL TEMA & RENK ÖZELLEŞTİRME (ÖZELLİK 6) --- */
         function hexToRgb(hex) {
@@ -4435,18 +4505,6 @@
                 banner?.classList.add('hidden');
                 if (rolBtn) rolBtn.innerText = '👤 Yönetici';
             }
-        }
-
-        function personelModunaGec() {
-            let pin = document.getElementById('ayr-yonetici-pin')?.value.trim() || (veritabani.ayarlar && veritabani.ayarlar.yoneticiPin) || '1234';
-            if (veritabani.ayarlar) {
-                veritabani.ayarlar.yoneticiPin = pin;
-                verileriKaydet('Personel Modu PIN');
-            }
-            localStorage.setItem('demirkapi_personel_modu', '1');
-            personelModunuUygula();
-            goHome();
-            alert(`Saha / Personel Modu açıldı.\nKasa, kâr ve silme işlemleri gizlendi.\nYönetici moduna dönmek için PIN kodunuz: ${pin}`);
         }
 
         function yoneticiModunaDon() {
@@ -5805,7 +5863,6 @@
             else if (screenName === 'gecmis') gecmisiGoster();
             else if (screenName === 'ayarlar') isletmeArayuzunuGuncelle();
             else if (screenName === 'denetim') denetimGunlugunuGoster();
-            else if (screenName === 'guncelleme') guncellemeArayuzunuGuncelle(sonGuncellemePaketi, false);
             else if (screenName === 'siparis-portali') b2bPortalEkraniniHazirla();
             window.scrollTo(0, 0);
         }
@@ -9806,55 +9863,6 @@ Kalan emanet: ${yeniKalan} adet.`);
                 } catch (err) { alert("Dosya okuma hatası!"); }
             };
             reader.readAsText(dosya);
-        }
-
-        /* --- SESLİ ASİSTAN --- */
-        function sesliDinlemeyiBaslat() {
-            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-            if (!SpeechRecognition) return alert("Tarayıcı sesli komutu desteklemiyor.");
-            const recognition = new SpeechRecognition();
-            recognition.lang = 'tr-TR';
-            document.getElementById('sesli-durum').innerText = "🔴 Dinleniyor...";
-            recognition.onresult = (event) => {
-                const cumle = event.results[0][0].transcript;
-                document.getElementById('sesli-sonuc').innerHTML = `<b>Söylenen:</b> "${cumle}"`;
-                document.getElementById('sesli-durum').innerText = "✅ Tamamlandı";
-                komutuIsle(cumle);
-            };
-            recognition.onerror = () => { document.getElementById('sesli-durum').innerText = "Dinlemeye Hazır"; };
-            recognition.onend = () => {
-                const durumEl = document.getElementById('sesli-durum');
-                if (durumEl && durumEl.innerText.includes("Dinleniyor")) durumEl.innerText = "Dinlemeye Hazır";
-            };
-            recognition.start();
-        }
-
-        function komutuIsle(cumle) {
-            let k = cumle.toLowerCase();
-            let simdi = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-            if (k.includes("tahsilat") || k.includes("aldım")) {
-                let tutar = (k.match(/(\d+)/) || [0, 0])[1];
-                let kelimeler = cumle.split(" ");
-                let musteri = kelimeler[0].replace(/'ten|'tan|'den|'dan/gi, "");
-                if (tutar > 0) {
-                    veritabani.bekleyenler.push({
-                        id: benzersizIdUret('bek'),
-                        tip: 'Tahsilat',
-                        islemTipi: 'Tahsilat',
-                        durum: 'Bekliyor',
-                        musteri,
-                        tutar: Number(tutar),
-                        kanal: 'Nakit (Kasa)',
-                        tarih: simdi,
-                        aciklama: 'Sesli Komut'
-                    });
-                    verileriKaydet(`Sesli Tahsilat: ${musteri}`);
-                    bekleyenleriGoster();
-                    alert(`${musteri} için ${tutar} ₺ tahsilat onaya eklendi!`);
-                }
-            } else {
-                alert("Tahsilat için 'Ahmet'ten 5000 lira tahsilat aldım' şeklinde söyleyebilirsiniz.");
-            }
         }
 
         /* --- SAYFA AÇILIŞ İLKLENDİRMESİ --- */
