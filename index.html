@@ -925,21 +925,191 @@
 
         .fis-hareket-satir:last-child { margin-bottom: 0; }
 
-        .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+        /* 1. Dalgalı Zümrüt-Turkuaz Başlıklı Koyu Giriş Teması */
+        .auth-wave-card {
+            position: relative;
+            z-index: 1;
+            background: #0b101b;
+            border: 1px solid rgba(52, 211, 153, 0.22);
+            box-shadow: 0 24px 55px rgba(0, 0, 0, 0.65);
+            border-radius: 26px;
+            overflow: hidden;
+        }
+        .auth-wave-hero {
+            position: relative;
+            background: linear-gradient(135deg, #059669 0%, #10b981 48%, #06b6d4 100%);
+            padding: 30px 20px 48px 20px;
+            text-align: center;
+            overflow: hidden;
+        }
+        .auth-wave-hero::before {
+            content: "";
+            position: absolute;
+            top: -40px;
+            right: -40px;
+            width: 180px;
+            height: 180px;
+            background: radial-gradient(circle, rgba(255,255,255,0.22) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .auth-wave-svg {
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 44px;
+            display: block;
+        }
+        .auth-wave-emblem {
+            width: 66px;
+            height: 66px;
+            margin: 0 auto 10px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.55));
+        }
+        .auth-wave-body {
+            padding: 16px 22px 24px 22px;
+        }
+        .auth-wave-body .auth-input-wrap input {
+            border-radius: 999px;
+            height: 46px;
+            background: #131a29;
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            padding-left: 40px;
+            padding-right: 40px;
+        }
+        .auth-wave-body .auth-input-wrap input:focus {
+            border-color: #14b8a6;
+            box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.2);
+        }
+        .auth-wave-body .auth-input-icon {
+            left: 15px;
+        }
+        .auth-wave-body .auth-eye-btn {
+            right: 13px;
+        }
+
+        /* Modern Cam Efektli & Aura Işıklı Giriş Teması */
+        .auth-aura-wrap {
+            position: relative;
+            max-width: 440px;
+            margin: 18px auto 0 auto;
+            padding: 16px;
+        }
+        .auth-aura-glow {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 280px;
+            height: 280px;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.28) 0%, rgba(56, 189, 248, 0.14) 45%, transparent 72%);
+            filter: blur(28px);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .auth-glass-card {
+            position: relative;
+            z-index: 1;
+            background: linear-gradient(165deg, rgba(20, 27, 42, 0.88) 0%, rgba(12, 16, 26, 0.94) 100%);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            border-radius: 22px;
+            padding: 24px 20px;
+        }
+        .auth-orb-logo {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 12px auto;
+            border-radius: 20px;
+            background: radial-gradient(circle at 30% 25%, #34d399 0%, #059669 55%, #064e3b 100%);
+            box-shadow: 0 10px 28px rgba(16, 185, 129, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+        .auth-input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .auth-input-icon {
+            position: absolute;
+            left: 12px;
+            font-size: 14px;
+            opacity: 0.7;
+            pointer-events: none;
+        }
+        .auth-input-wrap input {
+            padding-left: 36px;
+            padding-right: 36px;
+            height: 44px;
+            border-radius: 12px;
+            background: rgba(9, 13, 20, 0.72);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            font-size: 14px;
+        }
+        .auth-input-wrap input:focus {
+            border-color: var(--emerald-btn);
+            background: rgba(9, 13, 20, 0.92);
+        }
+        .auth-eye-btn {
+            position: absolute;
+            right: 10px;
+            background: none;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            font-size: 15px;
+            padding: 4px;
+        }
+        .auth-pill-btn {
+            background: linear-gradient(135deg, var(--emerald-btn) 0%, #0ea5e9 100%);
+            color: #ffffff;
+            border: none;
+            width: 100%;
+            padding: 13px 16px;
+            border-radius: 999px;
+            font-size: 14.5px;
+            font-weight: 800;
+            cursor: pointer;
+            margin-top: 10px;
+            box-shadow: 0 8px 24px var(--accent-glow);
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+        .auth-pill-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+        .auth-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            margin-bottom: 16px;
+            background: rgba(9, 13, 20, 0.7);
+            padding: 4px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.14);
+        }
         .auth-tab {
-            padding: 9px;
-            border-radius: 8px;
-            border: 1px solid var(--border-subtle);
-            background: #0d121c;
+            padding: 8px 10px;
+            border-radius: 999px;
+            border: none;
+            background: transparent;
             color: var(--text-secondary);
+            font-size: 12.5px;
             font-weight: 700;
             cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease;
         }
 
         .auth-tab.active {
-            background: #1b2436;
+            background: var(--emerald-btn);
             color: #ffffff;
-            border-color: var(--border-strong);
+            box-shadow: 0 2px 10px var(--accent-glow);
         }
 
         .filtre-chip-grubu { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
@@ -1716,44 +1886,67 @@
     </div>
 
     <!-- GİRİŞ / KAYIT EKRANI -->
-    <div id="auth-screen" class="container" style="max-width:460px; margin-top:20px;">
-        <div id="auth-install-banner" class="install-banner">
-            <div>
-                <div style="font-weight:800; font-size:13.5px;">📲 Uygulamayı Cihazınıza İndirin</div>
-                <div style="font-size:11.5px; color:#94a3b8;">Tarayıcı çubuğu olmadan tam ekran masaüstü / telefon uygulaması olarak kullanın.</div>
+    <div id="auth-screen" class="auth-aura-wrap" style="padding: 12px;">
+        <div class="auth-aura-glow"></div>
+
+        <div class="auth-wave-card">
+            <div class="auth-wave-hero">
+                <div class="auth-wave-emblem">
+                    <svg width="58" height="58" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M32 6L46 20L56 16L50 38L32 56L14 38L8 16L18 20L32 6Z" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round"/>
+                        <path d="M20 26L32 16L44 26L32 42L20 26Z" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round" fill="rgba(255,255,255,0.14)"/>
+                    </svg>
+                </div>
+                <div style="font-size:24px; font-weight:900; color:#ffffff; letter-spacing:-0.3px;">Hoş Geldiniz</div>
+                <div style="font-size:13px; color:rgba(255,255,255,0.88); margin-top:3px; font-weight:500;">Hesabınıza giriş yapın</div>
+
+                <svg class="auth-wave-svg" viewBox="0 0 500 60" preserveAspectRatio="none">
+                    <path d="M0,25 C150,65 350,-10 500,32 L500,60 L0,60 Z" fill="#0b101b"/>
+                </svg>
             </div>
-            <button type="button" class="install-btn" onclick="uygulamayiKurTetikle()">İndir / Kur</button>
+
+            <div class="auth-wave-body">
+                <div class="auth-tabs" style="margin-bottom:18px;">
+                    <button type="button" id="tab-giris" class="auth-tab active" onclick="authModDegistir('giris')">Giriş Yap</button>
+                    <button type="button" id="tab-kayit" class="auth-tab" onclick="authModDegistir('kayit')">Yeni Hesap Aç</button>
+                </div>
+
+                <div id="kayit-isletme-alani" class="form-group hidden">
+                    <label>İşletme / Firma Adı</label>
+                    <div class="auth-input-wrap">
+                        <span class="auth-input-icon">🏢</span>
+                        <input type="text" id="auth-isletme" placeholder="Örn: Yıldız Ticaret">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>E-posta</label>
+                    <div class="auth-input-wrap">
+                        <span class="auth-input-icon">✉️</span>
+                        <input type="email" id="auth-eposta" placeholder="e-posta@adresiniz.com" autocomplete="email">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Şifre</label>
+                    <div class="auth-input-wrap">
+                        <span class="auth-input-icon">🔒</span>
+                        <input type="password" id="auth-sifre" placeholder="••••••••" autocomplete="current-password">
+                        <button type="button" class="auth-eye-btn" onclick="authSifreGosterGizle()" title="Şifreyi Göster/Gizle">👁️</button>
+                    </div>
+                </div>
+
+                <button type="button" id="auth-gonder-btn" class="auth-pill-btn" style="background:linear-gradient(90deg, #10b981 0%, #06b6d4 100%); box-shadow:0 8px 25px rgba(16,185,129,0.38);" onclick="authFormGonder()">Giriş Yap</button>
+                <div id="auth-hata-kutusu" style="margin-top:12px; color:#fca5a5; font-size:13px; font-weight:600; text-align:center;"></div>
+            </div>
         </div>
 
-        <div class="card">
-            <div style="text-align:center; margin-bottom:16px;">
-                <div style="font-size:36px; margin-bottom:6px;">🔐</div>
-                <div style="font-size:19px; font-weight:800; color:#f8fafc;">Cari Hesap Girişi</div>
-                <div style="font-size:12.5px; color:#94a3b8; margin-top:4px;">Her kullanıcı kendi şifreli hesabına ve cari verilerine erişir.</div>
+        <div id="auth-install-banner" class="install-banner" style="margin-top:12px; border-radius:18px; background:rgba(15, 23, 42, 0.85);">
+            <div>
+                <div style="font-weight:800; font-size:13px;">📲 Cihazınıza Uygulama Olarak Kurun</div>
+                <div style="font-size:11px; color:#94a3b8;">Telefon ve bilgisayarda tam ekran açılır.</div>
             </div>
-
-            <div class="auth-tabs">
-                <button type="button" id="tab-giris" class="auth-tab active" onclick="authModDegistir('giris')">Giriş Yap</button>
-                <button type="button" id="tab-kayit" class="auth-tab" onclick="authModDegistir('kayit')">Yeni Hesap Aç</button>
-            </div>
-
-            <div id="kayit-isletme-alani" class="form-group hidden">
-                <label>İşletme / Çiftlik Adı</label>
-                <input type="text" id="auth-isletme" placeholder="Örn: Yılmaz Tarım & Yem">
-            </div>
-
-            <div class="form-group">
-                <label>E-posta Adresi</label>
-                <input type="email" id="auth-eposta" placeholder="ornek@mail.com" autocomplete="email">
-            </div>
-
-            <div class="form-group">
-                <label>Şifre (En az 6 karakter)</label>
-                <input type="password" id="auth-sifre" placeholder="••••••••" autocomplete="current-password">
-            </div>
-
-            <button type="button" id="auth-gonder-btn" class="btn-green" onclick="authFormGonder()">Giriş Yap 🔑</button>
-            <div id="auth-hata-kutusu" style="margin-top:12px; color:#fca5a5; font-size:13px; font-weight:600; text-align:center;"></div>
+            <button type="button" class="install-btn" style="border-radius:999px;" onclick="uygulamayiKurTetikle()">Kur</button>
         </div>
     </div>
 
@@ -4940,6 +5133,12 @@
             });
             alan.innerHTML = html;
             alan.classList.remove('hidden');
+        }
+
+        function authSifreGosterGizle() {
+            let inp = document.getElementById('auth-sifre');
+            if (!inp) return;
+            inp.type = inp.type === 'password' ? 'text' : 'password';
         }
 
         function authModDegistir(mod) {
