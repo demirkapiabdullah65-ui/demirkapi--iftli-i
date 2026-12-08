@@ -3800,6 +3800,7 @@
         const urlParams = new URLSearchParams(window.location.search);
         const isPublicPortalMode = urlParams.get('portal') === '1' && Boolean(urlParams.get('uid'));
         const empUrlToken = urlParams.get('emp') || '';
+        const empUrlUid = urlParams.get('uid') || '';
         let portalPublicUrunler = [];
         let portalAktifNtfyKanal = VARSAYILAN_NTFY_KANAL;
 
@@ -4308,7 +4309,7 @@
                 };
             });
 
-            db.ref(`publicPortals/${aktifKullanici.uid}`).set({
+            db.ref(`publicPortals/${aktifKullanici.uid}`).update({
                 firmaAdi: ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ',
                 temaRenk: ayar.temaRenk || '#10b981',
                 ibanlar: diziyeCevir(ayar.ibanlar),
@@ -6210,7 +6211,8 @@
         if (isPublicPortalMode) {
             publicPortalBaslat();
         } else if (empUrlToken || kayitliCalisanOturumuOku()) {
-            calisanOturumunuBaslat(empUrlToken || kayitliCalisanOturumuOku().token);
+            let kayitliEmp = kayitliCalisanOturumuOku();
+            calisanOturumunuBaslat(empUrlToken || (kayitliEmp && kayitliEmp.token), empUrlUid || (kayitliEmp && kayitliEmp.ownerUid) || '');
         } else {
             auth.onAuthStateChanged((user) => {
                 if (kullaniciVeriRef) {
@@ -7185,6 +7187,9 @@
             if (!confirm('Bu alt kullanıcıyı silmek istediğinize emin misiniz? Bağlı telefonu varsa erişimi hemen kesilir.')) return;
             let silinen = (veritabani.altKullanicilar || []).find(u => u.id === id);
             if (silinen && silinen.token) {
+                if (aktifKullanici && aktifKullanici.uid) {
+                    db.ref(`publicPortals/${aktifKullanici.uid}/calisanlar/${silinen.token}`).remove().catch(() => {});
+                }
                 db.ref('employeeAccess/' + silinen.token).remove().catch(() => {});
             }
             veritabani.altKullanicilar = (veritabani.altKullanicilar || []).filter(u => u.id !== id);
@@ -7226,7 +7231,7 @@
             }
 
             let ayar = veritabani.ayarlar || varsayilanAyarlar();
-            await db.ref('employeeAccess/' + u.token).set({
+            let erisimObj = {
                 ownerUid: aktifKullanici.uid,
                 altKullaniciId: u.id,
                 ad: u.ad,
@@ -7234,10 +7239,12 @@
                 firmaAdi: ayar.isletmeAdi || 'İŞLETME',
                 aktif: true,
                 olusturma: new Date().toISOString()
-            }).catch(() => {});
+            };
+            await db.ref(`publicPortals/${aktifKullanici.uid}/calisanlar/${u.token}`).set(erisimObj).catch(() => {});
+            await db.ref('employeeAccess/' + u.token).set(erisimObj).catch(() => {});
 
             let baseUrl = window.location.href.split('?')[0].split('#')[0];
-            let link = `${baseUrl}?emp=${encodeURIComponent(u.token)}`;
+            let link = `${baseUrl}?emp=${encodeURIComponent(u.token)}&uid=${encodeURIComponent(aktifKullanici.uid)}`;
             aktifQrCalisanAdi = u.ad;
 
             document.getElementById('calisan-qr-baslik').innerText = `👤 ${u.ad} (${u.rol.toUpperCase()})`;
@@ -7265,10 +7272,19 @@
             window.open(`https://wa.me/?text=${encodeURIComponent(mesaj)}`, '_blank');
         }
 
-        async function calisanOturumunuBaslat(token) {
+        async function calisanOturumunuBaslat(token, ownerUidParam = '') {
             try {
-                let snap = await db.ref('employeeAccess/' + token).once('value');
-                let erisim = snap.val();
+                let erisim = null;
+                if (ownerUidParam) {
+                    try {
+                        let pSnap = await db.ref(`publicPortals/${ownerUidParam}/calisanlar/${token}`).once('value');
+                        erisim = pSnap.val();
+                    } catch (err1) {}
+                }
+                if (!erisim) {
+                    let snap = await db.ref('employeeAccess/' + token).once('value');
+                    erisim = snap.val();
+                }
                 if (!erisim || !erisim.ownerUid || erisim.aktif === false) {
                     localStorage.removeItem('demirkapi_emp_session');
                     localStorage.removeItem('demirkapi_aktif_alt_kullanici');
