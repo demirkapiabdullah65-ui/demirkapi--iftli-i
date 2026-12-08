@@ -1347,6 +1347,12 @@
         </div>
 
         <div style="display:flex; align-items:center; gap:6px;">
+            <select id="header-dil-secici" onchange="uygulamaDiliDegistir(this.value)" style="width:auto; padding:4px 6px; font-size:11px; border-radius:7px;">
+                <option value="tr">🇹🇷 TR</option>
+                <option value="en">🇬🇧 EN</option>
+                <option value="ar">🇸🇦 AR</option>
+            </select>
+            <button type="button" id="header-rol-btn" class="btn-secondary hidden" style="padding:5px 8px; font-size:11px;" onclick="altKullaniciPinGirisAc()" title="Kullanıcı / Rol Değiştir">👤 Rol</button>
             <button id="header-kur-btn" class="install-btn" style="padding:5px 10px; font-size:11px;" onclick="uygulamayiKurTetikle()">📲 Kur</button>
             <span id="sync-indicator" class="sync-status">🔒 Kilitli</span>
             <button id="cikis-butonu" class="logout-btn hidden" onclick="cikisYap()">Çıkış</button>
@@ -1395,6 +1401,35 @@
                 <button type="button" onclick="document.getElementById('kurulum-modal').classList.add('hidden')" style="background:none; border:none; font-size:18px; color:#e2e8f0; cursor:pointer;">✖</button>
             </div>
             <div id="kurulum-talimat-metni" style="font-size:13px; color:#e2e8f0; line-height:1.6;"></div>
+        </div>
+    </div>
+
+    <!-- SÖZ VERİLEN ÖDEME / ARAMA HATIRLATICISI MODALI -->
+    <div id="odeme-sozu-modal" class="belge-modal-overlay hidden" onclick="this.classList.add('hidden')">
+        <div class="belge-modal-icerik" style="text-align:left; max-width:440px;" onclick="event.stopPropagation()">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <b style="font-size:15px; color:#93c5fd;">📞 Ödeme Sözü / Arama Hatırlatıcısı Ekle</b>
+                <button type="button" class="btn-danger" onclick="document.getElementById('odeme-sozu-modal').classList.add('hidden')">Kapat ✖</button>
+            </div>
+            <div class="form-group">
+                <label>Müşteri Adı *</label>
+                <input type="text" id="soz-musteri" list="musteri-listesi-datalist" placeholder="Müşteri adı...">
+            </div>
+            <div class="gecmis-filtre-grid">
+                <div class="form-group">
+                    <label>Söz Verilen Tarih *</label>
+                    <input type="date" id="soz-tarih">
+                </div>
+                <div class="form-group">
+                    <label>Beklenen Tutar (TL)</label>
+                    <input type="number" step="0.01" id="soz-tutar" placeholder="0.00">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Görüşme Notu</label>
+                <input type="text" id="soz-not" placeholder="Örn: Cuma günü öğleden sonra aranacak">
+            </div>
+            <button type="button" class="btn-green" style="margin-top:0;" onclick="odemeSozuKaydet()">✅ Hatırlatıcıyı Kaydet</button>
         </div>
     </div>
 
@@ -1604,6 +1639,9 @@
                         </div>
                         <button type="button" class="install-btn" onclick="uygulamayiKurTetikle()">Kur</button>
                     </div>
+
+                    <!-- BUGÜN ARANACAKLAR / SÖZ VERİLEN ÖDEMELER -->
+                    <div id="bugun-aranacaklar-alani" class="vade-uyari-kutusu hidden" style="background: rgba(59, 130, 246, 0.12); border-color: rgba(96, 165, 250, 0.45);"></div>
 
                     <!-- VADESİ GELEN / GEÇEN ÖDEMELER UYARI KUTUSU -->
                     <div id="vade-uyari-alani" class="vade-uyari-kutusu hidden"></div>
@@ -1923,17 +1961,28 @@
                         </div>
 
                         <div class="logo-ayar-kutusu" style="border-color: rgba(251, 191, 36, 0.4);">
-                            <label>🔐 Saha / Personel Modu &amp; Yönetici PIN Kodu</label>
-                            <div style="font-size:11.5px; color:#94a3b8; margin-bottom:8px;">Şoföre veya saha elemanına cihazı verirken Kasa, Finans, Aylık Kâr ve Silme yetkilerini gizleyebilirsiniz.</div>
-                            <div class="gecmis-filtre-grid">
+                            <label>👥 PIN'li Alt Kullanıcı Rolleri (Kasiyer, Depocu, Şoför)</label>
+                            <div style="font-size:11.5px; color:#94a3b8; margin-bottom:8px;">Çalışanlara ayrı PIN tanımlayıp yetkilerini kısıtlayabilirsiniz. Yapılan her işlem Denetim Günlüğü'ne kendi adıyla yazılır.</div>
+                            <div class="gecmis-filtre-grid" style="margin-bottom:10px;">
                                 <div class="form-group" style="margin-bottom:0;">
                                     <label>Yönetici PIN (4 Hane)</label>
                                     <input type="password" id="ayr-yonetici-pin" maxlength="6" placeholder="Örn: 1234">
                                 </div>
                                 <div class="form-group" style="margin-bottom:0; display:flex; align-items:flex-end;">
-                                    <button type="button" class="btn-secondary" style="width:100%; padding:10px; border-color:rgba(251,191,36,0.5); color:#fde68a;" onclick="personelModunaGec()">👷 Personel Moduna Geç</button>
+                                    <button type="button" class="btn-secondary" style="width:100%; padding:10px; border-color:rgba(251,191,36,0.5); color:#fde68a;" onclick="altKullaniciPinGirisAc()">👤 PIN ile Kullanıcı Değiştir</button>
                                 </div>
                             </div>
+                            <div style="display:grid; grid-template-columns: 1.2fr 0.8fr 1fr auto; gap:6px; align-items:end; margin-bottom:8px;">
+                                <input type="text" id="alt-kul-ad" placeholder="Adı (Örn: Ali)">
+                                <input type="password" id="alt-kul-pin" maxlength="6" placeholder="PIN">
+                                <select id="alt-kul-rol">
+                                    <option value="kasiyer">Kasiyer</option>
+                                    <option value="depocu">Depocu</option>
+                                    <option value="sofor">Şoför</option>
+                                </select>
+                                <button type="button" class="btn-secondary" style="padding:10px;" onclick="altKullaniciEkle()">➕ Ekle</button>
+                            </div>
+                            <div id="alt-kullanici-listesi"></div>
                         </div>
 
                         <div class="logo-ayar-kutusu" style="border-color: rgba(248, 113, 113, 0.45);">
@@ -2363,6 +2412,7 @@
                     <div class="section-title">
                         <span>📒 Müşteri &amp; Silaj / Tarla Borç Takibi</span>
                         <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button type="button" class="btn-secondary" style="background:#1d4ed8; color:#fff;" onclick="odemeSozuModalAc('')">📞 Ödeme Sözü Ekle</button>
                             <button type="button" class="btn-secondary" style="background:#065f46; color:#fff;" onclick="ibanKartiWhatsAppPaylas()">🏦 IBAN Kartı At</button>
                             <button type="button" class="btn-excel" onclick="tumCarilerExcelIndir()">📊 Tüm Cariler Excel</button>
                         </div>
@@ -3470,7 +3520,8 @@
                 lisansBitis: '',
                 lisansImza: '',
                 lisansMasterPin: '2026',
-                lisansFirmaKilitle: false
+                lisansFirmaKilitle: false,
+                dil: 'tr'
             };
         }
 
@@ -3487,6 +3538,8 @@
                 virmanlar: [],
                 teklifler: [],
                 alisFaturalari: [],
+                odemeSozleri: [],
+                altKullanicilar: [],
                 islemler: [],
                 stoklar: {},
                 kritikStok: {},
@@ -3593,6 +3646,8 @@
             birlesik.virmanlar = diziyeCevir(birlesik.virmanlar);
             birlesik.teklifler = diziyeCevir(birlesik.teklifler);
             birlesik.alisFaturalari = diziyeCevir(birlesik.alisFaturalari);
+            birlesik.odemeSozleri = diziyeCevir(birlesik.odemeSozleri);
+            birlesik.altKullanicilar = diziyeCevir(birlesik.altKullanicilar);
             birlesik.ayarlar.ibanlar = diziyeCevir(birlesik.ayarlar.ibanlar);
             birlesik.islemler = diziyeCevir(birlesik.islemler);
             birlesik.stoklar = fbObjeKeyleriCoz(birlesik.stoklar);
@@ -4362,13 +4417,23 @@
 
         /* --- PERSONEL / SAHA MODU & YÖNETİCİ KİLİDİ --- */
         function personelModunuUygula() {
-            let aktifMi = localStorage.getItem('demirkapi_personel_modu') === '1';
+            let aktifAlt = aktifAltKullaniciGetir();
+            let aktifMi = localStorage.getItem('demirkapi_personel_modu') === '1' || Boolean(aktifAlt);
+            let banner = document.getElementById('personel-modu-banner');
+            let rolBtn = document.getElementById('header-rol-btn');
+
             if (aktifMi) {
                 document.body.classList.add('personel-modu');
-                document.getElementById('personel-modu-banner')?.classList.remove('hidden');
+                if (banner) {
+                    let etiket = aktifAlt ? `${aktifAlt.ad} (${aktifAlt.rol.toUpperCase()})` : 'Saha / Personel Modu';
+                    banner.querySelector('span').innerHTML = `👷 <b>${etiket} Aktif</b> (Yönetici kasa/kâr/silme alanları gizli)`;
+                    banner.classList.remove('hidden');
+                }
+                if (rolBtn) rolBtn.innerText = aktifAlt ? `👤 ${aktifAlt.ad}` : '👤 Personel';
             } else {
                 document.body.classList.remove('personel-modu');
-                document.getElementById('personel-modu-banner')?.classList.add('hidden');
+                banner?.classList.add('hidden');
+                if (rolBtn) rolBtn.innerText = '👤 Yönetici';
             }
         }
 
@@ -4491,6 +4556,8 @@
                     veritabani.ayarlar.logo = dataUrl;
                     logoArayuzunuGuncelle();
             ayarlardakiIbanlariGoster();
+            altKullanicilariListele();
+            uygulamaDiliniUygula(ayar.dil || localStorage.getItem('demirkapi_dil') || 'tr');
             sektorModunuUygula();
             lisansDurumunuKontrolEt();
             if (document.getElementById('ayr-sektor-modu')) {
@@ -4866,7 +4933,8 @@
                 lisansBitis: document.getElementById('lic-bitis')?.value || (veritabani.ayarlar && veritabani.ayarlar.lisansBitis) || '',
                 lisansImza: document.getElementById('lic-imza')?.value.trim() || (veritabani.ayarlar && veritabani.ayarlar.lisansImza) || '',
                 lisansMasterPin: document.getElementById('lic-master-pin')?.value.trim() || (veritabani.ayarlar && veritabani.ayarlar.lisansMasterPin) || '2026',
-                lisansFirmaKilitle: document.getElementById('lic-firma-kilitle')?.checked || false
+                lisansFirmaKilitle: document.getElementById('lic-firma-kilitle')?.checked || false,
+                dil: document.getElementById('header-dil-secici')?.value || (veritabani.ayarlar && veritabani.ayarlar.dil) || 'tr'
             };
             geciciSecilenLogo = null;
             temaRenginiUygula(temaRenk);
@@ -5667,6 +5735,8 @@
             document.getElementById('nav-anasayfa').classList.add('active');
             ustSekmeAktifGuncelle('menu');
             dashboardKpiGuncelle();
+            bugunAranacaklariGuncelle();
+            bugunAranacaklariGuncelle();
             vadeUyarilariniGuncelle();
             bekleyenSayisiniGuncelle();
             emanetRozetGuncelle();
@@ -5803,6 +5873,7 @@
                     document.getElementById('app-shell').classList.remove('hidden');
                     document.getElementById('top-subbar').classList.remove('hidden');
                     document.getElementById('cikis-butonu').classList.remove('hidden');
+                    document.getElementById('header-rol-btn')?.classList.remove('hidden');
                     document.getElementById('header-kullanici-eposta').innerText = user.email;
                     personelModunuUygula();
 
@@ -5840,6 +5911,7 @@
                     document.getElementById('top-subbar').classList.add('hidden');
                     document.getElementById('auth-screen').classList.remove('hidden');
                     document.getElementById('cikis-butonu').classList.add('hidden');
+                    document.getElementById('header-rol-btn')?.classList.add('hidden');
                     document.getElementById('header-isletme-adi').innerText = 'DEMİRKAPI CARİ TAKİP';
                     document.getElementById('header-kullanici-eposta').innerText = 'Giriş bekleniyor';
                     bulutDurumuGuncelle();
@@ -6551,6 +6623,260 @@
                 guncelDb.bekleyenler = guncelDb.bekleyenler.filter((b, i) => !(b && ((b.id && seciliIdler.has(b.id)) || (!b.id && indeksler.includes(i)))));
                 return guncelDb.bekleyenler.length !== eskiLen;
             }, null);
+        }
+
+        /* =========================================================
+           1. SÖZ VERİLEN ÖDEME / BUGÜN ARANACAKLAR LİSTESİ
+           ========================================================= */
+        function odemeSozuModalAc(musteriAdi = '', tutar = '') {
+            let bugun = new Date().toISOString().split('T')[0];
+            document.getElementById('soz-musteri').value = musteriAdi || '';
+            document.getElementById('soz-tarih').value = bugun;
+            document.getElementById('soz-tutar').value = tutar ? Number(tutar).toFixed(2) : '';
+            document.getElementById('soz-not').value = '';
+            document.getElementById('odeme-sozu-modal').classList.remove('hidden');
+        }
+
+        function odemeSozuKaydet() {
+            let musteri = document.getElementById('soz-musteri').value.trim();
+            let tarih = document.getElementById('soz-tarih').value;
+            let tutar = Number(document.getElementById('soz-tutar').value || 0);
+            let not = document.getElementById('soz-not').value.trim();
+
+            if (!musteri || !tarih) return alert('Lütfen müşteri adı ve söz verilen tarihi girin!');
+            if (!veritabani.odemeSozleri) veritabani.odemeSozleri = [];
+            veritabani.odemeSozleri.unshift({
+                id: benzersizIdUret('soz'),
+                musteri,
+                tarih,
+                tutar,
+                not,
+                durum: 'Bekliyor'
+            });
+            verileriKaydet();
+            document.getElementById('odeme-sozu-modal').classList.add('hidden');
+            ekranlariYenile();
+            alert(`✅ ${musteri} için ${tarih} tarihine arama/ödeme hatırlatıcısı eklendi!`);
+        }
+
+        function odemeSozuKapat(sozId) {
+            let s = (veritabani.odemeSozleri || []).find(x => x.id === sozId);
+            if (!s) return;
+            s.durum = 'Tamamlandı';
+            verileriKaydet();
+            ekranlariYenile();
+        }
+
+        function bugunAranacaklariGuncelle() {
+            let alan = document.getElementById('bugun-aranacaklar-alani');
+            if (!alan) return;
+            let bugun = new Date().toISOString().split('T')[0];
+            let liste = (veritabani.odemeSozleri || []).filter(s => s.durum === 'Bekliyor' && s.tarih <= bugun);
+            if (liste.length === 0) {
+                alan.classList.add('hidden');
+                return;
+            }
+            let html = `<div style="font-weight:800; color:#93c5fd; font-size:13px; margin-bottom:6px;">📞 Bugün Aranacaklar / Söz Verilen Ödemeler (${liste.length})</div>`;
+            liste.forEach(s => {
+                let kart = (veritabani.cariKartlar || {})[s.musteri] || {};
+                let telBtn = kart.tel ? `<a href="tel:${kart.tel.replace(/\s+/g, '')}" class="btn-call">📞 Ara</a>` : '';
+                let safeM = s.musteri.replace(/'/g, "\'");
+                html += `
+                    <div class="vade-satir">
+                        <div>
+                            <div style="font-weight:700; color:#f8fafc;">👤 ${s.musteri} ${Number(s.tutar) > 0 ? `• <span style="color:#fde68a;">${Number(s.tutar).toFixed(2)} ₺</span>` : ''}</div>
+                            <div style="font-size:11.5px; color:#cbd5e1;">Söz Tarihi: ${s.tarih}${s.not ? ' • ' + s.not : ''}</div>
+                        </div>
+                        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                            ${telBtn}
+                            <button type="button" class="btn-secondary" onclick="tekMusteriyeWhatsAppHatirlat('${safeM}', ${Number(s.tutar || (veritabani.borclar || {})[s.musteri] || 0)})">📲 WP</button>
+                            <button type="button" class="btn-secondary" style="background:#065f46; color:#fff;" onclick="odemeSozuKapat('${s.id}')">✅ Kapat</button>
+                        </div>
+                    </div>
+                `;
+            });
+            alan.innerHTML = html;
+            alan.classList.remove('hidden');
+        }
+
+        /* =========================================================
+           2. ÇOKLU DİL DESTEĞİ (TR / EN / AR)
+           ========================================================= */
+        const I18N_SOZLUK = {
+            tr: {
+                subtab_menu: '🏠 Dashboard',
+                subtab_borc: '📒 Cari Hesap',
+                subtab_emanet: '📦 Emanet Teslimat',
+                subtab_hizli: '⚡ Hızlı Satış',
+                subtab_teklifler: '📑 Teklifler',
+                subtab_alislar: '🚚 Alış / Tedarikçi',
+                subtab_musteriler: '📍 Konumlar & Cariler',
+                subtab_portal: '🔗 Müşteri Portalı',
+                yeni_satis_btn: '+ Yeni Satış',
+                nav_anasayfa: 'Ana Sayfa',
+                nav_satis: 'Satış',
+                nav_konumlar: 'Konumlar',
+                nav_borc: 'Borçlar',
+                fis_ekstre_baslik: 'CARİ HESAP EKSTRESİ',
+                fis_makbuz_baslik: 'TAHSİLAT MAKBUZU'
+            },
+            en: {
+                subtab_menu: '🏠 Dashboard',
+                subtab_borc: '📒 Accounts',
+                subtab_emanet: '📦 Installment Delivery',
+                subtab_hizli: '⚡ Quick POS',
+                subtab_teklifler: '📑 Quotes',
+                subtab_alislar: '🚚 Purchases',
+                subtab_musteriler: '📍 Locations & Contacts',
+                subtab_portal: '🔗 Customer Portal',
+                yeni_satis_btn: '+ New Sale',
+                nav_anasayfa: 'Home',
+                nav_satis: 'Sale',
+                nav_konumlar: 'Locations',
+                nav_borc: 'Balances',
+                fis_ekstre_baslik: 'ACCOUNT STATEMENT',
+                fis_makbuz_baslik: 'PAYMENT RECEIPT'
+            },
+            ar: {
+                subtab_menu: '🏠 لوحة التحكم',
+                subtab_borc: '📒 الحسابات الجارية',
+                subtab_emanet: '📦 تسليم الأمانات',
+                subtab_hizli: '⚡ بيع سريع',
+                subtab_teklifler: '📑 عروض الأسعار',
+                subtab_alislar: '🚚 المشتريات',
+                subtab_musteriler: '📍 المواقع والعملاء',
+                subtab_portal: '🔗 بوابة العميل',
+                yeni_satis_btn: '+ بيع جديد',
+                nav_anasayfa: 'الرئيسية',
+                nav_satis: 'بيع',
+                nav_konumlar: 'المواقع',
+                nav_borc: 'الديون',
+                fis_ekstre_baslik: 'كشف حساب العميل',
+                fis_makbuz_baslik: 'إيصال قبض'
+            }
+        };
+
+        function dilMetni(anahtar) {
+            let dil = (veritabani && veritabani.ayarlar && veritabani.ayarlar.dil) || localStorage.getItem('demirkapi_dil') || 'tr';
+            return (I18N_SOZLUK[dil] && I18N_SOZLUK[dil][anahtar]) || I18N_SOZLUK.tr[anahtar] || anahtar;
+        }
+
+        function uygulamaDiliDegistir(yeniDil) {
+            localStorage.setItem('demirkapi_dil', yeniDil);
+            if (!veritabani.ayarlar) veritabani.ayarlar = varsayilanAyarlar();
+            veritabani.ayarlar.dil = yeniDil;
+            uygulamaDiliniUygula(yeniDil);
+            if (aktifKullanici) verileriKaydet();
+        }
+
+        function uygulamaDiliniUygula(dil) {
+            let d = I18N_SOZLUK[dil] ? dil : 'tr';
+            document.documentElement.lang = d;
+            document.documentElement.dir = d === 'ar' ? 'rtl' : 'ltr';
+            let secici = document.getElementById('header-dil-secici');
+            if (secici) secici.value = d;
+
+            const map = {
+                'subtab-menu': 'subtab_menu',
+                'subtab-borc': 'subtab_borc',
+                'subtab-emanet': 'subtab_emanet',
+                'subtab-hizli': 'subtab_hizli',
+                'subtab-teklifler': 'subtab_teklifler',
+                'subtab-alislar': 'subtab_alislar',
+                'subtab-musteriler': 'subtab_musteriler',
+                'subtab-portal': 'subtab_portal'
+            };
+            Object.entries(map).forEach(([elId, key]) => {
+                let el = document.getElementById(elId);
+                if (el) el.innerText = dilMetni(key);
+            });
+            let yeniSatisBtn = document.querySelector('.btn-top-new-sale');
+            if (yeniSatisBtn) yeniSatisBtn.innerText = dilMetni('yeni_satis_btn');
+
+            const navMap = {
+                'nav-anasayfa': 'nav_anasayfa',
+                'nav-satis': 'nav_satis',
+                'nav-konumlar': 'nav_konumlar',
+                'nav-borc': 'nav_borc'
+            };
+            Object.entries(navMap).forEach(([id, key]) => {
+                let el = document.getElementById(id);
+                if (el && el.lastElementChild) el.lastElementChild.innerText = dilMetni(key);
+            });
+        }
+
+        /* =========================================================
+           3. PIN'Lİ ALT KULLANICI ROLLERİ (KASİYER, DEPOCU, ŞOFÖR)
+           ========================================================= */
+        function aktifAltKullaniciGetir() {
+            try {
+                let raw = localStorage.getItem('demirkapi_aktif_alt_kullanici');
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function altKullaniciEkle() {
+            let ad = document.getElementById('alt-kul-ad').value.trim();
+            let pin = document.getElementById('alt-kul-pin').value.trim();
+            let rol = document.getElementById('alt-kul-rol').value;
+            if (!ad || !pin) return alert('Lütfen kullanıcı adı ve PIN girin!');
+            if (!veritabani.altKullanicilar) veritabani.altKullanicilar = [];
+            veritabani.altKullanicilar.push({ id: benzersizIdUret('usr'), ad, pin, rol });
+            document.getElementById('alt-kul-ad').value = '';
+            document.getElementById('alt-kul-pin').value = '';
+            altKullanicilariListele();
+            verileriKaydet();
+        }
+
+        function altKullaniciSil(id) {
+            if (!confirm('Bu alt kullanıcıyı silmek istediğinize emin misiniz?')) return;
+            veritabani.altKullanicilar = (veritabani.altKullanicilar || []).filter(u => u.id !== id);
+            altKullanicilariListele();
+            verileriKaydet();
+        }
+
+        function altKullanicilariListele() {
+            let div = document.getElementById('alt-kullanici-listesi');
+            if (!div) return;
+            let liste = veritabani.altKullanicilar || [];
+            if (liste.length === 0) {
+                div.innerHTML = '<div style="font-size:11.5px; color:#94a3b8;">Henüz alt kullanıcı eklenmemiş.</div>';
+                return;
+            }
+            div.innerHTML = liste.map(u => `
+                <div class="konum-satir-item">
+                    <div><b>👤 ${u.ad}</b> • <span style="color:var(--accent-text); text-transform:uppercase; font-size:11px;">${u.rol}</span> <small style="color:#64748b;">(PIN: ${'*'.repeat(u.pin.length)})</small></div>
+                    <button type="button" class="btn-danger" onclick="altKullaniciSil('${u.id}')">🗑️</button>
+                </div>
+            `).join('');
+        }
+
+        function altKullaniciPinGirisAc() {
+            let yoneticiPin = (veritabani.ayarlar && veritabani.ayarlar.yoneticiPin) || '1234';
+            let girilen = prompt('Yönetici veya Personel PIN kodunu girin:');
+            if (girilen === null) return;
+            let temiz = String(girilen).trim();
+
+            if (temiz === String(yoneticiPin).trim()) {
+                localStorage.removeItem('demirkapi_aktif_alt_kullanici');
+                localStorage.removeItem('demirkapi_personel_modu');
+                personelModunuUygula();
+                alert('🔓 Yönetici moduna geçildi!');
+                return;
+            }
+
+            let eslesen = (veritabani.altKullanicilar || []).find(u => String(u.pin).trim() === temiz);
+            if (!eslesen) {
+                return alert('❌ Hatalı PIN kodu!');
+            }
+
+            localStorage.setItem('demirkapi_aktif_alt_kullanici', JSON.stringify(eslesen));
+            localStorage.setItem('demirkapi_personel_modu', '1');
+            personelModunuUygula();
+            goHome();
+            alert(`✅ Hoş geldiniz ${eslesen.ad} (${eslesen.rol.toUpperCase()})`);
         }
 
         /* =========================================================
@@ -7404,12 +7730,14 @@ Toplam: ${genelToplam.toFixed(2)} ₺ • Tahsil Edilen: ${pesin.toFixed(2)} ₺
            ========================================================= */
         function denetimKaydiEkle(tur, hedef, eskiDeger, yeniDeger) {
             if (!veritabani.denetimGunlugu) veritabani.denetimGunlugu = [];
-            let personelMi = localStorage.getItem('demirkapi_personel_modu') === '1';
+            let aktifAlt = aktifAltKullaniciGetir();
+            let personelMi = localStorage.getItem('demirkapi_personel_modu') === '1' || (aktifAlt && aktifAlt.rol !== 'yonetici');
+            let yapanKisi = aktifAlt ? `${aktifAlt.ad} (${aktifAlt.rol.toUpperCase()})` : ((aktifKullanici && aktifKullanici.email) || 'Bilinmiyor');
             veritabani.denetimGunlugu.unshift({
                 id: benzersizIdUret('dnt'),
                 zaman: new Date().toLocaleString('tr-TR'),
-                kullanici: (aktifKullanici && aktifKullanici.email) || 'Bilinmiyor',
-                rol: personelMi ? 'Personel Modu' : 'Yönetici',
+                kullanici: yapanKisi,
+                rol: aktifAlt ? aktifAlt.rol.toUpperCase() : (personelMi ? 'Personel Modu' : 'Yönetici'),
                 tur: tur,
                 hedef: hedef,
                 eski: eskiDeger || '-',
@@ -7889,7 +8217,7 @@ Kalan emanet: ${yeniKalan} adet.`);
                         <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap; justify-content:flex-end;">
                             ${konumButon}
                             ${telButon}
-                            ${bakiye > 0.009 ? `<button type="button" class="btn-secondary" style="background:rgba(16,185,129,0.18); color:var(--accent-text); border-color:var(--accent-border);" onclick="helallesAc('${safeK}')">🤝 Kapat</button>` : ''}
+                            ${bakiye > 0.009 ? `<button type="button" class="btn-secondary" onclick="odemeSozuModalAc('${safeK}', ${bakiye})">📞 Söz</button><button type="button" class="btn-secondary" style="background:rgba(16,185,129,0.18); color:var(--accent-text); border-color:var(--accent-border);" onclick="helallesAc('${safeK}')">🤝 Kapat</button>` : ''}
                             <button class="btn-excel" onclick="musteriExcelIndir('${safeK}')">📊 Excel</button>
                             <button class="btn-secondary" onclick="fisOlustur('${safeK}')">🧾 Fiş &amp; Ekstre</button>
                         </div>
@@ -8855,7 +9183,7 @@ Kalan emanet: ${yeniKalan} adet.`);
                         ${logoHtml}
                         <div class="fis-baslik">${ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ'}</div>
                         <div style="font-size:10px; font-weight:700; margin-top:2px;">${ayar.fisNotu || ''}</div>
-                        <div class="fis-alt-etiket">TAHSİLAT MAKBUZU</div>
+                        <div class="fis-alt-etiket">${dilMetni('fis_makbuz_baslik')}</div>
                     </div>
 
                     <div class="fis-bilgi-kutusu">
@@ -9312,7 +9640,7 @@ Kalan emanet: ${yeniKalan} adet.`);
                     ${logoHtml}
                     <div class="fis-baslik">${ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ'}</div>
                     <div style="font-size:10px; font-weight:700; margin-top:2px;">${ayar.fisNotu || ''}</div>
-                    <div class="fis-alt-etiket">CARİ HESAP EKSTRESİ</div>
+                    <div class="fis-alt-etiket">${dilMetni('fis_ekstre_baslik')}</div>
                 </div>
 
                 <div class="fis-bilgi-kutusu">
