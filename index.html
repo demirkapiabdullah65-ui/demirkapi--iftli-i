@@ -4378,6 +4378,7 @@
                 odemeSozleri: [],
                 altKullanicilar: [],
                 faturalar: [],
+                bankaHareketleri: [],
                 islemler: [],
                 stoklar: {},
                 kritikStok: {},
@@ -4482,6 +4483,7 @@
             birlesik.emanetler = diziyeCevir(birlesik.emanetler);
             birlesik.denetimGunlugu = diziyeCevir(birlesik.denetimGunlugu);
             birlesik.virmanlar = diziyeCevir(birlesik.virmanlar);
+            birlesik.bankaHareketleri = diziyeCevir(birlesik.bankaHareketleri);
             birlesik.teklifler = diziyeCevir(birlesik.teklifler);
             birlesik.alisFaturalari = diziyeCevir(birlesik.alisFaturalari);
             birlesik.odemeSozleri = diziyeCevir(birlesik.odemeSozleri);
@@ -6685,8 +6687,21 @@
             if (!document.getElementById('screen-gecmis').classList.contains('hidden')) gecmisiGoster();
             if (!document.getElementById('screen-fis').classList.contains('hidden') && aktifFisMusterisi) {
                 kayitliFislerListesiniGuncelle();
-                if (!goruntulenenArsivFis) fisEkraniniHazirla(aktifFisMusterisi);
-                else fisOnizlemeyiGuncelle();
+                if (!goruntulenenArsivFis) {
+                    let guncelListe = (veritabani.islemler || []).filter(i => i.musteri === aktifFisMusterisi);
+                    if (guncelListe.length !== aktifFisHareketleri.length) {
+                        aktifFisHareketleri = guncelListe;
+                        if (fisSadeceBorcModu) fisSadeceOdenmemisUrunleriSec();
+                        else {
+                            fisSecimListesiniCiz();
+                            fisOnizlemeyiGuncelle();
+                        }
+                    } else {
+                        fisOnizlemeyiGuncelle();
+                    }
+                } else {
+                    fisOnizlemeyiGuncelle();
+                }
             }
             if (!document.getElementById('screen-siparis-portali').classList.contains('hidden')) b2bPortalEkraniniHazirla();
         }
