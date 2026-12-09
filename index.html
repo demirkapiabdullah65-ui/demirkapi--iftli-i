@@ -2406,7 +2406,7 @@
                             <div class="menu-title">Gider &amp; Araç Masrafı</div>
                             <div class="menu-desc">Yakıt, plaka &amp; genel masraf</div>
                         </div>
-                        <div class="menu-card" onclick="openScreen('nakliye')" style="border-radius:14px;">
+                        <div class="menu-card tarim-ozel" onclick="openScreen('nakliye')" style="border-radius:14px;">
                             <div class="menu-icon-pill">🚚</div>
                             <div class="menu-title">Nakliye &amp; Araç Kâr</div>
                             <div class="menu-desc">Sefer &amp; plaka kârlılığı</div>
@@ -6579,7 +6579,7 @@
 
         /* --- EKRAN GEÇİŞLERİ --- */
         function hideAllScreens() {
-            ['menu', 'denetim', 'emanet', 'hizli-satis', 'fatura', 'teklifler', 'alislar', 'satis', 'toplu-foto-satis', 'onay', 'giris', 'tahsilat', 'borc', 'stok', 'sury', 'finans', 'musteriler', 'cek-senet', 'gunluk', 'aylik', 'gider', 'silaj', 'tarla', 'nakliye', 'ozemyem', 'sesli', 'yedek', 'gecmis', 'fis', 'ayarlar', 'guncelleme', 'siparis-portali'].forEach(s => {
+            ['menu', 'denetim', 'emanet', 'hizli-satis', 'fatura', 'banka-eslestirme', 'teklifler', 'alislar', 'satis', 'toplu-foto-satis', 'onay', 'giris', 'tahsilat', 'borc', 'stok', 'sury', 'finans', 'musteriler', 'cek-senet', 'gunluk', 'aylik', 'gider', 'silaj', 'tarla', 'nakliye', 'ozemyem', 'yedek', 'gecmis', 'fis', 'ayarlar', 'siparis-portali'].forEach(s => {
                 let el = document.getElementById('screen-' + s);
                 if (el) el.classList.add('hidden');
             });
@@ -6593,15 +6593,8 @@
             ustSekmeAktifGuncelle('menu');
             dashboardKpiGuncelle();
             bugunAranacaklariGuncelle();
-            bugunAranacaklariGuncelle();
             vadeUyarilariniGuncelle();
             bekleyenSayisiniGuncelle();
-            emanetRozetGuncelle();
-            if (!document.getElementById('screen-emanet').classList.contains('hidden')) emanetleriGoster();
-            if (!document.getElementById('screen-denetim').classList.contains('hidden')) denetimGunlugunuGoster();
-            if (!document.getElementById('screen-fatura').classList.contains('hidden')) faturalariListele();
-            if (!document.getElementById('screen-teklifler').classList.contains('hidden')) teklifleriGoster();
-            if (!document.getElementById('screen-alislar').classList.contains('hidden')) alislariGoster();
             emanetRozetGuncelle();
             window.scrollTo(0, 0);
         }
