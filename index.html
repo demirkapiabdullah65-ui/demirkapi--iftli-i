@@ -19,6 +19,7 @@
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
     <!-- html2pdf Kütüphanesi -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <!-- SheetJS Excel Okuyucu & Yazıcı Kütüphanesi -->
@@ -2199,6 +2200,12 @@
             </div>
         </div>
 
+        <div style="margin-top:12px; width:100%; max-width:410px;">
+            <button type="button" class="btn-secondary" style="width:100%; padding:13px; border-radius:16px; background:linear-gradient(135deg, rgba(14,165,233,0.18), rgba(16,185,129,0.18)); border:1px solid rgba(56,189,248,0.45); color:#e0f2fe; font-weight:800; font-size:13.5px;" onclick="demoModunuBaslat()">
+                🎬 Satış Sunumu / Demo Modunu Başlat (Kayıt Gerektirmez)
+            </button>
+        </div>
+
         <div id="auth-install-banner" class="install-banner" style="margin-top:12px; border-radius:18px; background:rgba(15, 23, 42, 0.85);">
             <div>
                 <div style="font-weight:800; font-size:13px;">📲 Cihazınıza Uygulama Olarak Kurun</div>
@@ -2232,6 +2239,23 @@
                             <div style="font-size:11.5px; color:#94a3b8;">Ana ekrana / masaüstüne kurup tam ekran program gibi açın.</div>
                         </div>
                         <button type="button" class="install-btn" onclick="uygulamayiKurTetikle()">Kur</button>
+                    </div>
+
+                    <!-- 🎬 DEMO MODU UYARI ŞERİDİ -->
+                    <div id="demo-mode-banner" class="hidden" style="background:linear-gradient(135deg, rgba(14,165,233,0.22), rgba(16,185,129,0.22)); border:1px solid rgba(56,189,248,0.55); border-radius:14px; padding:10px 12px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <div>
+                            <div style="font-weight:800; font-size:13px; color:#e0f2fe;">🎬 TANITIM / DEMO MODU AKTİF</div>
+                            <div style="font-size:11px; color:#bae6fd;">Gerçek verileriniz güvende — buradaki işlemler kaydedilmez.</div>
+                        </div>
+                        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                            <select id="demo-sektor-secici" onchange="demoSektorDegistir(this.value)" style="margin:0; padding:5px 8px; font-size:11.5px; width:auto;">
+                                <option value="genel">🏪 Genel Ticaret</option>
+                                <option value="nalbur">🛠️ Nalbur / Yapı</option>
+                                <option value="hizmet">🔧 Teknik Servis</option>
+                                <option value="tarim">🌾 Tarım &amp; Yem</option>
+                            </select>
+                            <button type="button" class="btn-danger" style="width:auto; margin:0; padding:6px 10px; font-size:11.5px;" onclick="demoModundanCik()">🚪 Demo'dan Çık</button>
+                        </div>
                     </div>
 
                     <!-- BUGÜN ARANACAKLAR / SÖZ VERİLEN ÖDEMELER -->
@@ -3830,6 +3854,12 @@
                         <input type="file" id="yedek-dosya-input" accept=".json" style="margin-bottom: 10px;">
                         <button class="btn-secondary" onclick="verileriIceAktar()" style="width:100%; padding: 11px;">📤 Yedekten Geri Yükle</button>
                     </div>
+                    <div class="card" style="margin-top: 12px; border-color: rgba(56, 189, 248, 0.45);">
+                        <h3 style="margin-top:0; font-size:14px; color:#7dd3fc;">☁️ Firebase Storage Optimizasyonu</h3>
+                        <p style="font-size:12px; color:#cbd5e1; line-height: 1.5; margin-top:0;">Yeni fotoğraflar otomatik olarak Firebase Storage'a yüklenir. Eski işlemlerin içinde kalan büyük fotoğrafları tek tıkla Storage'a taşıyarak veritabanını hafifletebilirsin.</p>
+                        <button type="button" class="btn-green" onclick="eskiFotograflariStorageTasi()">☁️ Eski Fotoğrafları Storage'a Taşı</button>
+                        <div id="storage-tasima-durum" style="font-size:12px; color:#93c5fd; margin-top:8px;"></div>
+                    </div>
                 </div>
 
                 <!-- İŞLEM GEÇMİŞİ -->
@@ -4275,6 +4305,63 @@
         firebase.initializeApp(firebaseConfig);
         const auth = firebase.auth();
         const db = firebase.database();
+        const storage = (typeof firebase.storage === 'function') ? firebase.storage() : null;
+
+        async function gorseliStorageYukle(dataUrl, klasor = 'belgeler', hedefUid = null) {
+            if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image') || !storage) {
+                return dataUrl;
+            }
+            let uid = hedefUid || (aktifKullanici && aktifKullanici.uid) || '';
+            if (!uid) return dataUrl;
+            try {
+                let res = await fetch(dataUrl);
+                let blob = await res.blob();
+                let uzanti = (blob.type && blob.type.includes('png')) ? 'png' : 'jpg';
+                let dosyaAd = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${uzanti}`;
+                let ref = storage.ref().child(`kullanicilar/${uid}/${klasor}/${dosyaAd}`);
+                let snap = await ref.put(blob, { contentType: blob.type || 'image/jpeg' });
+                return await snap.ref.getDownloadURL();
+            } catch (err) {
+                console.warn('Firebase Storage yükleme atlandı (fallback base64):', err);
+                return dataUrl;
+            }
+        }
+
+        async function eskiFotograflariStorageTasi() {
+            if (!storage || !aktifKullanici) return alert('Önce giriş yapmalısınız ve Firebase Storage aktif olmalıdır.');
+            let listeler = [veritabani.islemler || [], veritabani.bekleyenler || [], veritabani.silajlar || []];
+            let hedefler = [];
+            listeler.forEach(arr => {
+                arr.forEach(item => {
+                    if (item && typeof item.belgeFoto === 'string' && item.belgeFoto.startsWith('data:image')) {
+                        hedefler.push(item);
+                    }
+                });
+            });
+
+            let durumEl = document.getElementById('storage-tasima-durum');
+            if (hedefler.length === 0) {
+                if (durumEl) durumEl.innerText = '✅ Veritabanında taşınacak eski base64 fotoğraf kalmamış, tümü zaten hafif!';
+                return;
+            }
+
+            if (!confirm(`Veritabanında ${hedefler.length} adet eski fotoğraf bulundu. Firebase Storage'a taşınıp veritabanı hafifletilsin mi?`)) return;
+            let tasinan = 0;
+            for (let i = 0; i < hedefler.length; i++) {
+                if (durumEl) durumEl.innerText = `⏳ Taşınıyor: ${i + 1} / ${hedefler.length}...`;
+                let url = await gorseliStorageYukle(hedefler[i].belgeFoto, 'arsiv_belgeler');
+                if (url && !url.startsWith('data:image')) {
+                    hedefler[i].belgeFoto = url;
+                    tasinan++;
+                }
+            }
+            if (tasinan > 0) {
+                verileriKaydet('Storage Fotoğraf Taşıma');
+                if (durumEl) durumEl.innerText = `✅ ${tasinan} fotoğraf Firebase Storage'a taşındı ve veritabanı hafifletildi!`;
+            } else {
+                if (durumEl) durumEl.innerText = '⚠️ Storage yüklemesi yapılamadı. Firebase Console -> Storage aktif ve kuralları açık mı kontrol edin.';
+            }
+        }
 
         let aktifKullanici = null;
         let kullaniciVeriRef = null;
@@ -4770,7 +4857,7 @@
         }
 
         function b2bKatalogSenkronizeEt() {
-            if (!aktifKullanici) return;
+            if (isDemoMode || !aktifKullanici) return;
             let ayar = veritabani.ayarlar || varsayilanAyarlar();
             let katalog = veritabani.urunFiyatlari || {};
             let tumUrunAdlari = [...new Set([...Object.keys(veritabani.stoklar || {}), ...Object.keys(katalog)])];
@@ -5411,11 +5498,17 @@
         function islemBelgeFotoSecildi(event, alan) {
             let dosya = event.target.files[0];
             if (!dosya) return;
-            gorseliKucultDataUrl(dosya, 720, 720, 0.72, function(dataUrl) {
+            gorseliKucultDataUrl(dosya, 720, 720, 0.72, async function(dataUrl) {
                 geciciBelgeFotolar[alan] = dataUrl;
                 let onizleme = document.getElementById(`${alan}-belge-onizleme`);
                 if (onizleme) {
-                    onizleme.innerHTML = `<div style="display:flex; align-items:center; gap:8px;"><img src="${dataUrl}" style="height:46px; border-radius:6px; border:1px solid var(--border-subtle);"><span style="font-size:11.5px; color:var(--accent-text);">✅ Belge fotoğrafı eklendi</span></div>`;
+                    onizleme.innerHTML = `<div style="display:flex; align-items:center; gap:8px;"><img src="${dataUrl}" style="height:46px; border-radius:6px; border:1px solid var(--border-subtle);"><span style="font-size:11.5px; color:#fbbf24;">☁️ Storage'a yükleniyor...</span></div>`;
+                }
+                let url = await gorseliStorageYukle(dataUrl, 'belgeler');
+                geciciBelgeFotolar[alan] = url;
+                if (onizleme) {
+                    let durumMetin = url.startsWith('http') ? '✅ Bulut Storage\'a yüklendi' : '✅ Belge fotoğrafı eklendi';
+                    onizleme.innerHTML = `<div style="display:flex; align-items:center; gap:8px;"><img src="${url}" style="height:46px; border-radius:6px; border:1px solid var(--border-subtle);"><span style="font-size:11.5px; color:var(--accent-text);">${durumMetin}</span></div>`;
                 }
             });
         }
@@ -5708,6 +5801,10 @@
         }
 
         function cikisYap() {
+            if (isDemoMode) {
+                demoModundanCik();
+                return;
+            }
             if (kullaniciVeriRef) {
                 kullaniciVeriRef.off();
                 kullaniciVeriRef = null;
@@ -6706,7 +6803,15 @@
             if (!document.getElementById('screen-siparis-portali').classList.contains('hidden')) b2bPortalEkraniniHazirla();
         }
 
+        let isDemoMode = false;
+        let demoOncekiVeritabani = null;
+
         function verileriKaydet() {
+            if (isDemoMode) {
+                const indicator = document.getElementById('sync-indicator');
+                if (indicator) indicator.innerText = '🎬 Demo Modu';
+                return;
+            }
             if (!aktifKullanici || !kullaniciVeriRef) return;
             veritabani.sonGuncelleme = new Date().toISOString();
             const indicator = document.getElementById('sync-indicator');
@@ -9112,7 +9217,7 @@
                     tutar,
                     kanal: 'Havale / EFT (Banka)',
                     tarih: simdi,
-                    belgeFoto: portalDekontFoto || '',
+                    belgeFoto: portalDekontFoto ? await gorseliStorageYukle(portalDekontFoto, 'dekontlar', targetUid) : '',
                     aciklama: notMetni ? `Portal Ödeme Bildirimi (${notMetni}${tel ? ' • Tel:' + tel : ''})` : `Portal Ödeme Bildirimi${tel ? ' (Tel:' + tel + ')' : ''}`
                 };
 
@@ -12449,6 +12554,173 @@ Kalan emanet: ${yeniKalan} adet.`);
             }
 
             asistanMesajEkle('bot', `Tam anlayamadım; şunun gibi söyleyebilirsiniz:<br>• <i>"Ahmet'e 10 Süt Yemi 500 liradan sat, 2000 peşin"</i><br>• <i>"Mehmet'e 5 Demir 400 liradan %20 KDV ile fatura kes"</i><br>• <i>"Ahmet'ten 5 bin lira havale ile tahsilat al"</i><br>• <i>"Kasadan bankaya 10 bin virman yap"</i><br>• <i>"Günü özetle"</i>`, 'Tam anlayamadım, lütfen işlemi tekrar söyleyin.');
+        }
+
+        /* =========================================================
+           🎬 SATIŞ SUNUMU / DEMO MODU (ÖRNEK VERİLİ TANITIM)
+           ========================================================= */
+        function demoVeritabaniOlustur(sektor = 'genel') {
+            let bugun = new Date().toISOString().split('T')[0];
+            let simdi = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+            let dunDate = new Date(Date.now() - 86400000);
+            let dun = dunDate.toISOString().split('T')[0];
+            let gecenAyDate = new Date(); gecenAyDate.setMonth(gecenAyDate.getMonth() - 1);
+            let gecenAy = gecenAyDate.toISOString().split('T')[0];
+
+            let dbDemo = bosVeritabaniOlustur();
+            dbDemo.ayarlar = {
+                ...varsayilanAyarlar(),
+                isletmeAdi: 'ÖRNEK TİCARET A.Ş. (DEMO)',
+                fisNotu: 'Demo Tanıtım Modu • Sakarya',
+                sektorModu: sektor,
+                ibanlar: [
+                    { banka: 'Ziraat Bankası', alici: 'Örnek Ticaret A.Ş.', iban: 'TR12 0001 0000 1234 5678 9000 01' },
+                    { banka: 'Garanti BBVA', alici: 'Örnek Ticaret A.Ş.', iban: 'TR45 0006 2000 9876 5432 1000 02' }
+                ]
+            };
+
+            dbDemo.cariKartlar = {
+                'Yılmaz Yapı Market': { tel: '0532 410 22 11', vkn: '1234567890', vd: 'Sakarya VD', adres: 'Adapazarı / Sakarya', mukellefTipi: 'e-Fatura' },
+                'Karahan İnşaat Ltd. Şti.': { tel: '0533 780 44 55', vkn: '9876543210', vd: 'Serdivan VD', adres: 'Serdivan / Sakarya', mukellefTipi: 'e-Fatura' },
+                'Demir Teknik Servis': { tel: '0542 320 11 99', vkn: '11111111110', vd: 'Erenler VD', adres: 'Erenler / Sakarya', mukellefTipi: 'e-Arşiv' },
+                'Aksoy Gıda & Market': { tel: '0555 612 33 44', vkn: '22222222220', vd: 'Hendek VD', adres: 'Hendek / Sakarya', mukellefTipi: 'e-Arşiv' },
+                'Öztürk Tarım Çiftliği': { tel: '0535 901 88 77', vkn: '33333333330', vd: 'Akyazı VD', adres: 'Akyazı / Sakarya', mukellefTipi: 'e-Arşiv' }
+            };
+
+            dbDemo.borclar = {
+                'Yılmaz Yapı Market': 24500,
+                'Karahan İnşaat Ltd. Şti.': 18200,
+                'Demir Teknik Servis': 6400,
+                'Aksoy Gıda & Market': 0,
+                'Öztürk Tarım Çiftliği': 12750
+            };
+
+            dbDemo.stoklar = {
+                'Süt Yemi 50 Kg': 140,
+                'Besi Yemi 50 Kg': 85,
+                'Portland Çimento 50 Kg': 320,
+                'İnşaat Demiri (Adet)': 190,
+                'Kombi Bakım Hizmeti': 999,
+                'Dış Cephe Boyası 15 Lt': 4,
+                'Mısır Silajı (Ton)': 42,
+                'Endüstriyel Yedek Parça': 3
+            };
+            dbDemo.kritikStok = { 'Dış Cephe Boyası 15 Lt': 10, 'Endüstriyel Yedek Parça': 5 };
+            dbDemo.urunFiyatlari = {
+                'Süt Yemi 50 Kg': { alis: 440, satis: 520 },
+                'Besi Yemi 50 Kg': { alis: 420, satis: 495 },
+                'Portland Çimento 50 Kg': { alis: 155, satis: 195 },
+                'İnşaat Demiri (Adet)': { alis: 310, satis: 380 },
+                'Kombi Bakım Hizmeti': { alis: 250, satis: 950 },
+                'Dış Cephe Boyası 15 Lt': { alis: 1100, satis: 1450 },
+                'Mısır Silajı (Ton)': { alis: 2100, satis: 2750 },
+                'Endüstriyel Yedek Parça': { alis: 650, satis: 920 }
+            };
+
+            dbDemo.islemler = [
+                { id: 'demo_1', tarih: simdi, isoTarih: bugun, tip: 'Satış', musteri: 'Yılmaz Yapı Market', urun: 'Portland Çimento 50 Kg', adet: 100, fiyat: 195, alisMaliyet: 155, tutar: 19500, kanal: 'Vadeli / Açık Hesap', aciklama: 'Demo Satış' },
+                { id: 'demo_2', tarih: simdi, isoTarih: bugun, tip: 'Tahsilat', musteri: 'Karahan İnşaat Ltd. Şti.', tutar: 12000, kanal: 'Havale / EFT (Banka)', aciklama: 'Ziraat Bankası Gelen Havale' },
+                { id: 'demo_3', tarih: simdi, isoTarih: bugun, tip: 'Satış', musteri: 'Aksoy Gıda & Market', urun: 'Dış Cephe Boyası 15 Lt', adet: 4, fiyat: 1450, alisMaliyet: 1100, tutar: 5800, kanal: 'Nakit (Kasa)', aciklama: 'Peşin Tezgah Satışı' },
+                { id: 'demo_4', tarih: simdi, isoTarih: bugun, tip: 'Satış (Peşinat)', musteri: 'Aksoy Gıda & Market', tutar: 5800, kanal: 'Nakit (Kasa)', aciklama: 'Peşinat' },
+                { id: 'demo_5', tarih: `${dun}T14:20`, isoTarih: dun, tip: 'Satış', musteri: 'Öztürk Tarım Çiftliği', urun: 'Süt Yemi 50 Kg', adet: 25, fiyat: 520, alisMaliyet: 440, tutar: 13000, kanal: 'Vadeli / Açık Hesap', aciklama: 'Sevkiyat' }
+            ];
+
+            dbDemo.giderler = [
+                { tarih: simdi, tur: 'Mazot / Yakıt', plaka: '54 ABC 123', tutar: 3200, kanal: 'Nakit (Kasa)', aciklama: 'Dağıtım aracı yakıt' },
+                { tarih: `${gecenAy}T11:00`, tur: 'Kira Gideri', plaka: '', tutar: 18500, kanal: 'Havale / EFT (Banka)', aciklama: 'Depo aylık kirası' },
+                { tarih: `${gecenAy}T15:30`, tur: 'Elektrik & Su', plaka: '', tutar: 4200, kanal: 'Havale / EFT (Banka)', aciklama: 'Fatura ödemesi' }
+            ];
+
+            dbDemo.faturalar = [
+                {
+                    id: 'demo_fat_1', tur: 'Satış Faturası', faturaNo: 'FT-2026-0001', tarih: simdi, irsaliyeNo: 'IRS-104',
+                    musteri: 'Karahan İnşaat Ltd. Şti.', vkn: '9876543210', vd: 'Serdivan VD', adres: 'Serdivan / Sakarya', mukellefTipi: 'e-Fatura',
+                    kalemler: [{ urun: 'İnşaat Demiri (Adet)', adet: 40, birimFiyat: 380, iskontoOran: 0, iskontoTutar: 0, kdvOran: 20, matrah: 15200, kdvTutar: 3040, toplam: 18240 }],
+                    matrah: 15200, iskonto: 0, kdv: 3040, genelToplam: 18240, pesin: 0, kanal: 'Vadeli / Açık Hesap', not: '30 gün vadeli'
+                }
+            ];
+
+            dbDemo.teklifler = [
+                { id: 'demo_tkl_1', teklifNo: 'TKL-2026-001', tarih: bugun, gecerlilik: bugun, musteri: 'Yılmaz Yapı Market', kalemler: [{ urun: 'Portland Çimento 50 Kg', adet: 200, fiyat: 190, toplam: 38000 }], genelToplam: 38000, not: 'Şantiye teslim fiyatıdır', durum: 'Bekliyor' }
+            ];
+
+            dbDemo.odemeSozleri = [
+                { id: 'demo_soz_1', musteri: 'Yılmaz Yapı Market', tarih: bugun, tutar: 10000, not: 'Bugün öğleden sonra EFT yapacak', durum: 'Bekliyor' },
+                { id: 'demo_soz_2', musteri: 'Demir Teknik Servis', tarih: bugun, tutar: 6400, not: 'Hesabı kapatacak', durum: 'Bekliyor' }
+            ];
+
+            dbDemo.bankaHareketleri = [
+                { id: 'demo_bnk_1', banka: 'Ziraat Bankası', tarih: bugun, aciklama: 'FAST GELEN: Karahan İnşaat Ltd. Şti. FT-2026-0001 Ödemesi', tutar: 18200, durum: 'Bekliyor' },
+                { id: 'demo_bnk_2', banka: 'Garanti BBVA', tarih: bugun, aciklama: 'HAVALE: Demir Teknik Servis Cari Kapama', tutar: 6400, durum: 'Bekliyor' }
+            ];
+
+            dbDemo.emanetler = [
+                { id: 'demo_em_1', musteri: 'Öztürk Tarım Çiftliği', urun: 'Süt Yemi 50 Kg', toplamAdet: 50, teslimEdilen: 20, birimFiyat: 520, tarih: dun, not: 'Parça parça teslim edilecek' }
+            ];
+
+            return dbDemo;
+        }
+
+        function demoModunuBaslat(sektor = 'genel') {
+            if (!isDemoMode && aktifKullanici) {
+                demoOncekiVeritabani = JSON.parse(JSON.stringify(veritabani));
+            }
+            isDemoMode = true;
+            veritabani = demoVeritabaniOlustur(sektor);
+
+            document.getElementById('auth-screen')?.classList.add('hidden');
+            document.getElementById('app-shell')?.classList.remove('hidden');
+            document.getElementById('top-subbar')?.classList.remove('hidden');
+            document.getElementById('cikis-butonu')?.classList.remove('hidden');
+            document.getElementById('demo-mode-banner')?.classList.remove('hidden');
+
+            const userEl = document.getElementById('user-email-display');
+            if (userEl) userEl.innerText = 'demo@sunum.com';
+            const syncEl = document.getElementById('sync-indicator');
+            if (syncEl) syncEl.innerText = '🎬 Demo Modu';
+            const sekEl = document.getElementById('demo-sektor-secici');
+            if (sekEl) sekEl.value = sektor;
+
+            sektorModunuUygula();
+            personelModunuUygula();
+            musteriListesiniGuncelle();
+            ekranlariYenile();
+            goHome();
+        }
+
+        function demoSektorDegistir(yeniSektor) {
+            if (!isDemoMode) return;
+            veritabani.ayarlar.sektorModu = yeniSektor;
+            sektorModunuUygula();
+            ekranlariYenile();
+            goHome();
+        }
+
+        function demoModundanCik() {
+            isDemoMode = false;
+            document.getElementById('demo-mode-banner')?.classList.add('hidden');
+
+            if (aktifKullanici && demoOncekiVeritabani) {
+                veritabani = demoOncekiVeritabani;
+                demoOncekiVeritabani = null;
+                const userEl = document.getElementById('user-email-display');
+                if (userEl) userEl.innerText = aktifKullanici.email || '';
+                bulutDurumuGuncelle();
+                sektorModunuUygula();
+                personelModunuUygula();
+                musteriListesiniGuncelle();
+                ekranlariYenile();
+                goHome();
+            } else {
+                demoOncekiVeritabani = null;
+                veritabani = bosVeritabaniOlustur();
+                document.getElementById('app-shell')?.classList.add('hidden');
+                document.getElementById('top-subbar')?.classList.add('hidden');
+                document.getElementById('cikis-butonu')?.classList.add('hidden');
+                document.getElementById('auth-screen')?.classList.remove('hidden');
+                const syncEl = document.getElementById('sync-indicator');
+                if (syncEl) syncEl.innerText = '🔒 Kilitli';
+            }
         }
 
         /* --- SAYFA AÇILIŞ İLKLENDİRMESİ --- */
