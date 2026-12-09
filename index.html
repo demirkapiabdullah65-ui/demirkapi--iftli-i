@@ -11501,17 +11501,12 @@ Kalan emanet: ${yeniKalan} adet.`);
             }
 
             let gosterilecekTahsilat = seciliTahsilatToplam;
-            let netFisBakiye = seciliBorcToplam - seciliTahsilatToplam;
             if (fisSadeceBorcModu && seciliBorcToplam >= guncelBakiye - 0.009) {
                 gosterilecekTahsilat = Math.max(0, seciliBorcToplam - guncelBakiye);
-                netFisBakiye = guncelBakiye;
             }
 
-            const guncelBakiyeSatiri = (!fisSadeceBorcModu && Math.abs(guncelBakiye - netFisBakiye) > 0.009)
-                ? `<div class="t58-row" style="margin-top:3px; padding-top:3px; border-top:1px dashed #000000;"><span>Genel Cari Bakiye:</span><span><b>${guncelBakiye.toFixed(2)} ₺</b></span></div>`
-                : '';
-
-            const bakiyeEtiket = netFisBakiye > 0 ? 'NET KALAN BORÇ BAKİYESİ' : (netFisBakiye < 0 ? 'NET ALACAK BAKİYESİ' : 'HESAP BAKİYESİ KAPALI');
+            const guncelBakiyeSatiri = '';
+            const bakiyeEtiket = guncelBakiye > 0 ? 'GÜNCEL KALAN BORÇ BAKİYESİ' : (guncelBakiye < 0 ? 'GÜNCEL ALACAK BAKİYESİ' : 'HESAP BAKİYESİ KAPALI');
             const mevcutSayi = (veritabani.fisKayitlari || []).length + 1;
             const onizlemeFisNo = `F-${new Date().getFullYear()}-${String(mevcutSayi).padStart(4, '0')}`;
 
@@ -11554,7 +11549,7 @@ Kalan emanet: ${yeniKalan} adet.`);
 
                 <div class="fis-bakiye-kutu">
                     <div class="fis-bakiye-etiket">${bakiyeEtiket}</div>
-                    <div class="fis-bakiye-tutar">${Math.abs(netFisBakiye).toFixed(2)} ₺</div>
+                    <div class="fis-bakiye-tutar">${Math.abs(guncelBakiye).toFixed(2)} ₺</div>
                 </div>
 
                 <div class="fis-imza-alani">TESLİM ALAN / İMZA</div>
@@ -11631,7 +11626,7 @@ Kalan emanet: ${yeniKalan} adet.`);
             });
 
             const seciliBakiye = (fisSadeceBorcModu && seciliBorcToplam >= guncelBakiye - 0.009) ? guncelBakiye : (seciliBorcToplam - seciliTahsilatToplam);
-            const mesaj = `🧾 *${ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ'}*\n*Sayın:* ${aktifFisMusterisi}\n*Tarih:* ${new Date().toLocaleDateString('tr-TR')}\n\n${satirMetinleri.join('\n')}\n\n*Fiş Net Bakiyesi:* ${seciliBakiye.toFixed(2)} ₺\n*Güncel Genel Bakiye:* ${guncelBakiye.toFixed(2)} ₺\n*Canlı Ekstre Linki:* ${canliLink}`;
+            const mesaj = `🧾 *${ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ'}*\n*Sayın:* ${aktifFisMusterisi}\n*Tarih:* ${new Date().toLocaleDateString('tr-TR')}\n\n${satirMetinleri.join('\n')}\n\n*Güncel Kalan Borç Bakiyesi:* *${guncelBakiye.toFixed(2)} ₺*\n*Canlı Ekstre Linki:* ${canliLink}`;
             window.open(`https://wa.me/?text=${encodeURIComponent(mesaj)}`, '_blank');
         }
 
