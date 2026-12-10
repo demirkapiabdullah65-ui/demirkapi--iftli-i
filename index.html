@@ -11993,43 +11993,85 @@ Kalan emanet: ${yeniKalan} adet.`);
 
         function asistanSesliDinle() {
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            let inp = document.getElementById('asistan-input');
             if (!SpeechRecognition) {
-                asistanMesajEkle('bot', '⚠️ Bu tarayıcı mikrofonla ses tanımayı desteklemiyor. Yazarak komut verebilirsiniz.');
+                asistanMesajEkle('bot', '⚠️ Bu tarayıcı mikrofonla ses tanımayı desteklemiyor. Klavyenizdeki 🎙️ dikte tuşuyla veya yazarak komut verebilirsiniz.');
+                inp?.focus();
                 return;
             }
             if (asistanAktifRec) {
                 try { asistanAktifRec.stop(); } catch (e) {}
-                asistanAktifRec = null;
                 return;
             }
             if (window.speechSynthesis) window.speechSynthesis.cancel();
+
             const rec = new SpeechRecognition();
             rec.lang = 'tr-TR';
-            rec.interimResults = false;
+            rec.interimResults = true;
+            rec.continuous = false;
             rec.maxAlternatives = 1;
+
+            let sonMetin = '';
+            let gonderildi = false;
             asistanAktifRec = rec;
+
             let micBtn = document.getElementById('asistan-mic-btn');
             if (micBtn) { micBtn.innerText = '⏹️'; micBtn.classList.add('asistan-mic-aktif'); }
-            asistanDurumYaz('🎙️ Sizi dinliyorum... Konuşun');
+            asistanDurumYaz('🎙️ Dinliyorum... Konuşun');
+            document.getElementById('asistan-orb')?.classList.add('canli');
+
             rec.onresult = (e) => {
-                let cumle = e.results[0][0].transcript;
-                if (micBtn) { micBtn.innerText = '🎙️'; micBtn.classList.remove('asistan-mic-aktif'); }
-                asistanAktifRec = null;
-                asistanDurumYaz('⚙️ İşleniyor...');
-                document.getElementById('asistan-input').value = cumle;
-                asistanKomutGonder();
+                let birlesik = '';
+                let kesinMi = false;
+                for (let i = 0; i < e.results.length; i++) {
+                    birlesik += e.results[i][0].transcript;
+                    if (e.results[i].isFinal) kesinMi = true;
+                }
+                sonMetin = birlesik.trim();
+                if (inp && sonMetin) inp.value = sonMetin;
+                if (kesinMi && sonMetin && !gonderildi) {
+                    gonderildi = true;
+                    try { rec.stop(); } catch (err) {}
+                    asistanKomutGonder();
+                }
             };
-            rec.onerror = () => {
+
+            rec.onerror = (ev) => {
                 if (micBtn) { micBtn.innerText = '🎙️'; micBtn.classList.remove('asistan-mic-aktif'); }
+                document.getElementById('asistan-orb')?.classList.remove('canli');
                 asistanAktifRec = null;
-                asistanDurumYaz('🟢 Hazır — Ses algılanamadı, tekrar deneyin');
+                let kod = ev && ev.error ? ev.error : '';
+                if (kod === 'not-allowed' || kod === 'service-not-allowed') {
+                    asistanDurumYaz('⚠️ Mikrofon izni kapalı');
+                    asistanMesajEkle('bot', '⚠️ Mikrofon izni verilmedi veya iPhone Ana Ekran uygulamasında kısıtlı. Tarayıcı ayarından mikrofona izin verin ya da klavyedeki <b>🎙️ Dikte</b> tuşunu kullanın.');
+                } else if (kod !== 'no-speech' && kod !== 'aborted') {
+                    asistanDurumYaz('⚠️ Ses algılanamadı (' + kod + ')');
+                } else {
+                    asistanDurumYaz('🟢 Dinlemeye ve yazmaya hazır');
+                }
             };
+
             rec.onend = () => {
                 if (micBtn) { micBtn.innerText = '🎙️'; micBtn.classList.remove('asistan-mic-aktif'); }
+                document.getElementById('asistan-orb')?.classList.remove('canli');
                 asistanAktifRec = null;
-                asistanDurumYaz('🟢 Hazır — Sesli veya yazılı komut verin');
+                if (sonMetin && !gonderildi) {
+                    gonderildi = true;
+                    if (inp) inp.value = sonMetin;
+                    asistanKomutGonder();
+                } else if (!gonderildi) {
+                    asistanDurumYaz('🟢 Dinlemeye ve yazmaya hazır');
+                }
             };
-            rec.start();
+
+            try {
+                rec.start();
+            } catch (err) {
+                if (micBtn) { micBtn.innerText = '🎙️'; micBtn.classList.remove('asistan-mic-aktif'); }
+                document.getElementById('asistan-orb')?.classList.remove('canli');
+                asistanAktifRec = null;
+                asistanMesajEkle('bot', '⚠️ Mikrofon başlatılamadı; klavyedeki 🎙️ tuşuyla da konuşarak yazdırabilirsiniz.');
+            }
         }
 
         function asistanSayiKelimeleriniCoz(metin) {
