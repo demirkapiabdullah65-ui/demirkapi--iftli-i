@@ -809,78 +809,130 @@
             gap: 8px;
         }
 
-        /* 🤖 PROFESYONEL AI İŞLEM ASİSTANI */
+        /* 🤖 PROFESYONEL AI İŞLEM ASİSTANI (PREMIUM TAM EKRAN / DOCK UI) */
         .asistan-fab {
             position: fixed;
             right: 16px;
-            bottom: 74px;
+            bottom: 76px;
             z-index: 1050;
-            background: linear-gradient(135deg, var(--emerald-btn) 0%, #0ea5e9 100%);
+            background: linear-gradient(135deg, #10b981 0%, #0ea5e9 55%, #6366f1 100%);
             color: #ffffff;
-            border: 1px solid rgba(255, 255, 255, 0.28);
+            border: 1px solid rgba(255, 255, 255, 0.35);
             border-radius: 999px;
-            padding: 11px 16px;
-            font-size: 13px;
+            padding: 12px 18px;
+            font-size: 13.5px;
             font-weight: 800;
             cursor: pointer;
-            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.42);
+            box-shadow: 0 10px 30px rgba(14, 165, 233, 0.45), 0 0 20px rgba(99, 102, 241, 0.3);
             display: flex;
             align-items: center;
-            gap: 6px;
-            transition: transform 0.15s ease;
+            gap: 8px;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
         }
-        .asistan-fab:hover { transform: translateY(-2px) scale(1.03); }
+        .asistan-fab:hover { transform: translateY(-2px) scale(1.04); }
 
         .asistan-panel {
             position: fixed;
-            right: 12px;
-            bottom: 72px;
-            width: min(425px, calc(100vw - 24px));
-            max-height: 78vh;
-            background: #0b1120;
-            border: 1px solid rgba(56, 189, 248, 0.35);
-            border-radius: 20px;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
-            z-index: 1200;
+            right: 16px;
+            bottom: 18px;
+            width: min(450px, calc(100vw - 32px));
+            height: min(680px, calc(100dvh - 36px));
+            background: #070c18;
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            border-radius: 26px;
+            box-shadow: 0 32px 90px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            z-index: 1300;
             display: flex;
             flex-direction: column;
             overflow: hidden;
+            animation: asistanSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @media (max-width: 640px) {
+            .asistan-panel {
+                left: 0;
+                right: 0;
+                bottom: 0;
+                top: 46px;
+                width: 100%;
+                height: calc(100dvh - 46px);
+                border-radius: 26px 26px 0 0;
+                border-left: none;
+                border-right: none;
+                border-bottom: none;
+            }
+        }
+        @keyframes asistanSlideUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .asistan-drag-handle {
+            width: 42px;
+            height: 4px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.35);
+            margin: 8px auto 0;
+            flex-shrink: 0;
         }
         .asistan-header {
-            background: linear-gradient(135deg, #064e3b 0%, #0f172a 65%, #0c4a6e 100%);
-            padding: 11px 13px;
+            background: radial-gradient(circle at top left, rgba(16, 185, 129, 0.16), transparent 55%),
+                        radial-gradient(circle at top right, rgba(99, 102, 241, 0.18), transparent 55%),
+                        #070c18;
+            padding: 12px 16px 12px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid var(--border-subtle);
-            gap: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            gap: 10px;
+        }
+        .asistan-orb {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: conic-gradient(from 180deg, #10b981, #0ea5e9, #8b5cf6, #10b981);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            box-shadow: 0 0 22px rgba(14, 165, 233, 0.45);
+            flex-shrink: 0;
+            position: relative;
+        }
+        .asistan-orb.canli {
+            animation: asistanOrbSpin 2.4s linear infinite;
+        }
+        @keyframes asistanOrbSpin {
+            0% { box-shadow: 0 0 18px rgba(16, 185, 129, 0.65); transform: scale(1); }
+            50% { box-shadow: 0 0 28px rgba(56, 189, 248, 0.85); transform: scale(1.06); }
+            100% { box-shadow: 0 0 18px rgba(16, 185, 129, 0.65); transform: scale(1); }
         }
         .asistan-header-actions {
             display: flex;
             align-items: center;
-            gap: 5px;
+            gap: 6px;
         }
         .asistan-icon-btn {
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            color: #e2e8f0;
-            border-radius: 8px;
-            padding: 4px 8px;
-            font-size: 12px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #cbd5e1;
+            border-radius: 11px;
+            padding: 6px 10px;
+            font-size: 13px;
             cursor: pointer;
             font-weight: 700;
+            transition: all 0.15s ease;
         }
+        .asistan-icon-btn:hover { background: rgba(255, 255, 255, 0.15); color: #fff; }
         .asistan-icon-btn.aktif {
-            background: rgba(16, 185, 129, 0.25);
-            border-color: rgba(16, 185, 129, 0.6);
+            background: rgba(16, 185, 129, 0.2);
+            border-color: rgba(16, 185, 129, 0.55);
             color: #6ee7b7;
         }
         .asistan-durum {
-            font-size: 11px;
-            padding: 5px 12px;
-            background: #080d18;
+            font-size: 11.5px;
+            padding: 6px 16px;
+            background: rgba(11, 17, 32, 0.9);
             color: #94a3b8;
-            border-bottom: 1px solid rgba(255,255,255,0.06);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -888,62 +940,96 @@
         .asistan-mesajlar {
             flex: 1;
             overflow-y: auto;
-            padding: 12px;
+            padding: 16px 14px;
             display: flex;
             flex-direction: column;
-            gap: 9px;
-            min-height: 230px;
-            max-height: 48vh;
+            gap: 12px;
+            background: radial-gradient(circle at 50% 0%, rgba(14, 165, 233, 0.06), transparent 65%);
         }
         .asistan-msg {
-            padding: 9px 12px;
-            border-radius: 13px;
-            font-size: 12.5px;
-            line-height: 1.48;
-            max-width: 94%;
+            padding: 11px 14px;
+            font-size: 13.5px;
+            line-height: 1.52;
+            max-width: 88%;
             word-break: break-word;
+            animation: asistanMsgIn 0.2s ease-out;
+        }
+        @keyframes asistanMsgIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
         }
         .asistan-msg.bot {
-            background: #131c31;
-            border: 1px solid var(--border-subtle);
+            background: rgba(20, 29, 49, 0.92);
+            border: 1px solid rgba(148, 163, 184, 0.14);
+            border-radius: 18px 18px 18px 4px;
             color: #e2e8f0;
             align-self: flex-start;
         }
         .asistan-msg.user {
-            background: linear-gradient(135deg, rgba(16,185,129,0.22), rgba(14,165,233,0.22));
-            border: 1px solid rgba(56, 189, 248, 0.45);
+            background: linear-gradient(135deg, #059669 0%, #0284c7 100%);
+            border-radius: 18px 18px 4px 18px;
             color: #ffffff;
             align-self: flex-end;
+            font-weight: 500;
+            box-shadow: 0 6px 20px rgba(2, 132, 199, 0.28);
         }
-        .asistan-onay-kart {
-            margin-top: 8px;
-            background: #0a101f;
-            border: 1px solid rgba(16, 185, 129, 0.45);
+        .asistan-saat {
+            display: block;
+            font-size: 10px;
+            opacity: 0.55;
+            margin-top: 4px;
+            text-align: right;
+        }
+        .asistan-ornek-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 7px;
+            margin-top: 10px;
+        }
+        .asistan-ornek-btn {
+            text-align: left;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(56, 189, 248, 0.22);
+            color: #e0f2fe;
             border-radius: 12px;
-            padding: 10px;
+            padding: 9px 10px;
+            font-size: 11.5px;
+            font-weight: 600;
+            line-height: 1.35;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .asistan-ornek-btn:hover { background: rgba(14, 165, 233, 0.18); border-color: rgba(56, 189, 248, 0.55); transform: translateY(-1px); }
+        .asistan-onay-kart {
+            margin-top: 4px;
+            background: linear-gradient(180deg, rgba(11, 18, 34, 0.98) 0%, rgba(8, 13, 25, 0.98) 100%);
+            border: 1px solid rgba(16, 185, 129, 0.5);
+            border-radius: 16px;
+            padding: 12px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
         }
         .asistan-onay-rozet {
             display: inline-block;
-            font-size: 10px;
+            font-size: 10.5px;
             font-weight: 800;
             letter-spacing: 0.4px;
-            padding: 2px 7px;
+            padding: 3px 10px;
             border-radius: 999px;
-            background: rgba(245, 158, 11, 0.18);
+            background: rgba(245, 158, 11, 0.16);
             color: #fbbf24;
-            border: 1px solid rgba(245, 158, 11, 0.4);
-            margin-bottom: 7px;
+            border: 1px solid rgba(245, 158, 11, 0.42);
+            margin-bottom: 8px;
         }
         .asistan-kart-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 6px;
+            gap: 8px;
             margin-top: 6px;
         }
         .asistan-kart-alan {
             display: flex;
             flex-direction: column;
-            gap: 2px;
+            gap: 3px;
         }
         .asistan-kart-alan.tam { grid-column: 1 / -1; }
         .asistan-kart-alan label {
@@ -953,53 +1039,69 @@
             margin: 0;
         }
         .asistan-kart-alan input, .asistan-kart-alan select {
-            font-size: 12px;
-            padding: 5px 7px;
-            border-radius: 7px;
-            background: #141e33;
+            font-size: 12.5px;
+            padding: 7px 9px;
+            border-radius: 9px;
+            background: #16223a;
             border: 1px solid rgba(148, 163, 184, 0.25);
             color: #f8fafc;
             margin: 0;
             width: 100%;
             box-sizing: border-box;
         }
+        .asistan-kart-alan input:focus, .asistan-kart-alan select:focus {
+            outline: none;
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+        }
         .asistan-kart-butonlar {
             display: flex;
-            gap: 6px;
-            margin-top: 9px;
+            gap: 8px;
+            margin-top: 11px;
         }
         .asistan-oneri-bar {
             display: flex;
-            gap: 5px;
+            gap: 6px;
             overflow-x: auto;
-            padding: 6px 10px;
-            border-top: 1px solid var(--border-subtle);
-            background: #080d18;
+            padding: 8px 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            background: #090e1b;
+            scrollbar-width: none;
         }
         .asistan-chip {
-            background: #172033;
+            background: rgba(24, 35, 58, 0.9);
             color: #cbd5e1;
-            border: 1px solid var(--border-subtle);
+            border: 1px solid rgba(148, 163, 184, 0.2);
             border-radius: 999px;
-            padding: 4px 10px;
-            font-size: 11px;
+            padding: 6px 12px;
+            font-size: 11.5px;
+            font-weight: 600;
             white-space: nowrap;
             cursor: pointer;
+            transition: all 0.15s ease;
         }
-        .asistan-chip:hover { border-color: var(--accent-border); color: #fff; }
+        .asistan-chip:hover { border-color: #38bdf8; color: #ffffff; background: rgba(14, 165, 233, 0.18); }
         .asistan-input-bar {
             display: flex;
-            gap: 6px;
-            padding: 9px 10px;
-            background: #090e19;
-            border-top: 1px solid var(--border-subtle);
+            gap: 8px;
+            padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+            background: #060a14;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
             align-items: center;
         }
         .asistan-input-bar input {
             flex: 1;
             border-radius: 999px;
-            padding: 8px 13px;
-            font-size: 13px;
+            padding: 11px 16px;
+            font-size: 13.5px;
+            background: #131d33;
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            color: #ffffff;
+        }
+        .asistan-input-bar input:focus {
+            outline: none;
+            border-color: #10b981;
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.22);
         }
         .asistan-mic-aktif {
             background: #dc2626 !important;
@@ -1008,8 +1110,86 @@
         }
         @keyframes asistanPulse {
             0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.65); }
-            70% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+            70% { box-shadow: 0 0 0 12px rgba(220, 38, 38, 0); }
             100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+        }
+
+        /* ✨ YUMUŞAK EKRAN GEÇİŞLERİ, GİZLİLİK MODU, EVRENSEL ARAMA & TOAST */
+        [id^="screen-"]:not(.hidden) {
+            animation: screenFadeIn 0.18s ease-out;
+        }
+        @keyframes screenFadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        body.gizlilik-aktif .wallet-main-val,
+        body.gizlilik-aktif .wallet-sub-pill b,
+        body.gizlilik-aktif .kpi-deger {
+            filter: blur(8px);
+            user-select: none;
+            transition: filter 0.15s ease;
+        }
+        .global-arama-kapsayici {
+            position: relative;
+            margin-bottom: 12px;
+        }
+        .global-arama-input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px 16px 11px 38px;
+            border-radius: 14px;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            color: #f8fafc;
+            font-size: 13px;
+            margin: 0;
+        }
+        .global-arama-input:focus {
+            outline: none;
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+        }
+        .global-arama-sonuc {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            background: #0b1222;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 14px;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.78);
+            z-index: 950;
+            max-height: 280px;
+            overflow-y: auto;
+            padding: 6px;
+        }
+        .global-arama-satir {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 12.5px;
+            color: #e2e8f0;
+            gap: 8px;
+        }
+        .global-arama-satir:hover { background: rgba(14, 165, 233, 0.15); }
+        .toast-bildirim {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2500;
+            background: linear-gradient(135deg, #065f46 0%, #0c4a6e 100%);
+            color: #ffffff;
+            border: 1px solid rgba(110, 231, 183, 0.55);
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65);
+            animation: asistanMsgIn 0.2s ease-out;
         }
 
         /* Alt Navigasyon */
@@ -1909,6 +2089,7 @@
                 <option value="en">🇬🇧 EN</option>
                 <option value="ar">🇸🇦 AR</option>
             </select>
+            <button type="button" id="header-gizlilik-btn" class="btn-secondary" style="padding:5px 8px; font-size:12px;" onclick="gizlilikModuDegistir()" title="Ciro &amp; Kasa Gizle / Göster">👁️</button>
             <button type="button" id="header-rol-btn" class="btn-secondary hidden" style="padding:5px 8px; font-size:11px;" onclick="altKullaniciPinGirisAc()" title="Kullanıcı / Rol Değiştir">👤 Rol</button>
             <button id="header-kur-btn" class="install-btn" style="padding:5px 10px; font-size:11px;" onclick="uygulamayiKurTetikle()">📲 Kur</button>
             <span id="sync-indicator" class="sync-status">🔒 Kilitli</span>
@@ -2301,6 +2482,13 @@
                     </div>
 
                     <!-- 5'Lİ DAİRESEL HIZLI İŞLEM BUTONLARI -->
+                    <!-- 🔍 EVRENSEL HIZLI ARAMA -->
+                    <div class="global-arama-kapsayici">
+                        <span style="position:absolute; left:13px; top:50%; transform:translateY(-50%); font-size:14px; pointer-events:none;">🔍</span>
+                        <input type="text" id="global-hizli-arama" class="global-arama-input" placeholder="Müşteri, telefon, ürün veya fatura no ara..." oninput="evrenselAramaYap(this.value)" onblur="setTimeout(()=>document.getElementById('global-arama-sonuclar')?.classList.add('hidden'), 220)">
+                        <div id="global-arama-sonuclar" class="global-arama-sonuc hidden"></div>
+                    </div>
+
                     <div class="quick-circle-row">
                         <button type="button" class="quick-circle-item" onclick="openScreen('hizli-satis')">
                             <div class="quick-circle-btn">⚡</div>
@@ -2532,6 +2720,14 @@
                     <div class="section-title">⚙️ İşletme, White-Label Tema &amp; 58mm Yazıcı Ayarları</div>
                     <div class="card">
                         <!-- WHITE-LABEL TEK TUŞLA TEMA & RENK ÖZELLEŞTİRME -->
+                        <div class="logo-ayar-kutusu" style="border-color: rgba(139, 92, 246, 0.45); margin-bottom:12px;">
+                            <label>✨ Gerçek Yapay Zeka (Google Gemini API Anahtarı - Opsiyonel)</label>
+                            <div style="font-size:11.5px; color:#94a3b8; margin-bottom:8px;">İstersen ücretsiz Gemini API anahtarını girerek AI Asistanı tam yapay zekaya bağlayabilirsin (boş bırakırsan yerleşik akıllı motor çalışır).</div>
+                            <div style="display:flex; gap:8px; align-items:center;">
+                                <input type="password" id="ayr-gemini-key" placeholder="AIzaSy... (Sadece bu cihazda saklanır)" value="" onchange="localStorage.setItem('demirkapi_gemini_key', this.value.trim()); uygulamaToast('✨ Gemini API anahtarı kaydedildi!');">
+                                <button type="button" class="btn-secondary" style="white-space:nowrap; padding:10px 12px;" onclick="let el=document.getElementById('ayr-gemini-key'); if(el){ localStorage.setItem('demirkapi_gemini_key', el.value.trim()); uygulamaToast('✨ Kaydedildi!'); }">Kaydet</button>
+                            </div>
+                        </div>
                         <div class="logo-ayar-kutusu" style="border-color: var(--accent-border);">
                             <label style="margin-bottom:4px;">🎨 Tek Tuşla Kurumsal Tema &amp; Renk Özelleştirme (White-Label)</label>
                             <div style="font-size:11.5px; color:#94a3b8; margin-bottom:8px;">Uygulamayı başka bir bayiye veya çiftliğe kurarken kurumsal rengini tek tuşla değiştirebilirsiniz.</div>
@@ -3995,49 +4191,50 @@
         </div>
 
         <!-- 🤖 YÜZEN AI İŞLEM ASİSTANI BUTONU & SOHBET PANELİ -->
-        <button type="button" id="asistan-fab-btn" class="asistan-fab" onclick="asistanPanelAcKapat()">🤖 AI Asistan</button>
+        <button type="button" id="asistan-fab-btn" class="asistan-fab" onclick="asistanPanelAcKapat()">✨ AI Asistan</button>
 
         <div id="asistan-panel" class="asistan-panel hidden">
+            <div class="asistan-drag-handle"></div>
             <div class="asistan-header">
-                <div>
-                    <div style="font-weight:800; font-size:14px; color:#ffffff;">🤖 AI İşlem Asistanı</div>
-                    <div style="font-size:11px; color:#6ee7b7;">Konuşun veya yazın → Hazırlar → Onayınızla işler</div>
+                <div style="display:flex; align-items:center; gap:11px;">
+                    <div id="asistan-orb" class="asistan-orb">✨</div>
+                    <div>
+                        <div style="font-weight:800; font-size:15px; color:#ffffff; letter-spacing:0.2px;">AI İşlem Asistanı</div>
+                        <div style="font-size:11.5px; color:#6ee7b7;">Doğal Türkçe ile konuş, anında hazırlayayım</div>
+                    </div>
                 </div>
                 <div class="asistan-header-actions">
                     <button type="button" id="asistan-ses-btn" class="asistan-icon-btn aktif" onclick="asistanSesToggle()" title="Sesli Yanıt Aç/Kapat">🔊</button>
                     <button type="button" class="asistan-icon-btn" onclick="asistanTemizle()" title="Sohbeti Temizle">🗑️</button>
-                    <button type="button" class="btn-danger" style="padding:4px 8px; margin:0;" onclick="asistanPanelAcKapat()">✖</button>
+                    <button type="button" class="asistan-icon-btn" style="background:rgba(239,68,68,0.18); border-color:rgba(248,113,113,0.4); color:#fca5a5;" onclick="asistanPanelAcKapat()">✖</button>
                 </div>
             </div>
             <div id="asistan-durum-cubugu" class="asistan-durum">
-                <span>🟢 Hazır — Sesli veya yazılı komut verin</span>
+                <span>🟢 Dinlemeye ve yazmaya hazır</span>
                 <span style="color:#38bdf8; font-weight:700;">Onaylı İşlem</span>
             </div>
             <div id="asistan-mesajlar" class="asistan-mesajlar">
                 <div class="asistan-msg bot">
-                    Merhaba! Ben <b>AI İşlem Asistanı</b>. Mikrofona basıp konuşabilir veya yazabilirsiniz; işlemi sizin için hazırlayıp son onayınızı alırım:<br><br>
-                    • <i>"Ahmet'e 10 adet Süt Yemi 500 liradan sat, 2000 peşin"</i><br>
-                    • <i>"Mehmet'e 5 Demir 400 liradan %20 KDV ile fatura kes"</i><br>
-                    • <i>"Ahmet'ten 5 bin lira havale ile tahsilat al"</i><br>
-                    • <i>"1500 TL mazot gideri bankadan öde"</i><br>
-                    • <i>"Kasadan bankaya 20 bin lira virman yap"</i><br>
-                    • <i>"Günü özetle"</i> / <i>"Süt Yemi stoğuna 50 ekle"</i>
+                    Merhaba! Ne yapmamı istersin? Yazabilir ya da mikrofona basıp konuşabilirsin:
+                    <div class="asistan-ornek-grid">
+                        <button type="button" class="asistan-ornek-btn" onclick="asistanHazirSor('Günü özetle')">📊 Günü Özetle<br><span style="opacity:0.7; font-size:10.5px;">Kasa, satış, stok</span></button>
+                        <button type="button" class="asistan-ornek-btn" onclick="asistanHazirSor('Abdullah 12.000 TL fatura kes')">🧾 Fatura Kes<br><span style="opacity:0.7; font-size:10.5px;">"Abdullah 12 bin TL"</span></button>
+                        <button type="button" class="asistan-ornek-btn" onclick="asistanHazirSor('Ahmetten 5000 TL havale ile tahsilat al')">💰 Tahsilat Al<br><span style="opacity:0.7; font-size:10.5px;">Nakit / Havale / POS</span></button>
+                        <button type="button" class="asistan-ornek-btn" onclick="asistanHazirSor('Geçen çeyrekte en çok gider yaptığımız 3 kalem ne?')">📉 Gider Analizi<br><span style="opacity:0.7; font-size:10.5px;">En çok harcama</span></button>
+                    </div>
                 </div>
             </div>
             <div class="asistan-oneri-bar">
                 <button type="button" class="asistan-chip" onclick="asistanSesliDinle()">🎙️ Konuş</button>
-                <button type="button" class="asistan-chip" onclick="asistanHazirSor('Günü özetle')">📊 Günü Özetle</button>
-                <button type="button" class="asistan-chip" onclick="asistanHazirSor('Geçen çeyrekte en çok gider yaptığımız 3 kalem ne?')">📉 En Çok Gider</button>
-                <button type="button" class="asistan-chip" onclick="openScreen('banka-eslestirme')">🏦 Banka Eşleştir</button>
-                <button type="button" class="asistan-chip" onclick="asistanHazirSor('Kasa ve banka durumu')">💵 Kasa & Banka</button>
+                <button type="button" class="asistan-chip" onclick="asistanHazirSor('Kasa ve banka durumu')">💵 Kasa</button>
                 <button type="button" class="asistan-chip" onclick="asistanHazirSor('En çok borcu olanlar kim?')">📒 Borçlular</button>
                 <button type="button" class="asistan-chip" onclick="asistanHazirSor('Kritik stokta ne var?')">📦 Kritik Stok</button>
-                <button type="button" class="asistan-chip" onclick="asistanHazirSor('Bugün kimi arayacağım?')">📞 Aranacaklar</button>
+                <button type="button" class="asistan-chip" onclick="openScreen('banka-eslestirme'); asistanPanelAcKapat();">🏦 Banka Eşleştir</button>
             </div>
             <div class="asistan-input-bar">
-                <button type="button" id="asistan-mic-btn" class="btn-secondary" style="border-radius:999px; padding:8px 11px; margin:0;" onclick="asistanSesliDinle()" title="Sesle Komut Ver">🎙️</button>
-                <input type="text" id="asistan-input" placeholder="Komut yazın veya mikrofonla söyleyin..." onkeydown="if(event.key==='Enter') asistanKomutGonder()">
-                <button type="button" class="btn-green" style="width:auto; margin-top:0; border-radius:999px; padding:8px 13px;" onclick="asistanKomutGonder()">➤</button>
+                <button type="button" id="asistan-mic-btn" class="btn-secondary" style="border-radius:999px; padding:10px 13px; margin:0; font-size:15px;" onclick="asistanSesliDinle()" title="Sesle Komut Ver">🎙️</button>
+                <input type="text" id="asistan-input" placeholder="Komut yazın veya konuşun..." onkeydown="if(event.key==='Enter') asistanKomutGonder()">
+                <button type="button" class="btn-green" style="width:auto; margin-top:0; border-radius:999px; padding:10px 16px; background:linear-gradient(135deg,#10b981,#0ea5e9);" onclick="asistanKomutGonder()">➤</button>
             </div>
         </div>
 
@@ -11705,17 +11902,55 @@ Kalan emanet: ${yeniKalan} adet.`);
             if (!asistanSesAcik && window.speechSynthesis) window.speechSynthesis.cancel();
         }
 
+        let asistanSeciliSes = null;
+        function asistanEnIyiTurkceSesiBul() {
+            if (!window.speechSynthesis) return null;
+            let sesler = window.speechSynthesis.getVoices() || [];
+            let trSesler = sesler.filter(v => String(v.lang || '').toLowerCase().startsWith('tr'));
+            if (trSesler.length === 0) return null;
+            const oncelik = ['natural', 'neural', 'online', 'google', 'yelda', 'premium', 'enhanced', 'siri', 'cem'];
+            trSesler.sort((a, b) => {
+                let sa = String(a.name || '').toLowerCase();
+                let sb = String(b.name || '').toLowerCase();
+                let ia = oncelik.findIndex(k => sa.includes(k));
+                let ib = oncelik.findIndex(k => sb.includes(k));
+                return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+            });
+            asistanSeciliSes = trSesler[0];
+            return asistanSeciliSes;
+        }
+        if (window.speechSynthesis && typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+            window.speechSynthesis.onvoiceschanged = asistanEnIyiTurkceSesiBul;
+        }
+
         function asistanSesliOku(metin) {
             if (!asistanSesAcik || !window.speechSynthesis) return;
             try {
                 window.speechSynthesis.cancel();
-                let temiz = String(metin || '').replace(/<[^>]+>/g, ' ').replace(/[✅❌⚠️💰🛒🧾📑💸🏦📦👤📞📊💵📒🤖🎙️🔊]/g, '').replace(/\s+/g, ' ').trim();
+                let temiz = String(metin || '')
+                    .replace(/<[^>]+>/g, ' ')
+                    .replace(/[✅❌⚠️💰🛒🧾📑💸🏦📦👤📞📊💵📒🤖🎙️🔊✨📉🏆]/g, '')
+                    .replace(/₺/g, ' lira ')
+                    .replace(/\s+/g, ' ')
+                    .trim();
                 if (!temiz) return;
-                let u = new SpeechSynthesisUtterance(temiz.slice(0, 320));
+                let u = new SpeechSynthesisUtterance(temiz.slice(0, 340));
+                let enIyiSes = asistanEnIyiTurkceSesiBul();
+                if (enIyiSes) u.voice = enIyiSes;
                 u.lang = 'tr-TR';
-                u.rate = 1.05;
-                u.onstart = () => asistanDurumYaz('🔊 Asistan konuşuyor...');
-                u.onend = () => asistanDurumYaz('🟢 Hazır — Sesli veya yazılı komut verin');
+                u.rate = 0.98;
+                u.pitch = 1.07;
+                u.onstart = () => {
+                    asistanDurumYaz('🔊 Asistan konuşuyor...');
+                    document.getElementById('asistan-orb')?.classList.add('canli');
+                };
+                u.onend = () => {
+                    asistanDurumYaz('🟢 Dinlemeye ve yazmaya hazır');
+                    document.getElementById('asistan-orb')?.classList.remove('canli');
+                };
+                u.onerror = () => {
+                    document.getElementById('asistan-orb')?.classList.remove('canli');
+                };
                 window.speechSynthesis.speak(u);
             } catch (e) {}
         }
@@ -11741,9 +11976,10 @@ Kalan emanet: ${yeniKalan} adet.`);
         function asistanMesajEkle(kim, htmlMetin, sesliOkuMetin = '') {
             let kutu = document.getElementById('asistan-mesajlar');
             if (!kutu) return;
+            let saat = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
             let div = document.createElement('div');
             div.className = `asistan-msg ${kim}`;
-            div.innerHTML = htmlMetin;
+            div.innerHTML = `${htmlMetin}<span class="asistan-saat">${saat}</span>`;
             kutu.appendChild(div);
             kutu.scrollTop = kutu.scrollHeight;
             if (kim === 'bot' && sesliOkuMetin) asistanSesliOku(sesliOkuMetin);
@@ -12248,6 +12484,7 @@ Kalan emanet: ${yeniKalan} adet.`);
             if (!orijinal) return;
             inp.value = '';
             asistanMesajEkle('user', orijinal);
+            try {
 
             let ham = asistanSayiKelimeleriniCoz(orijinal);
             let k = ham.toLowerCase('tr-TR');
@@ -12552,7 +12789,17 @@ Kalan emanet: ${yeniKalan} adet.`);
                 return;
             }
 
+            if (localStorage.getItem('demirkapi_gemini_key')) {
+                geminiAiIleYanitla(orijinal).then(ok => {
+                    if (!ok) asistanMesajEkle('bot', `Tam anlayamadım; şunun gibi söyleyebilirsiniz:<br>• <i>"Ahmet'e 10 Süt Yemi 500 liradan sat, 2000 peşin"</i><br>• <i>"Abdullah 12.000 TL fatura kes"</i><br>• <i>"Ahmet'ten 5 bin lira havale ile tahsilat al"</i><br>• <i>"Günü özetle"</i>`, 'Tam anlayamadım, lütfen işlemi tekrar söyleyin.');
+                });
+                return;
+            }
             asistanMesajEkle('bot', `Tam anlayamadım; şunun gibi söyleyebilirsiniz:<br>• <i>"Ahmet'e 10 Süt Yemi 500 liradan sat, 2000 peşin"</i><br>• <i>"Mehmet'e 5 Demir 400 liradan %20 KDV ile fatura kes"</i><br>• <i>"Ahmet'ten 5 bin lira havale ile tahsilat al"</i><br>• <i>"Kasadan bankaya 10 bin virman yap"</i><br>• <i>"Günü özetle"</i>`, 'Tam anlayamadım, lütfen işlemi tekrar söyleyin.');
+            } catch (err) {
+                console.error('Asistan hatası:', err);
+                asistanMesajEkle('bot', '⚠️ İşlem hazırlanırken bir hata oluştu: ' + (err && err.message ? err.message : err));
+            }
         }
 
         /* =========================================================
@@ -12722,8 +12969,113 @@ Kalan emanet: ${yeniKalan} adet.`);
             }
         }
 
+        /* =========================================================
+           ✨ TOAST, GİZLİLİK MODU, EVRENSEL ARAMA & GEMİNİ AI KÖPRÜSÜ
+           ========================================================= */
+        function uygulamaToast(mesaj) {
+            document.querySelectorAll('.toast-bildirim').forEach(e => e.remove());
+            let div = document.createElement('div');
+            div.className = 'toast-bildirim';
+            div.innerText = mesaj;
+            document.body.appendChild(div);
+            setTimeout(() => div.remove(), 2600);
+        }
+
+        function gizlilikModuDegistir() {
+            let aktif = document.body.classList.toggle('gizlilik-aktif');
+            let btn = document.getElementById('header-gizlilik-btn');
+            if (btn) btn.innerText = aktif ? '🙈' : '👁️';
+            uygulamaToast(aktif ? '🙈 Gizlilik modu açıldı (rakamlar gizlendi)' : '👁️ Rakamlar görünür yapıldı');
+        }
+
+        function evrenselAramaYap(sorgu) {
+            let kutu = document.getElementById('global-arama-sonuclar');
+            if (!kutu) return;
+            let q = String(sorgu || '').trim().toLowerCase('tr-TR');
+            if (q.length < 2) { kutu.classList.add('hidden'); return; }
+
+            let satirlar = [];
+            // Müşteriler
+            [...new Set([...Object.keys(veritabani.borclar || {}), ...Object.keys(veritabani.cariKartlar || {})])].forEach(m => {
+                let kart = (veritabani.cariKartlar || {})[m] || {};
+                let tel = String(kart.tel || kart.telefon || '');
+                if (m.toLowerCase('tr-TR').includes(q) || tel.includes(q)) {
+                    let b = Number((veritabani.borclar || {})[m] || 0);
+                    let safeM = m.replace(/'/g, "\\'");
+                    satirlar.push(`<div class="global-arama-satir" onmousedown="fisOlustur('${safeM}')"><span>👤 <b>${m}</b> ${tel ? '• ' + tel : ''}</span><span style="color:${b>0?'#fca5a5':'#6ee7b7'}; font-weight:800;">${b.toFixed(0)} ₺ 🧾</span></div>`);
+                }
+            });
+            // Ürünler
+            [...new Set([...Object.keys(veritabani.stoklar || {}), ...Object.keys(veritabani.urunFiyatlari || {})])].forEach(u => {
+                if (u.toLowerCase('tr-TR').includes(q)) {
+                    let stok = Number((veritabani.stoklar || {})[u] || 0);
+                    let fiyat = Number((veritabani.urunFiyatlari || {})[u]?.satis || 0);
+                    satirlar.push(`<div class="global-arama-satir" onmousedown="openScreen('stok')"><span>📦 <b>${u}</b> (Stok: ${stok})</span><span style="color:#7dd3fc; font-weight:800;">${fiyat.toFixed(0)} ₺</span></div>`);
+                }
+            });
+            // Faturalar
+            (veritabani.faturalar || []).forEach(f => {
+                if (String(f.faturaNo || '').toLowerCase('tr-TR').includes(q) || String(f.musteri || '').toLowerCase('tr-TR').includes(q)) {
+                    satirlar.push(`<div class="global-arama-satir" onmousedown="openScreen('fatura'); faturaOnizlemeAc('${f.id}')"><span>🧾 <b>${f.faturaNo}</b> • ${f.musteri}</span><span style="color:#6ee7b7; font-weight:800;">${Number(f.genelToplam||0).toFixed(0)} ₺</span></div>`);
+                }
+            });
+
+            if (satirlar.length === 0) {
+                kutu.innerHTML = `<div style="padding:10px; font-size:12px; color:#94a3b8; text-align:center;">Sonuç bulunamadı.</div>`;
+            } else {
+                kutu.innerHTML = satirlar.slice(0, 10).join('');
+            }
+            kutu.classList.remove('hidden');
+        }
+
+        async function geminiAiIleYanitla(kullaniciMetni) {
+            let apiKey = (localStorage.getItem('demirkapi_gemini_key') || '').trim();
+            if (!apiKey) return false;
+            try {
+                asistanDurumYaz('✨ Gemini AI düşünüyor...');
+                let ozetVeri = {
+                    netKasa: hesaplaNetKasaNakit(),
+                    musteriler: Object.entries(veritabani.borclar || {}).slice(0, 20),
+                    urunler: Object.entries(veritabani.urunFiyatlari || {}).slice(0, 25).map(([u, p]) => ({ urun: u, stok: (veritabani.stoklar||{})[u]||0, satis: p.satis })),
+                    sonGiderler: (veritabani.giderler || []).slice(0, 10)
+                };
+                let sistemTalimati = `Sen Türkiye'de bir muhasebe uygulamasının akıllı asistanısın. Kısa, sıcak, profesyonel Türkçe yanıt ver. Eğer kullanıcı bir işlem (Satış, Tahsilat, Fatura, Gider) istiyorsa SADECE JSON döndür: {"aksiyon":{"tip":"Tahsilat|Satış|Fatura|Gider","musteri":"...","tutar":0,"urun":"...","adet":1,"fiyat":0,"kdvOran":20,"kanal":"Nakit (Kasa)|Havale / EFT (Banka)|Kredi Kartı / POS|Vadeli / Açık Hesap","tur":"..."}}. Yoksa normal kısa Türkçe cevap yaz. İşletme özeti: ${JSON.stringify(ozetVeri)}`;
+                let resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: sistemTalimati + '\n\nKullanıcı: ' + kullaniciMetni }] }] })
+                });
+                if (!resp.ok) return false;
+                let data = await resp.json();
+                let yanit = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                if (!yanit) return false;
+                let jsonMatch = yanit.match(/\{[\s\S]*"aksiyon"[\s\S]*\}/);
+                if (jsonMatch) {
+                    let parsed = JSON.parse(jsonMatch[0]);
+                    let ak = parsed.aksiyon;
+                    if (ak && ak.tip) {
+                        if ((ak.tip === 'Satış' || ak.tip === 'Fatura') && !ak.kalemler) {
+                            ak.kalemler = [{ urun: ak.urun || 'Ürün / Hizmet', adet: Number(ak.adet || 1), fiyat: Number(ak.fiyat || ak.tutar || 0), toplam: Number(ak.adet || 1) * Number(ak.fiyat || ak.tutar || 0) }];
+                            if (ak.tip === 'Fatura') { ak.tur = ak.tur || 'Satış Faturası'; ak.kdvOran = Number(ak.kdvOran ?? 20); }
+                        }
+                        asistanAksiyonKartiniGoster(ak);
+                        asistanDurumYaz('🟢 Dinlemeye ve yazmaya hazır');
+                        return true;
+                    }
+                }
+                asistanMesajEkle('bot', yanit.replace(/\n/g, '<br>'), yanit);
+                asistanDurumYaz('🟢 Dinlemeye ve yazmaya hazır');
+                return true;
+            } catch (e) {
+                asistanDurumYaz('🟢 Dinlemeye ve yazmaya hazır');
+                return false;
+            }
+        }
+
         /* --- SAYFA AÇILIŞ İLKLENDİRMESİ --- */
         document.addEventListener('DOMContentLoaded', () => {
+            let gKeyEl = document.getElementById('ayr-gemini-key');
+            if (gKeyEl) gKeyEl.value = localStorage.getItem('demirkapi_gemini_key') || '';
             varsayilanTarihAyarla();
             personelModunuUygula();
             if (isPublicPortalMode) {
