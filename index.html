@@ -2186,6 +2186,55 @@
         </div>
     </div>
 
+    <!-- MÜŞTERİ DÜZENLEME & TELEFON KAYDETME MODALI -->
+    <div id="musteri-duzenle-modal" class="belge-modal-overlay hidden" onclick="this.classList.add('hidden')">
+        <div class="belge-modal-icerik" style="text-align:left; max-width:460px;" onclick="event.stopPropagation()">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <b style="font-size:15px; color:#6ee7b7;">✏️ Müşteri Bilgilerini Düzenle</b>
+                <button type="button" class="btn-danger" onclick="document.getElementById('musteri-duzenle-modal').classList.add('hidden')">Kapat ✖</button>
+            </div>
+            <input type="hidden" id="md-eski-ad">
+            <input type="hidden" id="md-bakiye">
+            <div class="form-group">
+                <label>Müşteri Adı / Ünvanı *</label>
+                <input type="text" id="md-ad" placeholder="Müşteri adı...">
+            </div>
+            <div class="gecmis-filtre-grid">
+                <div class="form-group">
+                    <label>📱 Telefon Numarası (WhatsApp / Arama)</label>
+                    <input type="tel" id="md-tel" placeholder="05XX XXX XX XX">
+                </div>
+                <div class="form-group">
+                    <label>Cari Grubu</label>
+                    <select id="md-grup">
+                        <option value="Müşteri">Müşteri</option>
+                        <option value="Tedarikçi">Tedarikçi</option>
+                        <option value="Çiftçi / Müstahsil">Çiftçi / Müstahsil</option>
+                        <option value="Nakliyeci">Nakliyeci</option>
+                    </select>
+                </div>
+            </div>
+            <div class="gecmis-filtre-grid">
+                <div class="form-group">
+                    <label>VKN / TCKN</label>
+                    <input type="text" id="md-vkn" placeholder="Opsiyonel...">
+                </div>
+                <div class="form-group">
+                    <label>Veresiye Limiti (TL)</label>
+                    <input type="number" step="0.01" id="md-limit" placeholder="0 = Limitsiz">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Adres / Kısa Not</label>
+                <input type="text" id="md-adres" placeholder="Köy / Mahalle / Adres...">
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
+                <button type="button" class="btn-green" style="flex:1; min-width:140px; margin-top:0;" onclick="musteriDuzenleKaydet(false)">✅ Bilgileri Kaydet</button>
+                <button type="button" id="md-kaydet-wp-btn" class="btn-secondary hidden" style="flex:1; min-width:160px; background:#059669; color:#fff; border-color:#10b981; padding:10px 12px; font-weight:700;" onclick="musteriDuzenleKaydet(true)">📲 Kaydet &amp; WP Borç At</button>
+            </div>
+        </div>
+    </div>
+
     <!-- SATICI LİSANS SÜRESİ DOLDU / KİLİT EKRANI -->
     <div id="lisans-kilidi-overlay" class="belge-modal-overlay hidden" style="z-index: 9999; background: rgba(5, 8, 15, 0.96);">
         <div class="belge-modal-icerik" style="max-width: 440px; border-color: rgba(248, 113, 113, 0.55); padding: 22px;">
@@ -5200,7 +5249,7 @@
             let ayar = veritabani.ayarlar || varsayilanAyarlar();
             let kart = (veritabani.cariKartlar || {})[ad] || {};
             let bakiye = Number((veritabani.borclar || {})[ad] || 0);
-            let temizTel = String(kart.tel || '').replace(/\D/g, '');
+            let temizTel = String(kart.tel || kart.telefon || '').replace(/\D/g, '');
             if (temizTel.startsWith('0')) temizTel = '9' + temizTel;
             else if (temizTel.length === 10) temizTel = '90' + temizTel;
 
@@ -7216,6 +7265,91 @@
             document.getElementById('ck-adres').value = kart.adres || '';
             cariKartSeciliKonumlariGoster(ad);
             window.scrollTo(0, 0);
+        }
+
+        function musteriDuzenleAc(ad, odakTel = true) {
+            let kart = (veritabani.cariKartlar || {})[ad] || {};
+            let bakiye = Number((veritabani.borclar || {})[ad] || 0);
+            document.getElementById('md-eski-ad').value = ad;
+            document.getElementById('md-bakiye').value = bakiye;
+            document.getElementById('md-ad').value = ad;
+            document.getElementById('md-tel').value = kart.tel || kart.telefon || '';
+            document.getElementById('md-grup').value = kart.grup || 'Müşteri';
+            document.getElementById('md-vkn').value = kart.vkn || '';
+            document.getElementById('md-limit').value = kart.limit || '';
+            document.getElementById('md-adres').value = kart.adres || '';
+            let wpBtn = document.getElementById('md-kaydet-wp-btn');
+            if (wpBtn) wpBtn.classList.toggle('hidden', bakiye <= 0.009);
+            document.getElementById('musteri-duzenle-modal').classList.remove('hidden');
+            setTimeout(() => {
+                let hedef = document.getElementById(odakTel ? 'md-tel' : 'md-ad');
+                if (hedef) hedef.focus();
+            }, 60);
+        }
+
+        function musteriDuzenleKaydet(wpGonder = false) {
+            let eskiAd = document.getElementById('md-eski-ad').value.trim();
+            let yeniAd = document.getElementById('md-ad').value.trim();
+            let tel = document.getElementById('md-tel').value.trim();
+            let grup = document.getElementById('md-grup').value;
+            let vkn = document.getElementById('md-vkn').value.trim();
+            let limit = Number(document.getElementById('md-limit').value || 0);
+            let adres = document.getElementById('md-adres').value.trim();
+            let bakiye = Number(document.getElementById('md-bakiye').value || 0);
+
+            if (!yeniAd) return alert('Müşteri adı boş bırakılamaz!');
+
+            if (!veritabani.cariKartlar) veritabani.cariKartlar = {};
+            if (!veritabani.borclar) veritabani.borclar = {};
+
+            if (eskiAd && yeniAd !== eskiAd) {
+                if (veritabani.cariKartlar[yeniAd] || veritabani.borclar[yeniAd] !== undefined) {
+                    return alert(`"${yeniAd}" adında başka bir müşteri zaten kayıtlı!`);
+                }
+                if (veritabani.borclar[eskiAd] !== undefined) {
+                    veritabani.borclar[yeniAd] = veritabani.borclar[eskiAd];
+                    delete veritabani.borclar[eskiAd];
+                }
+                if (veritabani.cariKartlar[eskiAd]) {
+                    veritabani.cariKartlar[yeniAd] = { ...veritabani.cariKartlar[eskiAd] };
+                    delete veritabani.cariKartlar[eskiAd];
+                }
+                (veritabani.islemler || []).forEach(i => { if (i.musteri === eskiAd) i.musteri = yeniAd; });
+                (veritabani.faturalar || []).forEach(f => { if (f.musteri === eskiAd) f.musteri = yeniAd; });
+                (veritabani.teklifler || []).forEach(t => { if (t.musteri === eskiAd) t.musteri = yeniAd; });
+                (veritabani.emanetler || []).forEach(e => { if (e.musteri === eskiAd) e.musteri = yeniAd; });
+                (veritabani.odemeSozleri || []).forEach(s => { if (s.musteri === eskiAd) s.musteri = yeniAd; });
+                (veritabani.cekSenetler || []).forEach(c => { if (c.cari === eskiAd) c.cari = yeniAd; });
+                (veritabani.silajKayitlari || []).forEach(s => { if (s.musteri === eskiAd) s.musteri = yeniAd; });
+            }
+
+            let mevcutKart = veritabani.cariKartlar[yeniAd] || {};
+            veritabani.cariKartlar[yeniAd] = {
+                ...mevcutKart,
+                grup,
+                tel,
+                vkn,
+                limit,
+                adres,
+                konumlar: musteriKonumlariGetir(yeniAd),
+                guncelleme: new Date().toISOString()
+            };
+            if (veritabani.borclar[yeniAd] === undefined) {
+                veritabani.borclar[yeniAd] = 0;
+            }
+
+            verileriKaydet(`Müşteri Düzenleme: ${yeniAd}`);
+            document.getElementById('musteri-duzenle-modal').classList.add('hidden');
+            musteriListesiniGuncelle();
+            ekranlariYenile();
+            if (typeof uygulamaToast === 'function') {
+                uygulamaToast(`✅ "${yeniAd}" bilgileri güncellendi!`, 'success');
+            } else {
+                alert(`"${yeniAd}" bilgileri güncellendi!`);
+            }
+            if (wpGonder && bakiye > 0.009) {
+                tekMusteriyeWhatsAppHatirlat(yeniAd, bakiye);
+            }
         }
 
         /* --- ÇEK & SENET PORTFÖY YÖNETİMİ --- */
@@ -10291,16 +10425,24 @@ Kalan emanet: ${yeniKalan} adet.`);
                         .reduce((acc, e) => acc + (Number(e.toplamAdet || 0) - Number(e.teslimEdilen || 0)), 0);
                     let emanetRozetHtml = acikEmanetAdet > 0 ? ` <span style="background:rgba(245,158,11,0.18); color:#fcd34d; border:1px solid rgba(251,191,36,0.4); padding:1px 6px; border-radius:4px; font-size:11px; font-weight:700;">📦 ${acikEmanetAdet} Emanet</span>` : '';
                     let konumlar = musteriKonumlariGetir(k);
-                    let telButon = kart.tel ? `<a href="tel:${kart.tel.replace(/\s+/g, '')}" class="btn-call">📞 Ara</a>` : '';
+                    let musteriTel = kart.tel || kart.telefon || '';
+                    let telButon = musteriTel ? `<a href="tel:${musteriTel.replace(/\s+/g, '')}" class="btn-call">📞 Ara</a>` : '';
+                    let telDuzenleBtn = musteriTel
+                        ? `<button type="button" class="btn-secondary" onclick="musteriDuzenleAc('${safeK}', true)">✏️ Düzenle</button>`
+                        : `<button type="button" class="btn-secondary" style="background:#b45309; color:#fff; border-color:#f59e0b;" onclick="musteriDuzenleAc('${safeK}', true)">📱 Tel Ekle</button>`;
+                    let telBilgiSatir = musteriTel
+                        ? `<span style="color:#94a3b8; font-size:11.5px;"> • 📞 ${musteriTel}</span>`
+                        : `<span style="color:#fbbf24; font-size:11.5px;"> • Tel yok</span>`;
                     let konumButon = konumlar.length > 0
                         ? `<button type="button" class="btn-nav-gps" onclick="musteriIlkKonumaGit('${safeK}')">🧭 Yol Tarifi (${konumlar.length})</button>`
                         : `<button type="button" class="btn-secondary" style="padding:6px 8px; font-size:11px;" onclick="satisEkranindanKonumKaydet('${safeK}')">📍 Konum Ekle</button>`;
                     html += `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:11px 0; border-bottom:1px solid var(--border-subtle);">
                         <div>
                             <div style="font-size:14px;"><b>${k}</b>${emanetRozetHtml}</div>
-                            <div style="font-size:12.5px; margin-top:2px;">${durum}</div>
+                            <div style="font-size:12.5px; margin-top:2px;">${durum}${telBilgiSatir}</div>
                         </div>
                         <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap; justify-content:flex-end;">
+                            ${telDuzenleBtn}
                             ${konumButon}
                             ${telButon}
                             ${bakiye > 0.009 ? `<button type="button" class="btn-secondary" style="background:#059669; color:#fff; border-color:#10b981;" onclick="tekMusteriyeWhatsAppHatirlat('${safeK}', ${bakiye})">📲 WP Borç At</button><button type="button" class="btn-secondary" onclick="odemeSozuModalAc('${safeK}', ${bakiye})">📞 Söz</button><button type="button" class="btn-secondary" style="background:rgba(16,185,129,0.18); color:var(--accent-text); border-color:var(--accent-border);" onclick="helallesAc('${safeK}')">🤝 Kapat</button>` : ''}
@@ -10707,7 +10849,7 @@ Kalan emanet: ${yeniKalan} adet.`);
                     <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap; justify-content:flex-end;">
                         ${konumBtn}
                         ${telBtn}
-                        <button type="button" class="btn-secondary" onclick="cariKartFormunaDoldur('${safeM}')">✏️ Kart</button>
+                        <button type="button" class="btn-secondary" onclick="musteriDuzenleAc('${safeM}', false)">✏️ Düzenle</button>
                         <button type="button" class="btn-secondary" onclick="fisOlustur('${safeM}')">🧾 Fiş</button>
                         <button type="button" class="btn-danger yonetici-ozel" onclick="musteriyiSil('${safeM}')">🗑️</button>
                     </div>
