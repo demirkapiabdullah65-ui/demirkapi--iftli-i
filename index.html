@@ -2392,6 +2392,231 @@
             margin-bottom: 10px;
         }
 
+
+        /* --- TÜM UYGULAMA MODERN TASARIM SİSTEMİ 2.0 --- */
+        .header {
+            background: rgba(11, 16, 27, 0.84);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.22);
+        }
+        .top-subbar {
+            background: rgba(13, 18, 29, 0.82);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+        }
+        .subbar-tab {
+            border-radius: 10px;
+            transition: all 0.18s ease;
+        }
+        .subbar-tab.active {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(30, 41, 59, 0.9));
+            border-color: rgba(16, 185, 129, 0.45);
+            color: #6ee7b7;
+        }
+        .btn-top-new-sale {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-radius: 10px;
+            padding: 8px 14px;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.32);
+            transition: transform 0.14s ease, box-shadow 0.18s ease;
+        }
+        .btn-top-new-sale:active { transform: scale(0.97); }
+        .top-search-box {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            border-radius: 11px;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .top-search-box:focus-within {
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+        }
+
+        /* Kartlar & Modallar */
+        .card, .duzenleme-karti {
+            background: linear-gradient(180deg, rgba(19, 26, 42, 0.95), rgba(13, 18, 30, 0.98));
+            border-radius: 16px;
+            padding: 16px;
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.26);
+        }
+        .belge-modal-overlay {
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+        .belge-modal-icerik {
+            background: linear-gradient(180deg, #151d2f, #0f1523);
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            border-radius: 18px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+            animation: modalPopIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes modalPopIn {
+            from { opacity: 0; transform: translateY(10px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Dashboard Menü Kartları & KPI Kartları */
+        .menu-card {
+            background: linear-gradient(180deg, rgba(20, 28, 46, 0.92), rgba(13, 18, 30, 0.96));
+            border-radius: 16px !important;
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+            transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .menu-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(16, 185, 129, 0.42);
+            box-shadow: 0 10px 26px rgba(16, 185, 129, 0.12);
+        }
+        .menu-card:active { transform: scale(0.98); }
+        .kpi-card {
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+            position: relative;
+            overflow: hidden;
+        }
+        .quick-circle-btn {
+            border-radius: 16px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.24);
+            transition: transform 0.15s ease, border-color 0.18s ease;
+        }
+        .quick-circle-item:active .quick-circle-btn { transform: scale(0.94); }
+
+        /* Form Alanları (Input, Select, Textarea) */
+        input[type="text"],
+        input[type="number"],
+        input[type="tel"],
+        input[type="email"],
+        input[type="password"],
+        input[type="date"],
+        input[type="datetime-local"],
+        select,
+        textarea {
+            background: rgba(10, 14, 24, 0.92);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            border-radius: 11px;
+            color: #f8fafc;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+            background: rgba(13, 19, 32, 0.98);
+        }
+
+        /* Butonlar & Filtre Çipleri */
+        .btn-green {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-radius: 11px;
+            padding: 12px 15px;
+            font-weight: 800;
+            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
+            transition: transform 0.14s ease, box-shadow 0.18s ease, filter 0.18s ease;
+        }
+        .btn-green:hover { filter: brightness(1.06); }
+        .btn-green:active { transform: scale(0.985); }
+
+        .btn-secondary {
+            background: rgba(30, 41, 59, 0.88);
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            border-radius: 10px;
+            transition: all 0.16s ease;
+        }
+        .btn-secondary:hover {
+            background: rgba(51, 65, 85, 0.92);
+            border-color: rgba(148, 163, 184, 0.42);
+        }
+        .btn-secondary:active { transform: scale(0.97); }
+
+        .btn-danger {
+            border-radius: 10px;
+            transition: transform 0.14s ease, filter 0.16s ease;
+        }
+        .btn-danger:active { transform: scale(0.97); }
+
+        .btn-back {
+            background: rgba(20, 27, 42, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 12px;
+            padding: 10px 14px;
+            transition: all 0.16s ease;
+        }
+        .btn-back:hover {
+            background: rgba(30, 41, 59, 0.95);
+            border-color: rgba(16, 185, 129, 0.35);
+        }
+
+        .filtre-chip {
+            border-radius: 999px;
+            padding: 7px 13px;
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            background: rgba(15, 23, 42, 0.82);
+            transition: all 0.16s ease;
+        }
+        .filtre-chip.active {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(5, 150, 105, 0.28));
+            border-color: #10b981;
+            color: #6ee7b7;
+            box-shadow: 0 2px 10px rgba(16, 185, 129, 0.2);
+        }
+
+        /* Tablolar */
+        table {
+            border-collapse: separate;
+            border-spacing: 0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        th {
+            background: rgba(30, 41, 59, 0.85);
+            color: #cbd5e1;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.4px;
+        }
+        tr:hover td {
+            background: rgba(30, 41, 59, 0.32);
+        }
+
+        /* Bölüm Başlıkları */
+        .section-title {
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: -0.2px;
+            color: #f8fafc;
+        }
+
+        /* Alt Navigasyon (Mobil Uygulama Hissi) */
+        .bottom-nav {
+            background: rgba(11, 16, 27, 0.88);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-top: 1px solid rgba(148, 163, 184, 0.18);
+            padding: 7px 4px max(8px, env(safe-area-inset-bottom));
+            box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.32);
+        }
+        .nav-item {
+            border-radius: 12px;
+            transition: all 0.18s ease;
+        }
+        .nav-item.active {
+            color: #6ee7b7;
+            background: rgba(16, 185, 129, 0.12);
+        }
+
+        /* İnce Modern Kaydırma Çubuğu */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(16, 185, 129, 0.5); }
+
     </style>
 </head>
 <body>
@@ -2559,6 +2784,23 @@
                 <button type="button" class="btn-green" style="flex:1; min-width:140px; margin-top:0;" onclick="musteriDuzenleKaydet(false)">✅ Bilgileri Kaydet</button>
                 <button type="button" id="md-kaydet-wp-btn" class="btn-secondary hidden" style="flex:1; min-width:160px; background:#059669; color:#fff; border-color:#10b981; padding:10px 12px; font-weight:700;" onclick="musteriDuzenleKaydet(true)">📲 Kaydet &amp; WP Borç At</button>
             </div>
+        </div>
+    </div>
+
+    <!-- İŞLEMİ BAŞKA MÜŞTERİYE AKTAR MODALI -->
+    <div id="islem-aktar-modal" class="belge-modal-overlay hidden" onclick="this.classList.add('hidden')">
+        <div class="belge-modal-icerik" style="text-align:left; max-width:440px;" onclick="event.stopPropagation()">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <b style="font-size:15px; color:#93c5fd;">🔄 İşlemi Başka Müşteriye Aktar</b>
+                <button type="button" class="btn-danger" onclick="document.getElementById('islem-aktar-modal').classList.add('hidden')">Kapat ✖</button>
+            </div>
+            <input type="hidden" id="aktar-islem-index">
+            <div id="aktar-ozet-bilgi" style="background:rgba(30,41,59,0.7); border:1px solid var(--border-subtle); border-radius:10px; padding:10px; font-size:12.5px; color:#e2e8f0; margin-bottom:12px;"></div>
+            <div class="form-group">
+                <label>Yeni / Doğru Müşteri Adı *</label>
+                <input type="text" id="aktar-yeni-musteri" list="musteri-listesi-datalist" placeholder="Doğru müşteriyi seçin veya yazın...">
+            </div>
+            <button type="button" class="btn-green" style="margin-top:0;" onclick="islemMusteriyeAktarKaydet()">🔄 Müşteriye Aktar &amp; Bakiyeleri Güncelle</button>
         </div>
     </div>
 
@@ -4240,6 +4482,11 @@
                                 <input type="text" id="cs-no" placeholder="Örn: 1029384">
                             </div>
                         </div>
+                        <div class="form-group">
+                            <label>📷 Çek / Senet Fotoğrafı Çek veya Seç (Opsiyonel)</label>
+                            <input type="file" id="cs-belge-foto" accept="image/*" capture="environment" onchange="islemBelgeFotoSecildi(event, 'ceksenet')" style="padding:8px;">
+                            <div id="ceksenet-belge-onizleme" style="margin-top:6px;"></div>
+                        </div>
                         <div class="form-group" style="display:flex; align-items:center; gap:8px;">
                             <input type="checkbox" id="cs-cariye-isle" checked>
                             <label for="cs-cariye-isle" style="margin:0;">Cari ekstresine otomatik tahsilat/ödeme olarak işle</label>
@@ -4501,6 +4748,20 @@
                         <button type="button" class="btn-green" onclick="eskiFotograflariStorageTasi()">☁️ Eski Fotoğrafları Storage'a Taşı</button>
                         <div id="storage-tasima-durum" style="font-size:12px; color:#93c5fd; margin-top:8px;"></div>
                     </div>
+                    <div class="card" id="arsivleme-karti" style="margin-top: 12px; border-color: rgba(251, 191, 36, 0.45);">
+                        <h3 style="margin-top:0; font-size:14.5px; color:#fcd34d;">⚡ Eski Dönemleri Arşivle &amp; Uygulamayı Hızlandır</h3>
+                        <p style="font-size:12.5px; color:#cbd5e1; line-height: 1.5; margin-top:0;">Geçmiş aylara/yıllara ait eski hareketleri arşive kaldırıp müşterilerin güncel bakiyelerini <b>Devir Bakiyesi</b> olarak korur. Veritabanı küçülür, uygulama ilk günkü gibi hızlanır.</p>
+                        <div id="arsiv-istatistik" style="background:rgba(15,23,42,0.75); border:1px solid var(--border-subtle); border-radius:10px; padding:10px; font-size:12px; color:#e2e8f0; margin-bottom:10px;">Hesaplanıyor...</div>
+                        <div class="form-group">
+                            <label>Bu Tarihten Öncesini Arşivle (Seçili gün hariç)</label>
+                            <input type="date" id="arsiv-bitis-tarihi" onchange="arsivIstatistikleriniGuncelle()">
+                        </div>
+                        <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+                            <input type="checkbox" id="arsiv-json-indir" checked>
+                            <label for="arsiv-json-indir" style="margin:0; font-size:12px;">Arşivlemeden önce eski kayıtları JSON dosyası olarak indir (Güvenli Yedek)</label>
+                        </div>
+                        <button type="button" class="btn-green" style="background:linear-gradient(135deg, #f59e0b, #d97706); box-shadow:0 6px 18px rgba(245,158,11,0.28);" onclick="eskiDonemleriArsivle()">⚡ Eski Dönemleri Arşivle &amp; Devret</button>
+                    </div>
                 </div>
 
                 <!-- İŞLEM GEÇMİŞİ -->
@@ -4539,8 +4800,25 @@
                                 <label>Müşteri / Kişi</label>
                                 <input type="text" id="duz-musteri" list="musteri-listesi-datalist" placeholder="Müşteri adı...">
                             </div>
+                            <div id="duz-urun-satis-alan" class="hidden" style="background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.28); border-radius:12px; padding:10px; margin-bottom:12px;">
+                                <div style="font-size:12px; font-weight:800; color:#6ee7b7; margin-bottom:8px;">🌾 Satılan Yem / Ürün &amp; Birim Fiyat Düzenle</div>
+                                <div class="form-group" style="margin-bottom:8px;">
+                                    <label>Ürün / Yem Adı</label>
+                                    <input type="text" id="duz-urun" placeholder="Ürün adı...">
+                                </div>
+                                <div class="gecmis-filtre-grid">
+                                    <div class="form-group" style="margin-bottom:0;">
+                                        <label>Adet / Çuval</label>
+                                        <input type="number" step="0.01" id="duz-adet" oninput="duzSatisTutarHesapla()">
+                                    </div>
+                                    <div class="form-group" style="margin-bottom:0;">
+                                        <label>Birim Yem Fiyatı (₺)</label>
+                                        <input type="number" step="0.01" id="duz-fiyat" oninput="duzSatisTutarHesapla()" style="border-color:#10b981; font-weight:800;">
+                                    </div>
+                                </div>
+                            </div>
                             <div class="form-group">
-                                <label>Tutar (TL)</label>
+                                <label>Toplam Tutar (TL)</label>
                                 <input type="number" step="0.01" id="duz-tutar" placeholder="0">
                             </div>
                             <div class="form-group" style="margin-bottom:12px;">
@@ -7524,6 +7802,8 @@
                 ozemUrunSatiriEkle();
                 ozemTipDegisti();
                 ozemYemleriGoster();
+            } else if (screenName === 'yedek') {
+                arsivIstatistikleriniGuncelle();
             } else if (screenName === 'borc') {
                 document.getElementById('nav-borc').classList.add('active');
                 borclariListele();
@@ -7589,6 +7869,7 @@
                 }
             }
             if (!document.getElementById('screen-siparis-portali').classList.contains('hidden')) b2bPortalEkraniniHazirla();
+            if (!document.getElementById('screen-yedek').classList.contains('hidden')) arsivIstatistikleriniGuncelle();
         }
 
         let isDemoMode = false;
@@ -7899,6 +8180,7 @@
                 return alert('Lütfen ilgili cari, vade tarihi ve geçerli tutar girin!');
             }
 
+            let cekFoto = geciciBelgeFotolar.ceksenet || '';
             let yeniEvrak = {
                 id: benzersizIdUret('cs'),
                 cari,
@@ -7907,6 +8189,7 @@
                 tutar,
                 banka,
                 seriNo,
+                belgeFoto: cekFoto,
                 durum: 'Portföyde',
                 kayitTarihi: new Date().toISOString().split('T')[0]
             };
@@ -7928,6 +8211,7 @@
                         musteri: cari,
                         tutar: tutar,
                         kanal: 'Çek / Senet',
+                        belgeFoto: cekFoto,
                         aciklama: `${tur} (Vade: ${vadeTarihi}${seriNo ? ' • No:' + seriNo : ''})`
                     });
                 } else {
@@ -7940,6 +8224,7 @@
                         musteri: cari,
                         tutar: tutar,
                         kanal: 'Çek / Senet',
+                        belgeFoto: cekFoto,
                         aciklama: `${tur} (Vade: ${vadeTarihi}${seriNo ? ' • No:' + seriNo : ''})`
                     });
                 }
@@ -7950,6 +8235,9 @@
             document.getElementById('cs-tutar').value = '';
             document.getElementById('cs-banka').value = '';
             document.getElementById('cs-no').value = '';
+            geciciBelgeFotolar.ceksenet = '';
+            if (document.getElementById('cs-belge-foto')) document.getElementById('cs-belge-foto').value = '';
+            if (document.getElementById('ceksenet-belge-onizleme')) document.getElementById('ceksenet-belge-onizleme').innerHTML = '';
             ekranlariYenile();
             alert('Çek / Senet portföye kaydedildi!');
         }
@@ -7993,7 +8281,9 @@
                             <b>Tutar:</b> ${Number(c.tutar).toFixed(2)} ₺ • <b>Vade:</b> ${c.vadeTarihi} ${vadeGecti ? '<span style="color:#fca5a5;">(Vadesi Geldi!)</span>' : ''}
                         </div>
                         <div style="font-size:11.5px; color:#94a3b8; margin-bottom:6px;">Banka: ${c.banka || '-'} • Seri No: ${c.seriNo || '-'}</div>
+                        ${c.belgeFoto ? `<div style="margin-bottom:8px;"><img src="${c.belgeFoto}" onclick="belgeOnizlemeAc('${c.belgeFoto}')" style="height:54px; border-radius:8px; border:1px solid var(--border-subtle); cursor:pointer;" title="Büyütmek için dokunun"></div>` : ''}
                         <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            ${c.belgeFoto ? `<button type="button" class="btn-secondary" onclick="belgeOnizlemeAc('${c.belgeFoto}')">📷 Çek Resmi</button>` : ''}
                             <button type="button" class="btn-secondary" onclick="cekSenetDurumGuncelle('${c.id}', 'Tahsil Edildi / Ödendi')">✅ Tahsil Edildi / Ödendi</button>
                             <button type="button" class="btn-secondary" onclick="cekSenetDurumGuncelle('${c.id}', 'Karşılıksız / İade')">⚠️ Karşılıksız</button>
                             <button type="button" class="btn-danger yonetici-ozel" onclick="cekSenetSil('${c.id}')">🗑️ Sil</button>
@@ -11710,7 +12000,8 @@ Kalan emanet: ${yeniKalan} adet.`);
                         <div class="satir-aksiyon-grubu">
                             ${fotoBtn}
                             ${(i.tip === 'Tahsilat' || i.tip === 'Satış (Peşinat)') ? `<button type="button" class="btn-secondary" title="Yazıyla Tutarlı Tahsilat Makbuzu" onclick="tahsilatMakbuzuAc(${idx})">🧾</button>` : ''}
-                            <button type="button" class="btn-secondary" onclick="islemDuzenleAc(${idx})">✏️</button>
+                            <button type="button" class="btn-secondary" title="Başka Müşteriye Aktar" onclick="islemMusteriyeAktarAc(${idx})">🔄</button>
+                            <button type="button" class="btn-secondary" title="Fiyat / İşlem Düzenle" onclick="islemDuzenleAc(${idx})">✏️</button>
                             <button type="button" class="btn-danger yonetici-ozel" onclick="tekIslemSil(${idx})">🗑️</button>
                         </div>
                     </td>
@@ -11791,9 +12082,31 @@ Kalan emanet: ${yeniKalan} adet.`);
             }
             tipSelect.value = islem.tip;
             document.getElementById('duz-musteri').value = islem.musteri || '';
+            let urunAlan = document.getElementById('duz-urun-satis-alan');
+            if (islem.tip === 'Satış' || islem.urun || Number(islem.adet || 0) > 0) {
+                urunAlan.classList.remove('hidden');
+                document.getElementById('duz-urun').value = islem.urun || '';
+                let adet = Number(islem.adet || 1);
+                let fiyat = Number(islem.fiyat || (adet > 0 ? Number(islem.tutar || 0) / adet : 0));
+                document.getElementById('duz-adet').value = adet;
+                document.getElementById('duz-fiyat').value = fiyat ? Number(fiyat.toFixed(2)) : '';
+            } else {
+                urunAlan.classList.add('hidden');
+                document.getElementById('duz-urun').value = '';
+                document.getElementById('duz-adet').value = '';
+                document.getElementById('duz-fiyat').value = '';
+            }
             document.getElementById('duz-tutar').value = Number(islem.tutar || 0);
-            document.getElementById('duz-aciklama').value = islem.aciklama || islem.urun || '';
+            document.getElementById('duz-aciklama').value = islem.aciklama || '';
             window.scrollTo(0, 0);
+        }
+
+        function duzSatisTutarHesapla() {
+            let adet = Number(document.getElementById('duz-adet')?.value || 0);
+            let fiyat = Number(document.getElementById('duz-fiyat')?.value || 0);
+            if (adet > 0 && fiyat >= 0) {
+                document.getElementById('duz-tutar').value = (adet * fiyat).toFixed(2);
+            }
         }
 
         function islemDuzenlemeyiIptal() {
@@ -11811,14 +12124,18 @@ Kalan emanet: ${yeniKalan} adet.`);
             let yeniMusteri = document.getElementById('duz-musteri').value.trim();
             let yeniTutar = Number(document.getElementById('duz-tutar').value || 0);
             let yeniAciklama = document.getElementById('duz-aciklama').value.trim();
+            let urunAlanAcik = !document.getElementById('duz-urun-satis-alan').classList.contains('hidden');
+            let yeniUrun = document.getElementById('duz-urun').value.trim();
+            let yeniAdet = Number(document.getElementById('duz-adet').value || 0);
+            let yeniFiyat = Number(document.getElementById('duz-fiyat').value || 0);
 
             if (!yeniMusteri) {
                 alert("Müşteri adı boş bırakılamaz.");
                 return;
             }
 
-            let eskiOzet = `${islem.tip} | ${islem.musteri} | ${Number(islem.tutar || 0).toFixed(2)} ₺ | ${islem.aciklama || islem.urun || '-'}`;
-            let yeniOzet = `${yeniTip} | ${yeniMusteri} | ${yeniTutar.toFixed(2)} ₺ | ${yeniAciklama || '-'}`;
+            let eskiOzet = `${islem.tip} | ${islem.musteri} | ${Number(islem.tutar || 0).toFixed(2)} ₺ | ${islem.urun || islem.aciklama || '-'}`;
+            let yeniOzet = `${yeniTip} | ${yeniMusteri} | ${yeniTutar.toFixed(2)} ₺ | ${yeniUrun || yeniAciklama || '-'}`;
             denetimKaydiEkle('Düzenleme', `İşlem: ${yeniMusteri}`, eskiOzet, yeniOzet);
             islem.tarih = yeniTarih || islem.tarih;
             islem.isoTarih = (yeniTarih || '').split('T')[0] || islem.isoTarih;
@@ -11826,7 +12143,11 @@ Kalan emanet: ${yeniKalan} adet.`);
             islem.musteri = yeniMusteri;
             islem.tutar = yeniTutar;
             islem.aciklama = yeniAciklama;
-            if (islem.urun && Number(islem.adet || 0) > 0) {
+            if (urunAlanAcik) {
+                if (yeniUrun) islem.urun = yeniUrun;
+                if (yeniAdet > 0) islem.adet = yeniAdet;
+                if (yeniFiyat >= 0) islem.fiyat = yeniFiyat;
+            } else if (islem.urun && Number(islem.adet || 0) > 0) {
                 islem.fiyat = Number((yeniTutar / Number(islem.adet)).toFixed(2));
             }
 
@@ -11836,6 +12157,46 @@ Kalan emanet: ${yeniKalan} adet.`);
             islemDuzenlemeyiIptal();
             ekranlariYenile();
             alert("İşlem güncellendi ve müşteri bakiyeleri yeniden hesaplandı!");
+        }
+
+        function islemMusteriyeAktarAc(index) {
+            let islem = veritabani.islemler[index];
+            if (!islem) return;
+            document.getElementById('aktar-islem-index').value = index;
+            document.getElementById('aktar-yeni-musteri').value = '';
+            document.getElementById('aktar-ozet-bilgi').innerHTML = `
+                <b>Tür:</b> ${islem.tip} • <b>Tutar:</b> ${Number(islem.tutar || 0).toFixed(2)} ₺<br>
+                <b>Mevcut Müşteri:</b> <span style="color:#fca5a5;">${islem.musteri || '-'}</span><br>
+                <b>Detay:</b> ${[islem.urun, islem.aciklama].filter(Boolean).join(' • ') || '-'}
+            `;
+            document.getElementById('islem-aktar-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('aktar-yeni-musteri')?.focus(), 60);
+        }
+
+        function islemMusteriyeAktarKaydet() {
+            let idx = Number(document.getElementById('aktar-islem-index').value);
+            let islem = veritabani.islemler[idx];
+            if (!islem) return;
+            let eskiMusteri = islem.musteri || '-';
+            let yeniMusteri = document.getElementById('aktar-yeni-musteri').value.trim();
+            if (!yeniMusteri) return alert('Lütfen hedef müşteri adını girin!');
+            if (yeniMusteri === eskiMusteri) return alert('Kayıt zaten bu müşteriye işli!');
+
+            denetimKaydiEkle('Müşteri Aktarım', `${islem.tip} (${Number(islem.tutar || 0).toFixed(2)} ₺)`, eskiMusteri, yeniMusteri);
+            islem.musteri = yeniMusteri;
+            if (!veritabani.borclar) veritabani.borclar = {};
+            if (veritabani.borclar[yeniMusteri] === undefined) veritabani.borclar[yeniMusteri] = 0;
+
+            borclariIslemlerdenYenidenHesapla();
+            verileriKaydet(`Müşteri Aktarım: ${eskiMusteri} -> ${yeniMusteri}`);
+            musteriListesiniGuncelle();
+            document.getElementById('islem-aktar-modal').classList.add('hidden');
+            ekranlariYenile();
+            if (typeof uygulamaToast === 'function') {
+                uygulamaToast(`🔄 İşlem "${eskiMusteri}" → "${yeniMusteri}" carisine aktarıldı, bakiyeler güncellendi!`, 'success');
+            } else {
+                alert(`İşlem "${eskiMusteri}" carisinden "${yeniMusteri}" carisine aktarıldı!`);
+            }
         }
 
         /* --- EXCEL DIŞA AKTARIM FONKSİYONLARI (.XLSX) --- */
@@ -12626,6 +12987,116 @@ Kalan emanet: ${yeniKalan} adet.`);
         }
 
         /* --- YEDEKLEME --- */
+        function arsivTarihiVarsayilanAyarla() {
+            let inp = document.getElementById('arsiv-bitis-tarihi');
+            if (inp && !inp.value) {
+                let d = new Date();
+                d.setDate(d.getDate() - 90);
+                inp.value = d.toISOString().split('T')[0];
+            }
+        }
+
+        function arsivIstatistikleriniGuncelle() {
+            arsivTarihiVarsayilanAyarla();
+            let statDiv = document.getElementById('arsiv-istatistik');
+            if (!statDiv) return;
+            let cutoff = document.getElementById('arsiv-bitis-tarihi')?.value || '';
+            let islemler = veritabani.islemler || [];
+            let giderler = veritabani.giderler || [];
+            let denetimler = veritabani.denetimKayitlari || [];
+            let eskiIslem = cutoff ? islemler.filter(i => (i.isoTarih || islemTarihIsoCevir(i.tarih) || '9999-99-99') < cutoff).length : 0;
+            let eskiGider = cutoff ? giderler.filter(g => (g.isoTarih || islemTarihIsoCevir(g.tarih) || '9999-99-99') < cutoff).length : 0;
+            let eskiDenetim = cutoff ? denetimler.filter(d => String(d.tarih || '9999-99-99').slice(0, 10) < cutoff).length : 0;
+            statDiv.innerHTML = `
+                <div>📊 <b>Aktif Kayıtlar:</b> ${islemler.length} işlem • ${giderler.length} gider • ${denetimler.length} denetim</div>
+                <div style="margin-top:4px; color:#fcd34d;">📦 <b>Arşivlenecek (${cutoff || '-'} öncesi):</b> ${eskiIslem} işlem • ${eskiGider} gider • ${eskiDenetim} denetim</div>
+            `;
+        }
+
+        function eskiDonemleriArsivle() {
+            arsivTarihiVarsayilanAyarla();
+            let cutoff = document.getElementById('arsiv-bitis-tarihi')?.value;
+            if (!cutoff) return alert('Lütfen geçerli bir bitiş tarihi seçin!');
+
+            let eskiIslemler = (veritabani.islemler || []).filter(i => (i.isoTarih || islemTarihIsoCevir(i.tarih) || '9999-99-99') < cutoff);
+            let kalacakIslemler = (veritabani.islemler || []).filter(i => (i.isoTarih || islemTarihIsoCevir(i.tarih) || '9999-99-99') >= cutoff);
+            let eskiGiderler = (veritabani.giderler || []).filter(g => (g.isoTarih || islemTarihIsoCevir(g.tarih) || '9999-99-99') < cutoff);
+            let kalacakGiderler = (veritabani.giderler || []).filter(g => (g.isoTarih || islemTarihIsoCevir(g.tarih) || '9999-99-99') >= cutoff);
+            let eskiDenetimler = (veritabani.denetimKayitlari || []).filter(d => String(d.tarih || '9999-99-99').slice(0, 10) < cutoff);
+            let kalacakDenetimler = (veritabani.denetimKayitlari || []).filter(d => String(d.tarih || '9999-99-99').slice(0, 10) >= cutoff);
+
+            if (eskiIslemler.length === 0 && eskiGiderler.length === 0 && eskiDenetimler.length === 0) {
+                return alert(`${cutoff} tarihinden önce arşivlenecek kayıt bulunamadı.`);
+            }
+
+            if (!confirm(`${cutoff} tarihinden önceki:\n• ${eskiIslemler.length} işlem\n• ${eskiGiderler.length} gider\n• ${eskiDenetimler.length} denetim kaydı\n\narşive kaldırılacak ve müşterilerin güncel bakiyeleri "Devir Bakiyesi" olarak korunacak. Devam edilsin mi?`)) {
+                return;
+            }
+
+            if (document.getElementById('arsiv-json-indir')?.checked) {
+                let arsivPaket = {
+                    arsivTarihi: new Date().toISOString(),
+                    donemBitis: cutoff,
+                    islemler: eskiIslemler,
+                    giderler: eskiGiderler,
+                    denetimKayitlari: eskiDenetimler
+                };
+                let blob = new Blob([JSON.stringify(arsivPaket, null, 2)], { type: 'application/json' });
+                let url = URL.createObjectURL(blob);
+                let a = document.createElement('a');
+                a.href = url;
+                a.download = `demirkapi-arsiv-${cutoff}-oncesi.json`;
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }
+
+            const borcArttiranTipler = ['Satış', 'Tarla Biçimi', 'Ödeme Yapıldı', 'Devir Bakiyesi'];
+            const borcAzaltanTipler = ['Tahsilat', 'Satış (Peşinat)', 'Silaj Alımı', 'İade / İskonto'];
+            let musteriDevir = {};
+            let musteriSayac = {};
+            eskiIslemler.forEach(i => {
+                let m = String(i.musteri || '').trim();
+                if (!m || m === '-' || m === 'Depo' || m === 'Özlem Yem') return;
+                if (!musteriDevir[m]) { musteriDevir[m] = 0; musteriSayac[m] = 0; }
+                let tutar = Number(i.tutar || 0);
+                if (borcArttiranTipler.includes(i.tip)) musteriDevir[m] += tutar;
+                else if (borcAzaltanTipler.includes(i.tip)) musteriDevir[m] -= tutar;
+                musteriSayac[m]++;
+            });
+
+            Object.entries(musteriDevir).forEach(([m, netTutar]) => {
+                if (Math.abs(netTutar) > 0.009) {
+                    kalacakIslemler.push({
+                        id: benzersizIdUret('devir'),
+                        tarih: `${cutoff}T00:00`,
+                        isoTarih: cutoff,
+                        tip: 'Devir Bakiyesi',
+                        musteri: m,
+                        tutar: Number(netTutar.toFixed(2)),
+                        aciklama: `${cutoff} öncesi dönem devri (${musteriSayac[m]} kayıt arşivlendi)`
+                    });
+                }
+            });
+
+            veritabani.islemler = kalacakIslemler;
+            veritabani.giderler = kalacakGiderler;
+            veritabani.denetimKayitlari = kalacakDenetimler;
+            if (!veritabani.arsivOzetleri) veritabani.arsivOzetleri = [];
+            veritabani.arsivOzetleri.unshift({
+                tarih: new Date().toISOString().split('T')[0],
+                donemBitis: cutoff,
+                islemSayisi: eskiIslemler.length,
+                giderSayisi: eskiGiderler.length
+            });
+
+            borclariIslemlerdenYenidenHesapla();
+            denetimKaydiEkle('Arşivleme', `Dönem Arşivi (${cutoff} öncesi)`, `${eskiIslemler.length} işlem, ${eskiGiderler.length} gider`, 'Arşivlendi & Devredildi');
+            verileriKaydet(`Dönem Arşivi (${cutoff} öncesi)`);
+            ekranlariYenile();
+            arsivIstatistikleriniGuncelle();
+            alert(`✅ ${eskiIslemler.length} işlem ve ${eskiGiderler.length} gider arşivlendi! Tüm müşteri bakiyeleri eksiksiz devredildi.`);
+        }
+
         function verileriDisaAktar() {
             const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(veritabani, null, 2));
             const downloadAnchor = document.createElement('a');
