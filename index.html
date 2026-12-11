@@ -12344,7 +12344,7 @@ Kalan emanet: ${yeniKalan} adet.`);
                     <div class="kayitli-fis-satir ${aktifMi ? 'aktif-arsiv' : ''}">
                         <div>
                             <div style="font-weight:800; color:#f8fafc;">🧾 ${f.fisNo} • ${f.olusturmaTarihi}</div>
-                            <div style="font-size:11.5px; color:#94a3b8;">${(f.satirlar || []).length} kalem • Net Bakiye: <b style="color:var(--accent-text);">${Number(f.seciliBakiye || 0).toFixed(2)} ₺</b></div>
+                            <div style="font-size:11.5px; color:#94a3b8;">${(f.satirlar || []).length} kalem • Toplam Borç/Bakiye: <b style="color:var(--accent-text);">${Number(f.genelBakiye !== undefined ? f.genelBakiye : (f.seciliBakiye || 0)).toFixed(2)} ₺</b></div>
                         </div>
                         <div style="display:flex; gap:5px; align-items:center;">
                             <button type="button" class="btn-secondary" onclick="arsivFisiGoruntule('${f.id}')">👁️ Aç</button>
@@ -12745,8 +12745,8 @@ Kalan emanet: ${yeniKalan} adet.`);
                     `;
                 });
 
-                const seciliBakiye = Number(arsiv.seciliBakiye || 0);
-                const bakiyeEtiket = seciliBakiye > 0 ? 'FİŞ KALAN BORÇ BAKİYESİ' : (seciliBakiye < 0 ? 'FİŞ ALACAK BAKİYESİ' : 'FİŞ HESABI KAPALI');
+                const gosterilecekBakiye = arsiv.genelBakiye !== undefined ? Number(arsiv.genelBakiye) : Number(arsiv.seciliBakiye || 0);
+                const bakiyeEtiket = gosterilecekBakiye > 0 ? 'GENEL BORÇ BAKİYESİ' : (gosterilecekBakiye < 0 ? 'GENEL ALACAK BAKİYESİ' : 'HESAP BAKİYESİ KAPALI');
 
                 fisAlani.innerHTML = `
                     <div class="fis-ust-baslik">
@@ -12786,7 +12786,7 @@ Kalan emanet: ${yeniKalan} adet.`);
 
                     <div class="fis-bakiye-kutu">
                         <div class="fis-bakiye-etiket">${bakiyeEtiket}</div>
-                        <div class="fis-bakiye-tutar">${Math.abs(seciliBakiye).toFixed(2)} ₺</div>
+                        <div class="fis-bakiye-tutar">${Math.abs(gosterilecekBakiye).toFixed(2)} ₺</div>
                     </div>
 
                     <div class="fis-imza-alani">TESLİM ALAN / İMZA</div>
@@ -12937,7 +12937,7 @@ Kalan emanet: ${yeniKalan} adet.`);
                     const isaret = s.borcArtis ? '+' : '-';
                     satirMetinleri.push(`• ${s.tarih} | ${s.detay}: *${isaret}${Number(s.tutar || 0).toFixed(2)} ₺* (Bak: ${akanBakiye.toFixed(2)} ₺)`);
                 });
-                const mesaj = `🧾 *${ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ'}*\n*Fiş No:* ${arsiv.fisNo}\n*Sayın:* ${aktifFisMusterisi}\n*Fiş Tarihi:* ${arsiv.olusturmaTarihi}\n\n${satirMetinleri.join('\n')}\n\n*Fiş Net Bakiyesi:* ${Number(arsiv.seciliBakiye || 0).toFixed(2)} ₺\n*Canlı Ekstre Linki:* ${canliLink}`;
+                const mesaj = `🧾 *${ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ'}*\n*Fiş No:* ${arsiv.fisNo}\n*Sayın:* ${aktifFisMusterisi}\n*Fiş Tarihi:* ${arsiv.olusturmaTarihi}\n\n${satirMetinleri.join('\n')}\n\n*Toplam Borç / Bakiye:* ${Number(arsiv.genelBakiye !== undefined ? arsiv.genelBakiye : (arsiv.seciliBakiye || 0)).toFixed(2)} ₺\n*Canlı Ekstre Linki:* ${canliLink}`;
                 window.open(`https://wa.me/?text=${encodeURIComponent(mesaj)}`, '_blank');
                 return;
             }
