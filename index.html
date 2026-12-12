@@ -2635,6 +2635,31 @@
         ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 999px; }
         ::-webkit-scrollbar-thumb:hover { background: rgba(16, 185, 129, 0.5); }
 
+
+        /* --- KURBAN A4 BASKI & ÖNİZLEME KONTRASTI --- */
+        #kurban-a4-alani {
+            background: #ffffff !important;
+            color: #0f172a !important;
+        }
+        #kurban-a4-alani table {
+            border-radius: 4px !important;
+            overflow: visible !important;
+        }
+        #kurban-a4-alani th {
+            background: #e2e8f0 !important;
+            color: #0f172a !important;
+            font-weight: 800 !important;
+            text-transform: none !important;
+            letter-spacing: 0 !important;
+        }
+        #kurban-a4-alani td {
+            color: #0f172a !important;
+            background: #ffffff !important;
+        }
+        #kurban-a4-alani tr:hover td {
+            background: #f8fafc !important;
+        }
+
     </style>
 </head>
 <body>
@@ -8599,7 +8624,7 @@
             let liste = aktifKurbanTekId ? tumListe.filter(k => k.id === aktifKurbanTekId) : tumListe;
 
             if (liste.length === 0) {
-                alan.innerHTML = '<div style="padding:20px; text-align:center; color:#64748b;">Yazdırılacak kurbanlık kaydı bulunmuyor.</div>';
+                alan.innerHTML = '<div style="padding:20px; text-align:center; color:#475569;">Yazdırılacak kurbanlık kaydı bulunmuyor.</div>';
                 return;
             }
 
@@ -8613,39 +8638,96 @@
                 genelOdenen += diziyeCevir(k.hisseler).reduce((a, h) => a + Number(h.odenen || 0), 0);
             });
 
-            let baslik = hocaModu ? 'KURBAN KESİM & VEKALET HOCA LİSTESİ (FİYATSIZ)' : 'KURBANLIK HAYVAN, HİSSEDAR VE FİYAT LİSTESİ';
-            let html = `
-                <div style="border-bottom:2px solid #0f172a; padding-bottom:10px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:flex-end;">
-                    <div>
-                        <div style="font-size:17px; font-weight:900; color:#0f172a;">${ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ'}</div>
-                        <div style="font-size:12.5px; font-weight:700; color:#334155;">${baslik}</div>
+            if (hocaModu) {
+                // KOMPAKT HOCA LİSTESİ: 1 A4'e 20+ hayvan sığacak şekilde tek satır, ilk hissedar + (diğer hissedarlar), FİYAT YOK
+                let html = `
+                    <div style="border-bottom:1.5px solid #0f172a; padding-bottom:5px; margin-bottom:7px; display:flex; justify-content:space-between; align-items:flex-end;">
+                        <div>
+                            <div style="font-size:13.5px; font-weight:900; color:#0f172a;">${ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ'} — KURBAN KESİM &amp; İSİM LİSTESİ</div>
+                        </div>
+                        <div style="text-align:right; font-size:9.5px; color:#334155;">
+                            <b>Tarih:</b> ${new Date().toLocaleDateString('tr-TR')} • <b>Toplam:</b> ${liste.length} Hayvan (${tamHayvanlar.length} Tam, ${hisseliHayvanlar.length} Hisseli)
+                        </div>
                     </div>
-                    <div style="text-align:right; font-size:11px; color:#475569;">
+                    <table style="width:100%; border-collapse:collapse; font-size:9.5px; line-height:1.28;">
+                        <thead>
+                            <tr>
+                                <th style="border:1px solid #64748b; padding:3px 4px; text-align:center; width:26px;">#</th>
+                                <th style="border:1px solid #64748b; padding:3px 5px; text-align:left; width:105px;">Hayvan / Küpe</th>
+                                <th style="border:1px solid #64748b; padding:3px 5px; text-align:left; width:72px;">Kesim / Sıra</th>
+                                <th style="border:1px solid #64748b; padding:3px 5px; text-align:left;">Alıcı / Hissedar İsimleri</th>
+                                <th style="border:1px solid #64748b; padding:3px 5px; text-align:center; width:92px;">Vekalet / Kesim</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+
+                liste.forEach((k, idx) => {
+                    let hisseler = diziyeCevir(k.hisseler);
+                    let tamMi = k.tip === 'tam' || Number(k.hisseSayisi) === 1;
+                    let doluIsimler = hisseler.map(h => String(h.ad || '').trim()).filter(Boolean);
+                    let isimMetni = '';
+                    if (tamMi) {
+                        isimMetni = doluIsimler.length > 0
+                            ? `<b>${doluIsimler[0]}</b> <span style="color:#475569;">(Tam Hayvan)</span>`
+                            : `<span style="color:#64748b;">(İsim Girilmedi - Tam)</span>`;
+                    } else if (doluIsimler.length === 0) {
+                        isimMetni = `<span style="color:#64748b;">(Henüz hissedar eklenmedi • 0/${k.hisseSayisi || hisseler.length})</span>`;
+                    } else if (doluIsimler.length === 1) {
+                        isimMetni = `<b>${doluIsimler[0]}</b> <span style="color:#475569;">(${doluIsimler.length}/${k.hisseSayisi || hisseler.length} Hisse)</span>`;
+                    } else {
+                        let ilk = doluIsimler[0];
+                        let digerleri = doluIsimler.slice(1).join(', ');
+                        isimMetni = `<b>${ilk}</b> <span style="color:#1e293b;">(${digerleri})</span> <span style="color:#475569; font-size:8.5px;">[${doluIsimler.length}/${k.hisseSayisi || hisseler.length}]</span>`;
+                    }
+
+                    let tumVekalet = doluIsimler.length > 0 && hisseler.filter(h => (h.ad || '').trim()).every(h => h.vekalet);
+                    html += `
+                        <tr style="page-break-inside:avoid;">
+                            <td style="border:1px solid #94a3b8; padding:3px 4px; text-align:center; font-weight:700;">${idx + 1}</td>
+                            <td style="border:1px solid #94a3b8; padding:3px 5px;"><b>${k.ad}</b>${k.kilo ? `<br><span style="font-size:8.5px; color:#475569;">${k.kilo}</span>` : ''}</td>
+                            <td style="border:1px solid #94a3b8; padding:3px 5px;">${k.kesim || '-'}</td>
+                            <td style="border:1px solid #94a3b8; padding:3px 5px;">${isimMetni}</td>
+                            <td style="border:1px solid #94a3b8; padding:3px 4px; text-align:center; white-space:nowrap;">${tumVekalet ? '☑ Vek.' : '☐ Vek.'} / ☐ Kes.</td>
+                        </tr>
+                    `;
+                });
+
+                html += `</tbody></table>`;
+                alan.innerHTML = html;
+                return;
+            }
+
+            // FİYATLI DETAYLI LİSTE: Alt alta açıklamalı, koyu okunaklı A4 baskı
+            let html = `
+                <div style="border-bottom:2px solid #0f172a; padding-bottom:8px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:flex-end;">
+                    <div>
+                        <div style="font-size:15px; font-weight:900; color:#0f172a;">${ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ'}</div>
+                        <div style="font-size:11.5px; font-weight:700; color:#334155;">KURBANLIK HAYVAN, HİSSEDAR VE FİYAT LİSTESİ</div>
+                    </div>
+                    <div style="text-align:right; font-size:10.5px; color:#334155;">
                         <div><b>Tarih:</b> ${new Date().toLocaleDateString('tr-TR')}</div>
                         <div><b>Toplam Hayvan:</b> ${liste.length} Adet (${tamHayvanlar.length} Tam • ${hisseliHayvanlar.length} Hisseli)</div>
                     </div>
                 </div>
+                <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:12px; background:#f1f5f9; border:1px solid #94a3b8; border-radius:6px; padding:7px; text-align:center; font-size:11px;">
+                    <div><small style="color:#475569; display:block; font-size:9.5px;">TOPLAM HAYVAN</small><b>${liste.length} Adet</b></div>
+                    <div><small style="color:#475569; display:block; font-size:9.5px;">TOPLAM TUTAR</small><b>${genelToplam.toLocaleString('tr-TR', { minimumFractionDigits: 2 })} ₺</b></div>
+                    <div><small style="color:#475569; display:block; font-size:9.5px;">ALINAN KAPORA</small><b>${genelOdenen.toLocaleString('tr-TR', { minimumFractionDigits: 2 })} ₺</b></div>
+                    <div><small style="color:#475569; display:block; font-size:9.5px;">KALAN BAKİYE</small><b>${Math.max(0, genelToplam - genelOdenen).toLocaleString('tr-TR', { minimumFractionDigits: 2 })} ₺</b></div>
+                </div>
             `;
 
-            if (!hocaModu) {
-                html += `
-                    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:14px; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:6px; padding:8px; text-align:center;">
-                        <div><small style="color:#475569; display:block; font-size:10px;">TOPLAM HAYVAN</small><b>${liste.length} Adet</b></div>
-                        <div><small style="color:#475569; display:block; font-size:10px;">TOPLAM TUTAR</small><b>${genelToplam.toLocaleString('tr-TR', { minimumFractionDigits: 2 })} ₺</b></div>
-                        <div><small style="color:#475569; display:block; font-size:10px;">ALINAN KAPORA</small><b>${genelOdenen.toLocaleString('tr-TR', { minimumFractionDigits: 2 })} ₺</b></div>
-                        <div><small style="color:#475569; display:block; font-size:10px;">KALAN BAKİYE</small><b>${Math.max(0, genelToplam - genelOdenen).toLocaleString('tr-TR', { minimumFractionDigits: 2 })} ₺</b></div>
-                    </div>
-                `;
-            }
-
             if (tamHayvanlar.length > 0) {
-                html += `<div style="font-size:13px; font-weight:800; background:#e2e8f0; padding:5px 8px; border-radius:4px; margin-bottom:6px;">🐂 TAM HAYVAN ALANLAR (${tamHayvanlar.length} Adet)</div>`;
-                html += `<table style="width:100%; border-collapse:collapse; margin-bottom:14px; font-size:11.5px;">
-                    <thead><tr style="background:#f8fafc;">
-                        <th style="border:1px solid #94a3b8; padding:6px; text-align:left;">Hayvan / Küpe</th>
-                        <th style="border:1px solid #94a3b8; padding:6px; text-align:left;">Kesim Sırası</th>
-                        <th style="border:1px solid #94a3b8; padding:6px; text-align:left;">Müşteri Adı Soyadı</th>
-                        ${hocaModu ? '<th style="border:1px solid #94a3b8; padding:6px; text-align:center;">Vekalet / Kesim</th>' : '<th style="border:1px solid #94a3b8; padding:6px; text-align:right;">Fiyat</th><th style="border:1px solid #94a3b8; padding:6px; text-align:right;">Ödenen</th><th style="border:1px solid #94a3b8; padding:6px; text-align:right;">Kalan</th>'}
+                html += `<div style="font-size:11.5px; font-weight:800; background:#e2e8f0; color:#0f172a; padding:4px 8px; border-radius:4px; margin-bottom:5px;">🐂 TAM HAYVAN ALANLAR (${tamHayvanlar.length} Adet)</div>`;
+                html += `<table style="width:100%; border-collapse:collapse; margin-bottom:12px; font-size:10.5px;">
+                    <thead><tr>
+                        <th style="border:1px solid #64748b; padding:5px; text-align:left;">Hayvan / Küpe</th>
+                        <th style="border:1px solid #64748b; padding:5px; text-align:left;">Kesim Sırası</th>
+                        <th style="border:1px solid #64748b; padding:5px; text-align:left;">Müşteri Adı Soyadı</th>
+                        <th style="border:1px solid #64748b; padding:5px; text-align:right;">Fiyat</th>
+                        <th style="border:1px solid #64748b; padding:5px; text-align:right;">Ödenen</th>
+                        <th style="border:1px solid #64748b; padding:5px; text-align:right;">Kalan</th>
                     </tr></thead><tbody>`;
                 tamHayvanlar.forEach(k => {
                     let h = diziyeCevir(k.hisseler)[0] || {};
@@ -8653,43 +8735,48 @@
                     let odenen = Number(h.odenen || 0);
                     let kalan = Math.max(0, fiyat - odenen);
                     html += `<tr>
-                        <td style="border:1px solid #cbd5e1; padding:6px;"><b>${k.ad}</b>${k.kilo ? ' (' + k.kilo + ')' : ''}</td>
-                        <td style="border:1px solid #cbd5e1; padding:6px;">${k.kesim || '-'}</td>
-                        <td style="border:1px solid #cbd5e1; padding:6px;"><b>${h.ad || '(İsim Girilmedi)'}</b>${!hocaModu && h.tel ? ' • ' + h.tel : ''}</td>
-                        ${hocaModu
-                            ? `<td style="border:1px solid #cbd5e1; padding:6px; text-align:center;">${h.vekalet ? '☑ Vekalet Alındı' : '☐ Vekalet'} / ☐ Kesildi</td>`
-                            : `<td style="border:1px solid #cbd5e1; padding:6px; text-align:right;">${fiyat.toLocaleString('tr-TR')} ₺</td><td style="border:1px solid #cbd5e1; padding:6px; text-align:right;">${odenen.toLocaleString('tr-TR')} ₺</td><td style="border:1px solid #cbd5e1; padding:6px; text-align:right;"><b>${kalan.toLocaleString('tr-TR')} ₺</b></td>`}
+                        <td style="border:1px solid #94a3b8; padding:5px;"><b>${k.ad}</b>${k.kilo ? ' (' + k.kilo + ')' : ''}</td>
+                        <td style="border:1px solid #94a3b8; padding:5px;">${k.kesim || '-'}</td>
+                        <td style="border:1px solid #94a3b8; padding:5px;"><b>${h.ad || '(İsim Girilmedi)'}</b>${h.tel ? ' • ' + h.tel : ''}${k.not ? '<br><small style="color:#475569;">Not: ' + k.not + '</small>' : ''}</td>
+                        <td style="border:1px solid #94a3b8; padding:5px; text-align:right;">${fiyat.toLocaleString('tr-TR')} ₺</td>
+                        <td style="border:1px solid #94a3b8; padding:5px; text-align:right;">${odenen.toLocaleString('tr-TR')} ₺</td>
+                        <td style="border:1px solid #94a3b8; padding:5px; text-align:right;"><b>${kalan.toLocaleString('tr-TR')} ₺</b></td>
                     </tr>`;
                 });
                 html += `</tbody></table>`;
             }
 
             if (hisseliHayvanlar.length > 0) {
-                html += `<div style="font-size:13px; font-weight:800; background:#e2e8f0; padding:5px 8px; border-radius:4px; margin-bottom:6px;">👥 HİSSELİ HAYVANLAR &amp; HİSSEDARLAR (${hisseliHayvanlar.length} Adet)</div>`;
+                html += `<div style="font-size:11.5px; font-weight:800; background:#e2e8f0; color:#0f172a; padding:4px 8px; border-radius:4px; margin-bottom:5px;">👥 HİSSELİ HAYVANLAR &amp; AÇIKLAMALI HİSSEDARLAR (${hisseliHayvanlar.length} Adet)</div>`;
                 hisseliHayvanlar.forEach((k, idx) => {
                     let hisseler = diziyeCevir(k.hisseler);
+                    let odenenToplam = hisseler.reduce((a, h) => a + Number(h.odenen || 0), 0);
+                    let kalanToplam = Math.max(0, Number(k.toplamFiyat || 0) - odenenToplam);
                     html += `
-                        <div style="border:1px solid #94a3b8; border-radius:6px; margin-bottom:10px; page-break-inside:avoid;">
-                            <div style="background:#f1f5f9; padding:6px 9px; border-bottom:1px solid #94a3b8; display:flex; justify-content:space-between; font-weight:800; font-size:12px;">
+                        <div style="border:1px solid #64748b; border-radius:5px; margin-bottom:8px; page-break-inside:avoid;">
+                            <div style="background:#e2e8f0; padding:5px 8px; border-bottom:1px solid #64748b; display:flex; justify-content:space-between; font-weight:800; font-size:11px; color:#0f172a;">
                                 <span>${idx + 1}. ${k.ad} ${k.kilo ? '(' + k.kilo + ')' : ''} ${k.kesim ? '— ' + k.kesim : ''}</span>
-                                ${hocaModu ? `<span>${hisseler.filter(x => (x.ad||'').trim()).length}/${k.hisseSayisi || hisseler.length} Hisse</span>` : `<span>Toplam: ${Number(k.toplamFiyat || 0).toLocaleString('tr-TR')} ₺</span>`}
+                                <span>Toplam: ${Number(k.toplamFiyat || 0).toLocaleString('tr-TR')} ₺ • Kalan: ${kalanToplam.toLocaleString('tr-TR')} ₺</span>
                             </div>
-                            <table style="width:100%; border-collapse:collapse; font-size:11.5px;">
-                                <thead><tr style="background:#f8fafc;">
-                                    <th style="border-bottom:1px solid #cbd5e1; padding:4px 7px; text-align:left; width:65px;">Hisse</th>
-                                    <th style="border-bottom:1px solid #cbd5e1; padding:4px 7px; text-align:left;">Hissedar Adı Soyadı</th>
-                                    ${hocaModu ? '<th style="border-bottom:1px solid #cbd5e1; padding:4px 7px; text-align:center; width:145px;">Vekalet / Kesim</th>' : '<th style="border-bottom:1px solid #cbd5e1; padding:4px 7px; text-align:right;">Hisse Tutarı</th><th style="border-bottom:1px solid #cbd5e1; padding:4px 7px; text-align:right;">Ödenen</th><th style="border-bottom:1px solid #cbd5e1; padding:4px 7px; text-align:right;">Kalan</th>'}
+                            ${k.not ? `<div style="background:#f8fafc; padding:3px 8px; font-size:10px; color:#334155; border-bottom:1px solid #cbd5e1;"><b>Açıklama:</b> ${k.not}</div>` : ''}
+                            <table style="width:100%; border-collapse:collapse; font-size:10.5px;">
+                                <thead><tr>
+                                    <th style="border-bottom:1px solid #94a3b8; padding:4px 6px; text-align:left; width:60px;">Hisse</th>
+                                    <th style="border-bottom:1px solid #94a3b8; padding:4px 6px; text-align:left;">Hissedar Adı Soyadı &amp; Açıklama</th>
+                                    <th style="border-bottom:1px solid #94a3b8; padding:4px 6px; text-align:right;">Hisse Tutarı</th>
+                                    <th style="border-bottom:1px solid #94a3b8; padding:4px 6px; text-align:right;">Ödenen</th>
+                                    <th style="border-bottom:1px solid #94a3b8; padding:4px 6px; text-align:right;">Kalan</th>
                                 </tr></thead><tbody>`;
                     hisseler.forEach((h, hIdx) => {
                         let hTutar = Number(h.tutar || 0);
                         let hOdenen = Number(h.odenen || 0);
                         let hKalan = Math.max(0, hTutar - hOdenen);
                         html += `<tr>
-                            <td style="border-bottom:1px solid #e2e8f0; padding:4px 7px;">${hIdx + 1}. Hisse</td>
-                            <td style="border-bottom:1px solid #e2e8f0; padding:4px 7px;"><b>${h.ad || '(Boş Hisse)'}</b>${!hocaModu && h.tel ? ' • ' + h.tel : ''}</td>
-                            ${hocaModu
-                                ? `<td style="border-bottom:1px solid #e2e8f0; padding:4px 7px; text-align:center;">${h.vekalet ? '☑ Vekalet' : '☐ Vekalet'} / ☐ Kesildi</td>`
-                                : `<td style="border-bottom:1px solid #e2e8f0; padding:4px 7px; text-align:right;">${hTutar.toLocaleString('tr-TR')} ₺</td><td style="border-bottom:1px solid #e2e8f0; padding:4px 7px; text-align:right;">${hOdenen.toLocaleString('tr-TR')} ₺</td><td style="border-bottom:1px solid #e2e8f0; padding:4px 7px; text-align:right;"><b>${hKalan.toLocaleString('tr-TR')} ₺</b></td>`}
+                            <td style="border-bottom:1px solid #cbd5e1; padding:4px 6px;">${hIdx + 1}. Hisse</td>
+                            <td style="border-bottom:1px solid #cbd5e1; padding:4px 6px;"><b>${h.ad || '(Boş Hisse)'}</b>${h.tel ? ' • ' + h.tel : ''}${h.vekalet ? ' • ✔ Vekalet Alındı' : ''}</td>
+                            <td style="border-bottom:1px solid #cbd5e1; padding:4px 6px; text-align:right;">${hTutar.toLocaleString('tr-TR')} ₺</td>
+                            <td style="border-bottom:1px solid #cbd5e1; padding:4px 6px; text-align:right;">${hOdenen.toLocaleString('tr-TR')} ₺</td>
+                            <td style="border-bottom:1px solid #cbd5e1; padding:4px 6px; text-align:right;"><b>${hKalan.toLocaleString('tr-TR')} ₺</b></td>
                         </tr>`;
                     });
                     html += `</tbody></table></div>`;
