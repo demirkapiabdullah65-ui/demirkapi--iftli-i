@@ -2010,6 +2010,24 @@
                 border: none !important;
                 padding: 8mm !important;
             }
+            body.kurban-yazdir-modu #fis-alani, body.kurban-yazdir-modu #fis-alani * {
+                visibility: hidden !important;
+            }
+            body.kurban-yazdir-modu #kurban-a4-alani, body.kurban-yazdir-modu #kurban-a4-alani * {
+                visibility: visible !important;
+                color: #000000 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            body.kurban-yazdir-modu #kurban-a4-alani {
+                position: absolute !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+                border: none !important;
+                padding: 8mm !important;
+                box-shadow: none !important;
+            }
             #fis-alani, #fis-alani * {
                 visibility: visible !important;
                 color: #000000 !important;
@@ -2804,6 +2822,24 @@
         </div>
     </div>
 
+    <!-- KURBANLIK A4 YAZDIRMA & HOCA LİSTESİ MODALI -->
+    <div id="kurban-a4-modal" class="belge-modal-overlay hidden" onclick="this.classList.add('hidden')">
+        <div class="belge-modal-icerik" style="text-align:left; max-width:860px; width:96%; max-height:92vh; overflow-y:auto;" onclick="event.stopPropagation()">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                <b style="font-size:15px; color:#6ee7b7;">🖨️ Kurbanlık A4 Liste &amp; Hoca Çıktısı</b>
+                <button type="button" class="btn-danger" onclick="document.getElementById('kurban-a4-modal').classList.add('hidden')">Kapat ✖</button>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+                <button type="button" id="kurb-mod-fiyatli-btn" class="filtre-chip active" onclick="kurbanA4ModDegistir('fiyatli')">💰 Fiyatlı Tam &amp; Hisseli Liste</button>
+                <button type="button" id="kurb-mod-hoca-btn" class="filtre-chip" onclick="kurbanA4ModDegistir('hoca')">🕌 Hoca Listesi (Fiyatsız - Sadece İsimler)</button>
+                <button type="button" class="btn-secondary" onclick="kurbanA4Yazdir()">🖨️ A4 Yazdır</button>
+                <button type="button" class="btn-secondary" style="background:#1d4ed8; color:#fff;" onclick="kurbanA4PdfIndir()">📄 PDF İndir</button>
+                <button type="button" class="btn-secondary" style="background:#059669; color:#fff;" onclick="kurbanWhatsAppPaylas()">📲 WhatsApp'tan At</button>
+            </div>
+            <div id="kurban-a4-alani" style="background:#ffffff; color:#0f172a; padding:18px; border-radius:10px; font-size:12px; line-height:1.45;"></div>
+        </div>
+    </div>
+
     <!-- SATICI LİSANS SÜRESİ DOLDU / KİLİT EKRANI -->
     <div id="lisans-kilidi-overlay" class="belge-modal-overlay hidden" style="z-index: 9999; background: rgba(5, 8, 15, 0.96);">
         <div class="belge-modal-icerik" style="max-width: 440px; border-color: rgba(248, 113, 113, 0.55); padding: 22px;">
@@ -3245,6 +3281,11 @@
                             <div class="menu-icon-pill">🐄</div>
                             <div class="menu-title">Sürü Takibi</div>
                             <div class="menu-desc">Küpe, aşı &amp; doğum</div>
+                        </div>
+                        <div class="menu-card" onclick="openScreen('kurban')" style="border-radius:14px; border-color:rgba(16,185,129,0.35);">
+                            <div class="menu-icon-pill">🐂</div>
+                            <div class="menu-title">Kurbanlık &amp; Hisse</div>
+                            <div class="menu-desc">Tam/Hisseli &amp; A4 Hoca Listesi</div>
                         </div>
                         <div class="menu-card tarim-ozel" onclick="openScreen('silaj')" style="border-radius:14px;">
                             <div class="menu-icon-pill">🌽</div>
@@ -4499,6 +4540,82 @@
                     </div>
                 </div>
 
+                <!-- KURBANLIK DANA & HİSSE YÖNETİMİ -->
+                <div id="screen-kurban" class="hidden">
+                    <button class="btn-back" onclick="goHome()">⬅️ Ana Menüye Dön</button>
+                    <div class="section-title">
+                        <span>🐂 Kurbanlık Dana &amp; Hisse Takibi</span>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button type="button" class="btn-secondary" style="background:#1d4ed8; color:#fff;" onclick="kurbanA4OnizleAc('fiyatli')">💰 A4 Fiyatlı Liste</button>
+                            <button type="button" class="btn-secondary" style="background:#059669; color:#fff;" onclick="kurbanA4OnizleAc('hoca')">🕌 A4 Hoca Listesi (Fiyatsız)</button>
+                        </div>
+                    </div>
+
+                    <div id="kurb-ozet-bar" class="pos-hero-summary" style="margin-bottom:14px;"></div>
+
+                    <div class="card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                            <h3 id="kurb-form-baslik" style="margin:0; font-size:15px; color:var(--accent-text);">➕ Yeni Kurbanlık Hayvan / Hisse Kaydı</h3>
+                            <button type="button" id="kurb-iptal-btn" class="btn-secondary hidden" onclick="kurbanFormuSifirla()">Yeni Kayda Dön</button>
+                        </div>
+                        <input type="hidden" id="kurb-duz-id">
+                        <div class="gecmis-filtre-grid">
+                            <div class="form-group">
+                                <label>Hayvan No / Küpe / Adı *</label>
+                                <input type="text" id="kurb-ad" placeholder="Örn: 1 Nolu Dana (TR-54-012)">
+                            </div>
+                            <div class="form-group">
+                                <label>Satış Şekli</label>
+                                <select id="kurb-tip" onchange="kurbanTipDegisti()">
+                                    <option value="hisseli">Hisseli (7 Hisse)</option>
+                                    <option value="tam">Tam Hayvan (1 Kişi)</option>
+                                    <option value="ozel">Özel Hisse Sayısı</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="gecmis-filtre-grid">
+                            <div class="form-group" id="kurb-hisse-sayi-grup">
+                                <label>Hisse Sayısı</label>
+                                <input type="number" id="kurb-hisse-sayisi" min="1" max="7" value="7" onchange="kurbanHisseSatirlariniCiz(true)">
+                            </div>
+                            <div class="form-group">
+                                <label>Toplam Hayvan Fiyatı (TL)</label>
+                                <input type="number" step="0.01" id="kurb-toplam-fiyat" placeholder="Örn: 140000" oninput="kurbanFiyatiHisselereBol()">
+                            </div>
+                        </div>
+                        <div class="gecmis-filtre-grid">
+                            <div class="form-group">
+                                <label>Canlı / Karkas Kilo (kg - Opsiyonel)</label>
+                                <input type="text" id="kurb-kilo" placeholder="Örn: 650 kg canlı">
+                            </div>
+                            <div class="form-group">
+                                <label>Kesim Günü / Sırası / Saati</label>
+                                <input type="text" id="kurb-kesim" placeholder="Örn: 1. Gün • 1. Sıra • 08:00">
+                            </div>
+                        </div>
+
+                        <div style="margin:8px 0 6px; font-size:12.5px; font-weight:800; color:#6ee7b7; display:flex; justify-content:space-between; align-items:center;">
+                            <span>👥 Hissedar / Alıcı İsimleri</span>
+                            <button type="button" class="btn-secondary" style="padding:4px 9px; font-size:11px;" onclick="kurbanFiyatiHisselereBol(true)">⚖️ Tutarı Eşit Böl</button>
+                        </div>
+                        <div id="kurb-hisseler-konteynir"></div>
+
+                        <div class="form-group" style="margin-top:8px;">
+                            <label>Not / Özel İstek (Parçalama, Sakatat vb.)</label>
+                            <input type="text" id="kurb-not" placeholder="Örn: Kemiksiz pay edilecek...">
+                        </div>
+                        <button type="button" class="btn-green" onclick="kurbanKaydet()">✅ Kurbanlık Kaydını Kaydet</button>
+                    </div>
+
+                    <div class="card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                            <h3 style="margin:0; font-size:15px; color:var(--accent-text);">📋 Kayıtlı Kurbanlıklar</h3>
+                            <input type="text" id="kurb-arama" oninput="kurbanlariGoster()" placeholder="Küpe veya hissedar ara..." style="max-width:210px; padding:7px 10px; font-size:12px;">
+                        </div>
+                        <div id="kurb-liste">Henüz kurbanlık kaydı yok.</div>
+                    </div>
+                </div>
+
                 <!-- 10. GÜNLÜK RAPOR -->
                 <div id="screen-gunluk" class="hidden">
                     <button class="btn-back" onclick="goHome()">⬅️ Ana Menüye Dön</button>
@@ -5394,6 +5511,7 @@
                 girisler: {},
                 giderler: [],
                 hayvanlar: [],
+                kurbanliklar: [],
                 silajlar: [],
                 bicilenTarlalar: [],
                 nakliyeler: [],
@@ -5505,6 +5623,7 @@
             birlesik.girisler = fbObjeKeyleriCoz(birlesik.girisler);
             birlesik.giderler = diziyeCevir(birlesik.giderler);
             birlesik.hayvanlar = diziyeCevir(birlesik.hayvanlar);
+            birlesik.kurbanliklar = diziyeCevir(birlesik.kurbanliklar);
             birlesik.silajlar = diziyeCevir(birlesik.silajlar);
             birlesik.bicilenTarlalar = diziyeCevir(birlesik.bicilenTarlalar);
             birlesik.nakliyeler = diziyeCevir(birlesik.nakliyeler);
@@ -7743,7 +7862,7 @@
 
         /* --- EKRAN GEÇİŞLERİ --- */
         function hideAllScreens() {
-            ['menu', 'denetim', 'emanet', 'hizli-satis', 'fatura', 'banka-eslestirme', 'teklifler', 'alislar', 'satis', 'toplu-foto-satis', 'onay', 'giris', 'tahsilat', 'borc', 'stok', 'sury', 'finans', 'musteriler', 'cek-senet', 'gunluk', 'aylik', 'gider', 'silaj', 'tarla', 'nakliye', 'ozemyem', 'yedek', 'gecmis', 'fis', 'ayarlar', 'siparis-portali'].forEach(s => {
+            ['menu', 'denetim', 'emanet', 'hizli-satis', 'fatura', 'banka-eslestirme', 'teklifler', 'alislar', 'satis', 'toplu-foto-satis', 'onay', 'giris', 'tahsilat', 'borc', 'stok', 'sury', 'kurban', 'finans', 'musteriler', 'cek-senet', 'gunluk', 'aylik', 'gider', 'silaj', 'tarla', 'nakliye', 'ozemyem', 'yedek', 'gecmis', 'fis', 'ayarlar', 'siparis-portali'].forEach(s => {
                 let el = document.getElementById('screen-' + s);
                 if (el) el.classList.add('hidden');
             });
@@ -7802,6 +7921,8 @@
                 ozemUrunSatiriEkle();
                 ozemTipDegisti();
                 ozemYemleriGoster();
+            } else if (screenName === 'kurban') {
+                kurbanEkraniniHazirla();
             } else if (screenName === 'yedek') {
                 arsivIstatistikleriniGuncelle();
             } else if (screenName === 'borc') {
@@ -7839,6 +7960,7 @@
             if (!document.getElementById('screen-borc').classList.contains('hidden')) borclariListele();
             if (!document.getElementById('screen-stok').classList.contains('hidden')) stoklariGoster();
             if (!document.getElementById('screen-sury').classList.contains('hidden')) hayvanlariGoster();
+            if (!document.getElementById('screen-kurban').classList.contains('hidden')) kurbanlariGoster();
             if (!document.getElementById('screen-finans').classList.contains('hidden')) finansOzetiniGoster();
             if (!document.getElementById('screen-musteriler').classList.contains('hidden')) musterileriGoster();
             if (!document.getElementById('screen-cek-senet').classList.contains('hidden')) cekSenetleriGoster();
@@ -8164,6 +8286,456 @@
             if (wpGonder && bakiye > 0.009) {
                 tekMusteriyeWhatsAppHatirlat(yeniAd, bakiye);
             }
+        }
+
+        /* --- KURBANLIK DANA & HİSSE YÖNETİMİ --- */
+        let aktifKurbanA4Mod = 'fiyatli';
+        let aktifKurbanTekId = null;
+
+        function kurbanEkraniniHazirla() {
+            if (!document.getElementById('kurb-duz-id').value) {
+                kurbanTipDegisti(false);
+            }
+            kurbanlariGoster();
+        }
+
+        function kurbanTipDegisti(koruMevcut = true) {
+            let tip = document.getElementById('kurb-tip').value;
+            let sayiEl = document.getElementById('kurb-hisse-sayisi');
+            let grupEl = document.getElementById('kurb-hisse-sayi-grup');
+            if (tip === 'tam') {
+                sayiEl.value = 1;
+                grupEl.classList.add('hidden');
+            } else if (tip === 'hisseli') {
+                sayiEl.value = 7;
+                grupEl.classList.remove('hidden');
+            } else {
+                if (Number(sayiEl.value || 1) < 2) sayiEl.value = 4;
+                grupEl.classList.remove('hidden');
+            }
+            kurbanHisseSatirlariniCiz(koruMevcut);
+        }
+
+        function kurbanMevcutSatirlariOku() {
+            let list = [];
+            document.querySelectorAll('#kurb-hisseler-konteynir .kurb-hisse-satir').forEach(row => {
+                list.push({
+                    ad: row.querySelector('.kh-ad')?.value.trim() || '',
+                    tel: row.querySelector('.kh-tel')?.value.trim() || '',
+                    tutar: Number(row.querySelector('.kh-tutar')?.value || 0),
+                    odenen: Number(row.querySelector('.kh-odenen')?.value || 0),
+                    vekalet: !!row.querySelector('.kh-vekalet')?.checked
+                });
+            });
+            return list;
+        }
+
+        function kurbanHisseSatirlariniCiz(koruMevcut = true, hazirHisseler = null) {
+            let konteynir = document.getElementById('kurb-hisseler-konteynir');
+            if (!konteynir) return;
+            let adet = Math.max(1, Math.min(7, Number(document.getElementById('kurb-hisse-sayisi').value || 7)));
+            let tip = document.getElementById('kurb-tip').value;
+            let oncekiler = hazirHisseler || (koruMevcut ? kurbanMevcutSatirlariOku() : []);
+            let toplamFiyat = Number(document.getElementById('kurb-toplam-fiyat').value || 0);
+            let varsayilanPay = toplamFiyat > 0 ? Number((toplamFiyat / adet).toFixed(2)) : 0;
+
+            let html = '';
+            for (let i = 0; i < adet; i++) {
+                let h = oncekiler[i] || {};
+                let baslik = tip === 'tam' ? '🐂 Tam Hayvan Alıcısı' : `👤 ${i + 1}. Hisse`;
+                let tutarVal = h.tutar ? h.tutar : (varsayilanPay || '');
+                html += `
+                    <div class="kurb-hisse-satir" style="background:rgba(15,23,42,0.8); border:1px solid var(--border-subtle); border-radius:12px; padding:10px; margin-bottom:8px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                            <b style="font-size:12px; color:#93c5fd;">${baslik}</b>
+                            <label style="margin:0; font-size:11.5px; display:flex; align-items:center; gap:5px; cursor:pointer;">
+                                <input type="checkbox" class="kh-vekalet" ${h.vekalet ? 'checked' : ''} style="width:auto;"> Vekalet Alındı
+                            </label>
+                        </div>
+                        <div class="gecmis-filtre-grid" style="margin-bottom:6px;">
+                            <input type="text" class="kh-ad" list="musteri-listesi-datalist" value="${(h.ad || '').replace(/"/g, '&quot;')}" placeholder="Hissedar adı (boş kalabilir)...">
+                            <input type="tel" class="kh-tel" value="${(h.tel || '').replace(/"/g, '&quot;')}" placeholder="Telefon (05XX...)">
+                        </div>
+                        <div class="gecmis-filtre-grid">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label style="font-size:10.5px;">Hisse Tutarı (₺)</label>
+                                <input type="number" step="0.01" class="kh-tutar" value="${tutarVal}" placeholder="0">
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label style="font-size:10.5px;">Alınan Kapora / Ödenen (₺)</label>
+                                <input type="number" step="0.01" class="kh-odenen" value="${h.odenen || ''}" placeholder="0">
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            konteynir.innerHTML = html;
+        }
+
+        function kurbanFiyatiHisselereBol(zorla = false) {
+            let toplam = Number(document.getElementById('kurb-toplam-fiyat').value || 0);
+            let satirlar = document.querySelectorAll('#kurb-hisseler-konteynir .kurb-hisse-satir');
+            if (!satirlar.length || toplam <= 0) return;
+            let pay = (toplam / satirlar.length).toFixed(2);
+            satirlar.forEach(row => {
+                let inp = row.querySelector('.kh-tutar');
+                if (inp && (zorla || !Number(inp.value))) {
+                    inp.value = pay;
+                }
+            });
+        }
+
+        function kurbanFormuSifirla() {
+            document.getElementById('kurb-duz-id').value = '';
+            document.getElementById('kurb-ad').value = '';
+            document.getElementById('kurb-tip').value = 'hisseli';
+            document.getElementById('kurb-hisse-sayisi').value = 7;
+            document.getElementById('kurb-toplam-fiyat').value = '';
+            document.getElementById('kurb-kilo').value = '';
+            document.getElementById('kurb-kesim').value = '';
+            document.getElementById('kurb-not').value = '';
+            document.getElementById('kurb-form-baslik').innerText = '➕ Yeni Kurbanlık Hayvan / Hisse Kaydı';
+            document.getElementById('kurb-iptal-btn').classList.add('hidden');
+            kurbanTipDegisti(false);
+        }
+
+        function kurbanKaydet() {
+            let duzId = document.getElementById('kurb-duz-id').value;
+            let ad = document.getElementById('kurb-ad').value.trim();
+            let tip = document.getElementById('kurb-tip').value;
+            let hisseSayisi = tip === 'tam' ? 1 : Math.max(1, Math.min(7, Number(document.getElementById('kurb-hisse-sayisi').value || 7)));
+            let toplamFiyat = Number(document.getElementById('kurb-toplam-fiyat').value || 0);
+            let kilo = document.getElementById('kurb-kilo').value.trim();
+            let kesim = document.getElementById('kurb-kesim').value.trim();
+            let not = document.getElementById('kurb-not').value.trim();
+
+            if (!ad) return alert('Lütfen hayvan no, küpe veya adını girin!');
+            let hisseler = kurbanMevcutSatirlariOku();
+            if (toplamFiyat <= 0) {
+                toplamFiyat = hisseler.reduce((a, h) => a + Number(h.tutar || 0), 0);
+            }
+
+            if (!veritabani.kurbanliklar) veritabani.kurbanliklar = [];
+            let kayit = {
+                id: duzId || benzersizIdUret('kurb'),
+                ad,
+                tip,
+                hisseSayisi,
+                toplamFiyat,
+                kilo,
+                kesim,
+                not,
+                hisseler,
+                guncelleme: new Date().toISOString()
+            };
+
+            if (duzId) {
+                let idx = veritabani.kurbanliklar.findIndex(k => k.id === duzId);
+                if (idx !== -1) veritabani.kurbanliklar[idx] = kayit;
+                else veritabani.kurbanliklar.unshift(kayit);
+            } else {
+                veritabani.kurbanliklar.unshift(kayit);
+            }
+
+            verileriKaydet(`Kurbanlık: ${ad}`);
+            kurbanFormuSifirla();
+            kurbanlariGoster();
+            if (typeof uygulamaToast === 'function') {
+                uygulamaToast(`✅ "${ad}" kurbanlık kaydı kaydedildi!`, 'success');
+            } else {
+                alert(`"${ad}" kurbanlık kaydı kaydedildi!`);
+            }
+        }
+
+        function kurbanDuzenleAc(id) {
+            let k = (veritabani.kurbanliklar || []).find(x => x.id === id);
+            if (!k) return;
+            document.getElementById('kurb-duz-id').value = k.id;
+            document.getElementById('kurb-ad').value = k.ad || '';
+            document.getElementById('kurb-tip').value = k.tip || (k.hisseSayisi === 1 ? 'tam' : 'hisseli');
+            document.getElementById('kurb-hisse-sayisi').value = k.hisseSayisi || (k.hisseler || []).length || 7;
+            document.getElementById('kurb-toplam-fiyat').value = k.toplamFiyat || '';
+            document.getElementById('kurb-kilo').value = k.kilo || '';
+            document.getElementById('kurb-kesim').value = k.kesim || '';
+            document.getElementById('kurb-not').value = k.not || '';
+            document.getElementById('kurb-form-baslik').innerText = `✏️ Kurbanlık Düzenle: ${k.ad}`;
+            document.getElementById('kurb-iptal-btn').classList.remove('hidden');
+            let grupEl = document.getElementById('kurb-hisse-sayi-grup');
+            if (document.getElementById('kurb-tip').value === 'tam') grupEl.classList.add('hidden');
+            else grupEl.classList.remove('hidden');
+            kurbanHisseSatirlariniCiz(false, diziyeCevir(k.hisseler));
+            window.scrollTo(0, 0);
+        }
+
+        function kurbanSil(id) {
+            if (!confirm('Bu kurbanlık kaydını silmek istediğinize emin misiniz?')) return;
+            veritabani.kurbanliklar = (veritabani.kurbanliklar || []).filter(k => k.id !== id);
+            verileriKaydet('Kurbanlık Silme');
+            kurbanlariGoster();
+        }
+
+        function kurbanlariGoster() {
+            let listeDiv = document.getElementById('kurb-liste');
+            let ozetDiv = document.getElementById('kurb-ozet-bar');
+            if (!listeDiv) return;
+            let tumu = veritabani.kurbanliklar || [];
+            let arama = (document.getElementById('kurb-arama')?.value || '').toLowerCase().trim();
+
+            let tamSayi = 0, hisseliSayi = 0, bosHisseToplam = 0, toplamCiro = 0, toplamOdenen = 0;
+            tumu.forEach(k => {
+                let hisseler = diziyeCevir(k.hisseler);
+                if (k.tip === 'tam' || k.hisseSayisi === 1) tamSayi++;
+                else hisseliSayi++;
+                let dolu = hisseler.filter(h => (h.ad || '').trim() !== '').length;
+                bosHisseToplam += Math.max(0, Number(k.hisseSayisi || hisseler.length || 1) - dolu);
+                toplamCiro += Number(k.toplamFiyat || 0);
+                toplamOdenen += hisseler.reduce((a, h) => a + Number(h.odenen || 0), 0);
+            });
+
+            if (ozetDiv) {
+                ozetDiv.innerHTML = `
+                    <div class="pos-hero-grid">
+                        <div class="pos-hero-item">
+                            <div class="pos-hero-lbl">Toplam Hayvan</div>
+                            <div class="pos-hero-val" style="color:#6ee7b7;">${tumu.length} Adet</div>
+                            <small style="font-size:10px; color:#94a3b8;">${tamSayi} Tam • ${hisseliSayi} Hisseli</small>
+                        </div>
+                        <div class="pos-hero-item">
+                            <div class="pos-hero-lbl">Boş Hisse</div>
+                            <div class="pos-hero-val" style="color:${bosHisseToplam > 0 ? '#fcd34d' : '#6ee7b7'};">${bosHisseToplam} Hisse</div>
+                            <small style="font-size:10px; color:#94a3b8;">Alınan: ${toplamOdenen.toLocaleString('tr-TR')} ₺</small>
+                        </div>
+                        <div class="pos-hero-item">
+                            <div class="pos-hero-lbl">Kalan Alacak</div>
+                            <div class="pos-hero-val" style="color:#fca5a5;">${Math.max(0, toplamCiro - toplamOdenen).toLocaleString('tr-TR')} ₺</div>
+                            <small style="font-size:10px; color:#94a3b8;">Toplam: ${toplamCiro.toLocaleString('tr-TR')} ₺</small>
+                        </div>
+                    </div>
+                `;
+            }
+
+            let filtreli = tumu.filter(k => {
+                if (!arama) return true;
+                let hisseler = diziyeCevir(k.hisseler);
+                let birlesik = `${k.ad} ${k.kilo || ''} ${k.kesim || ''} ${hisseler.map(h => h.ad).join(' ')}`.toLowerCase();
+                return birlesik.includes(arama);
+            });
+
+            if (filtreli.length === 0) {
+                listeDiv.innerHTML = '<div style="text-align:center; padding:18px; color:#94a3b8; font-size:13px;">Kayıtlı kurbanlık hayvan bulunmuyor.</div>';
+                return;
+            }
+
+            let html = '';
+            filtreli.forEach(k => {
+                let hisseler = diziyeCevir(k.hisseler);
+                let dolu = hisseler.filter(h => (h.ad || '').trim() !== '').length;
+                let toplamHisse = Number(k.hisseSayisi || hisseler.length || 1);
+                let odenen = hisseler.reduce((a, h) => a + Number(h.odenen || 0), 0);
+                let kalan = Math.max(0, Number(k.toplamFiyat || 0) - odenen);
+                let tamMi = k.tip === 'tam' || toplamHisse === 1;
+                let durumRozet = tamMi
+                    ? `<span style="background:rgba(59,130,246,0.2); color:#93c5fd; border:1px solid rgba(96,165,250,0.4); padding:2px 8px; border-radius:6px; font-size:11px; font-weight:700;">🐂 Tam Hayvan</span>`
+                    : (dolu >= toplamHisse
+                        ? `<span style="background:rgba(16,185,129,0.2); color:#6ee7b7; border:1px solid rgba(52,211,153,0.4); padding:2px 8px; border-radius:6px; font-size:11px; font-weight:700;">✅ ${dolu}/${toplamHisse} Dolu</span>`
+                        : `<span style="background:rgba(245,158,11,0.2); color:#fcd34d; border:1px solid rgba(251,191,36,0.4); padding:2px 8px; border-radius:6px; font-size:11px; font-weight:700;">⏳ ${dolu}/${toplamHisse} (${toplamHisse - dolu} Boş)</span>`);
+
+                let isimSatirlari = hisseler.map((h, idx) => {
+                    let adYazi = (h.ad || '').trim() ? `<b>${h.ad}</b>` : `<span style="color:#fbbf24; font-style:italic;">(Boş Hisse)</span>`;
+                    let vekRozet = h.vekalet ? ' <span style="color:#6ee7b7;">✔ Vekalet</span>' : '';
+                    let kalanHisse = Math.max(0, Number(h.tutar || 0) - Number(h.odenen || 0));
+                    let tutarYazi = Number(h.tutar || 0) > 0 ? `<span style="color:#94a3b8; font-size:11px;">${Number(h.tutar).toLocaleString('tr-TR')}₺${kalanHisse > 0 ? ` (Kalan:${kalanHisse.toLocaleString('tr-TR')}₺)` : ' (Ödendi)'}</span>` : '';
+                    return `<div style="display:flex; justify-content:space-between; gap:8px; padding:4px 0; border-bottom:1px dashed rgba(148,163,184,0.12); font-size:12px;">
+                        <span>${tamMi ? 'Alıcı' : (idx + 1) + '. Hisse'}: ${adYazi}${vekRozet}</span>
+                        <span>${tutarYazi}</span>
+                    </div>`;
+                }).join('');
+
+                html += `
+                    <div class="onay-karti" style="margin-bottom:12px;">
+                        <div class="onay-kart-ust">
+                            <div>
+                                <b style="font-size:14.5px; color:#f8fafc;">${k.ad}</b>
+                                ${k.kesim ? `<div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">🕒 ${k.kesim} ${k.kilo ? '• ⚖️ ' + k.kilo : ''}</div>` : (k.kilo ? `<div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">⚖️ ${k.kilo}</div>` : '')}
+                            </div>
+                            ${durumRozet}
+                        </div>
+                        <div style="margin-bottom:8px;">${isimSatirlari}</div>
+                        <div style="display:flex; justify-content:space-between; font-size:12px; background:rgba(30,41,59,0.5); padding:7px 10px; border-radius:8px; margin-bottom:8px;">
+                            <span>Toplam: <b style="color:#6ee7b7;">${Number(k.toplamFiyat || 0).toLocaleString('tr-TR')} ₺</b></span>
+                            <span>Kapora: <b style="color:#93c5fd;">${odenen.toLocaleString('tr-TR')} ₺</b></span>
+                            <span>Kalan: <b style="color:${kalan > 0 ? '#fca5a5' : '#6ee7b7'};">${kalan.toLocaleString('tr-TR')} ₺</b></span>
+                        </div>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button type="button" class="btn-secondary" style="flex:1;" onclick="kurbanDuzenleAc('${k.id}')">✏️ Hisse / İsim Düzenle</button>
+                            <button type="button" class="btn-secondary" style="background:#1d4ed8; color:#fff;" onclick="kurbanA4OnizleAc('fiyatli', '${k.id}')">🖨️ A4</button>
+                            <button type="button" class="btn-danger yonetici-ozel" onclick="kurbanSil('${k.id}')">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            });
+            listeDiv.innerHTML = html;
+        }
+
+        function kurbanA4OnizleAc(mod = 'fiyatli', tekId = null) {
+            aktifKurbanA4Mod = mod;
+            aktifKurbanTekId = tekId;
+            document.getElementById('kurban-a4-modal').classList.remove('hidden');
+            kurbanA4ModDegistir(mod);
+        }
+
+        function kurbanA4ModDegistir(mod) {
+            aktifKurbanA4Mod = mod;
+            document.getElementById('kurb-mod-fiyatli-btn')?.classList.toggle('active', mod === 'fiyatli');
+            document.getElementById('kurb-mod-hoca-btn')?.classList.toggle('active', mod === 'hoca');
+            kurbanA4IcerikCiz();
+        }
+
+        function kurbanA4IcerikCiz() {
+            let alan = document.getElementById('kurban-a4-alani');
+            if (!alan) return;
+            let ayar = veritabani.ayarlar || varsayilanAyarlar();
+            let tumListe = veritabani.kurbanliklar || [];
+            let liste = aktifKurbanTekId ? tumListe.filter(k => k.id === aktifKurbanTekId) : tumListe;
+
+            if (liste.length === 0) {
+                alan.innerHTML = '<div style="padding:20px; text-align:center; color:#64748b;">Yazdırılacak kurbanlık kaydı bulunmuyor.</div>';
+                return;
+            }
+
+            let hocaModu = aktifKurbanA4Mod === 'hoca';
+            let tamHayvanlar = liste.filter(k => k.tip === 'tam' || Number(k.hisseSayisi) === 1);
+            let hisseliHayvanlar = liste.filter(k => !(k.tip === 'tam' || Number(k.hisseSayisi) === 1));
+
+            let genelToplam = 0, genelOdenen = 0;
+            liste.forEach(k => {
+                genelToplam += Number(k.toplamFiyat || 0);
+                genelOdenen += diziyeCevir(k.hisseler).reduce((a, h) => a + Number(h.odenen || 0), 0);
+            });
+
+            let baslik = hocaModu ? 'KURBAN KESİM & VEKALET HOCA LİSTESİ (FİYATSIZ)' : 'KURBANLIK HAYVAN, HİSSEDAR VE FİYAT LİSTESİ';
+            let html = `
+                <div style="border-bottom:2px solid #0f172a; padding-bottom:10px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:flex-end;">
+                    <div>
+                        <div style="font-size:17px; font-weight:900; color:#0f172a;">${ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ'}</div>
+                        <div style="font-size:12.5px; font-weight:700; color:#334155;">${baslik}</div>
+                    </div>
+                    <div style="text-align:right; font-size:11px; color:#475569;">
+                        <div><b>Tarih:</b> ${new Date().toLocaleDateString('tr-TR')}</div>
+                        <div><b>Toplam Hayvan:</b> ${liste.length} Adet (${tamHayvanlar.length} Tam • ${hisseliHayvanlar.length} Hisseli)</div>
+                    </div>
+                </div>
+            `;
+
+            if (!hocaModu) {
+                html += `
+                    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:14px; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:6px; padding:8px; text-align:center;">
+                        <div><small style="color:#475569; display:block; font-size:10px;">TOPLAM HAYVAN</small><b>${liste.length} Adet</b></div>
+                        <div><small style="color:#475569; display:block; font-size:10px;">TOPLAM TUTAR</small><b>${genelToplam.toLocaleString('tr-TR', { minimumFractionDigits: 2 })} ₺</b></div>
+                        <div><small style="color:#475569; display:block; font-size:10px;">ALINAN KAPORA</small><b>${genelOdenen.toLocaleString('tr-TR', { minimumFractionDigits: 2 })} ₺</b></div>
+                        <div><small style="color:#475569; display:block; font-size:10px;">KALAN BAKİYE</small><b>${Math.max(0, genelToplam - genelOdenen).toLocaleString('tr-TR', { minimumFractionDigits: 2 })} ₺</b></div>
+                    </div>
+                `;
+            }
+
+            if (tamHayvanlar.length > 0) {
+                html += `<div style="font-size:13px; font-weight:800; background:#e2e8f0; padding:5px 8px; border-radius:4px; margin-bottom:6px;">🐂 TAM HAYVAN ALANLAR (${tamHayvanlar.length} Adet)</div>`;
+                html += `<table style="width:100%; border-collapse:collapse; margin-bottom:14px; font-size:11.5px;">
+                    <thead><tr style="background:#f8fafc;">
+                        <th style="border:1px solid #94a3b8; padding:6px; text-align:left;">Hayvan / Küpe</th>
+                        <th style="border:1px solid #94a3b8; padding:6px; text-align:left;">Kesim Sırası</th>
+                        <th style="border:1px solid #94a3b8; padding:6px; text-align:left;">Müşteri Adı Soyadı</th>
+                        ${hocaModu ? '<th style="border:1px solid #94a3b8; padding:6px; text-align:center;">Vekalet / Kesim</th>' : '<th style="border:1px solid #94a3b8; padding:6px; text-align:right;">Fiyat</th><th style="border:1px solid #94a3b8; padding:6px; text-align:right;">Ödenen</th><th style="border:1px solid #94a3b8; padding:6px; text-align:right;">Kalan</th>'}
+                    </tr></thead><tbody>`;
+                tamHayvanlar.forEach(k => {
+                    let h = diziyeCevir(k.hisseler)[0] || {};
+                    let fiyat = Number(k.toplamFiyat || h.tutar || 0);
+                    let odenen = Number(h.odenen || 0);
+                    let kalan = Math.max(0, fiyat - odenen);
+                    html += `<tr>
+                        <td style="border:1px solid #cbd5e1; padding:6px;"><b>${k.ad}</b>${k.kilo ? ' (' + k.kilo + ')' : ''}</td>
+                        <td style="border:1px solid #cbd5e1; padding:6px;">${k.kesim || '-'}</td>
+                        <td style="border:1px solid #cbd5e1; padding:6px;"><b>${h.ad || '(İsim Girilmedi)'}</b>${!hocaModu && h.tel ? ' • ' + h.tel : ''}</td>
+                        ${hocaModu
+                            ? `<td style="border:1px solid #cbd5e1; padding:6px; text-align:center;">${h.vekalet ? '☑ Vekalet Alındı' : '☐ Vekalet'} / ☐ Kesildi</td>`
+                            : `<td style="border:1px solid #cbd5e1; padding:6px; text-align:right;">${fiyat.toLocaleString('tr-TR')} ₺</td><td style="border:1px solid #cbd5e1; padding:6px; text-align:right;">${odenen.toLocaleString('tr-TR')} ₺</td><td style="border:1px solid #cbd5e1; padding:6px; text-align:right;"><b>${kalan.toLocaleString('tr-TR')} ₺</b></td>`}
+                    </tr>`;
+                });
+                html += `</tbody></table>`;
+            }
+
+            if (hisseliHayvanlar.length > 0) {
+                html += `<div style="font-size:13px; font-weight:800; background:#e2e8f0; padding:5px 8px; border-radius:4px; margin-bottom:6px;">👥 HİSSELİ HAYVANLAR &amp; HİSSEDARLAR (${hisseliHayvanlar.length} Adet)</div>`;
+                hisseliHayvanlar.forEach((k, idx) => {
+                    let hisseler = diziyeCevir(k.hisseler);
+                    html += `
+                        <div style="border:1px solid #94a3b8; border-radius:6px; margin-bottom:10px; page-break-inside:avoid;">
+                            <div style="background:#f1f5f9; padding:6px 9px; border-bottom:1px solid #94a3b8; display:flex; justify-content:space-between; font-weight:800; font-size:12px;">
+                                <span>${idx + 1}. ${k.ad} ${k.kilo ? '(' + k.kilo + ')' : ''} ${k.kesim ? '— ' + k.kesim : ''}</span>
+                                ${hocaModu ? `<span>${hisseler.filter(x => (x.ad||'').trim()).length}/${k.hisseSayisi || hisseler.length} Hisse</span>` : `<span>Toplam: ${Number(k.toplamFiyat || 0).toLocaleString('tr-TR')} ₺</span>`}
+                            </div>
+                            <table style="width:100%; border-collapse:collapse; font-size:11.5px;">
+                                <thead><tr style="background:#f8fafc;">
+                                    <th style="border-bottom:1px solid #cbd5e1; padding:4px 7px; text-align:left; width:65px;">Hisse</th>
+                                    <th style="border-bottom:1px solid #cbd5e1; padding:4px 7px; text-align:left;">Hissedar Adı Soyadı</th>
+                                    ${hocaModu ? '<th style="border-bottom:1px solid #cbd5e1; padding:4px 7px; text-align:center; width:145px;">Vekalet / Kesim</th>' : '<th style="border-bottom:1px solid #cbd5e1; padding:4px 7px; text-align:right;">Hisse Tutarı</th><th style="border-bottom:1px solid #cbd5e1; padding:4px 7px; text-align:right;">Ödenen</th><th style="border-bottom:1px solid #cbd5e1; padding:4px 7px; text-align:right;">Kalan</th>'}
+                                </tr></thead><tbody>`;
+                    hisseler.forEach((h, hIdx) => {
+                        let hTutar = Number(h.tutar || 0);
+                        let hOdenen = Number(h.odenen || 0);
+                        let hKalan = Math.max(0, hTutar - hOdenen);
+                        html += `<tr>
+                            <td style="border-bottom:1px solid #e2e8f0; padding:4px 7px;">${hIdx + 1}. Hisse</td>
+                            <td style="border-bottom:1px solid #e2e8f0; padding:4px 7px;"><b>${h.ad || '(Boş Hisse)'}</b>${!hocaModu && h.tel ? ' • ' + h.tel : ''}</td>
+                            ${hocaModu
+                                ? `<td style="border-bottom:1px solid #e2e8f0; padding:4px 7px; text-align:center;">${h.vekalet ? '☑ Vekalet' : '☐ Vekalet'} / ☐ Kesildi</td>`
+                                : `<td style="border-bottom:1px solid #e2e8f0; padding:4px 7px; text-align:right;">${hTutar.toLocaleString('tr-TR')} ₺</td><td style="border-bottom:1px solid #e2e8f0; padding:4px 7px; text-align:right;">${hOdenen.toLocaleString('tr-TR')} ₺</td><td style="border-bottom:1px solid #e2e8f0; padding:4px 7px; text-align:right;"><b>${hKalan.toLocaleString('tr-TR')} ₺</b></td>`}
+                        </tr>`;
+                    });
+                    html += `</tbody></table></div>`;
+                });
+            }
+
+            alan.innerHTML = html;
+        }
+
+        function kurbanA4Yazdir() {
+            document.body.classList.add('kurban-yazdir-modu');
+            window.print();
+            setTimeout(() => document.body.classList.remove('kurban-yazdir-modu'), 500);
+        }
+
+        function kurbanA4PdfIndir() {
+            let el = document.getElementById('kurban-a4-alani');
+            if (!el || typeof html2pdf === 'undefined') return kurbanA4Yazdir();
+            let dosya = aktifKurbanA4Mod === 'hoca' ? 'Kurban_Hoca_Listesi_Fiyatsiz.pdf' : 'Kurbanlik_Hisse_Fiyat_Listesi.pdf';
+            html2pdf().set({
+                margin: 8,
+                filename: dosya,
+                image: { type: 'jpeg', quality: 0.96 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            }).from(el).save();
+        }
+
+        function kurbanWhatsAppPaylas() {
+            let tumListe = veritabani.kurbanliklar || [];
+            let liste = aktifKurbanTekId ? tumListe.filter(k => k.id === aktifKurbanTekId) : tumListe;
+            if (liste.length === 0) return;
+            let hocaModu = aktifKurbanA4Mod === 'hoca';
+            let ayar = veritabani.ayarlar || varsayilanAyarlar();
+            let satirlar = [`🐂 *${ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ'}*`, hocaModu ? `🕌 *KURBAN KESİM & İSİM LİSTESİ (${liste.length} Hayvan)*` : `💰 *KURBANLIK HİSSE & FİYAT LİSTESİ (${liste.length} Hayvan)*`, ''];
+            liste.forEach((k, idx) => {
+                let hisseler = diziyeCevir(k.hisseler);
+                satirlar.push(`*${idx + 1}. ${k.ad}*${k.kesim ? ' (' + k.kesim + ')' : ''}${!hocaModu ? ' — ' + Number(k.toplamFiyat || 0).toLocaleString('tr-TR') + ' ₺' : ''}`);
+                hisseler.forEach((h, hIdx) => {
+                    let hAd = h.ad || '(Boş)';
+                    if (hocaModu) satirlar.push(`  ${hIdx + 1}. ${hAd}`);
+                    else satirlar.push(`  ${hIdx + 1}. ${hAd} — ${Number(h.tutar || 0).toLocaleString('tr-TR')}₺ (Ödenen:${Number(h.odenen || 0).toLocaleString('tr-TR')}₺)`);
+                });
+                satirlar.push('');
+            });
+            window.open(`https://wa.me/?text=${encodeURIComponent(satirlar.join('\n'))}`, '_blank');
         }
 
         /* --- ÇEK & SENET PORTFÖY YÖNETİMİ --- */
