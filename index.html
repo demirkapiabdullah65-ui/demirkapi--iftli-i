@@ -2867,6 +2867,50 @@
         </div>
     </div>
 
+    <!-- HIZLI HİSSE / KİŞİ EKLEME MODALI (PARÇA PARÇA SATIŞ İÇİN) -->
+    <div id="kurb-hizli-hisse-modal" class="belge-modal-overlay hidden" onclick="this.classList.add('hidden')">
+        <div class="belge-modal-icerik" style="text-align:left; max-width:450px;" onclick="event.stopPropagation()">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <b style="font-size:15px; color:#6ee7b7;">➕ Hissedar / Kişi Ekle</b>
+                <button type="button" class="btn-danger" onclick="document.getElementById('kurb-hizli-hisse-modal').classList.add('hidden')">Kapat ✖</button>
+            </div>
+            <input type="hidden" id="khh-kurban-id">
+            <div id="khh-hayvan-bilgi" style="background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.3); border-radius:10px; padding:9px 11px; font-size:12.5px; color:#e2e8f0; margin-bottom:10px;"></div>
+            <div class="form-group">
+                <label>Hangi Hisseye Eklenecek?</label>
+                <select id="khh-hisse-index" onchange="kurbHizliHisseSlotDegisti()"></select>
+            </div>
+            <div class="gecmis-filtre-grid">
+                <div class="form-group">
+                    <label>Hissedar Adı Soyadı *</label>
+                    <input type="text" id="khh-ad" list="musteri-listesi-datalist" placeholder="Kişi adı yazın...">
+                </div>
+                <div class="form-group">
+                    <label>Telefon (Opsiyonel)</label>
+                    <input type="tel" id="khh-tel" placeholder="05XX...">
+                </div>
+            </div>
+            <div class="gecmis-filtre-grid">
+                <div class="form-group">
+                    <label>Hisse Tutarı (₺)</label>
+                    <input type="number" step="0.01" id="khh-tutar" placeholder="0">
+                </div>
+                <div class="form-group">
+                    <label>Alınan Kapora / Ödenen (₺)</label>
+                    <input type="number" step="0.01" id="khh-odenen" placeholder="0">
+                </div>
+            </div>
+            <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+                <input type="checkbox" id="khh-vekalet" style="width:auto;">
+                <label for="khh-vekalet" style="margin:0; font-size:12.5px;">Vekalet Alındı</label>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn-green" style="flex:1; min-width:140px; margin-top:0;" onclick="kurbHizliHisseKaydet(false)">✅ Kaydet &amp; Kapat</button>
+                <button type="button" id="khh-sonraki-btn" class="btn-secondary" style="flex:1; min-width:160px; background:#1d4ed8; color:#fff; border-color:#3b82f6; padding:10px;" onclick="kurbHizliHisseKaydet(true)">➕ Kaydet &amp; Sonraki Hisse</button>
+            </div>
+        </div>
+    </div>
+
     <!-- SATICI LİSANS SÜRESİ DOLDU / KİLİT EKRANI -->
     <div id="lisans-kilidi-overlay" class="belge-modal-overlay hidden" style="z-index: 9999; background: rgba(5, 8, 15, 0.96);">
         <div class="belge-modal-icerik" style="max-width: 440px; border-color: rgba(248, 113, 113, 0.55); padding: 22px;">
@@ -8554,6 +8598,88 @@
             window.scrollTo(0, 0);
         }
 
+        function kurbHizliHisseAc(kurbanId) {
+            let k = (veritabani.kurbanliklar || []).find(x => x.id === kurbanId);
+            if (!k) return;
+            let hisseler = diziyeCevir(k.hisseler);
+            let toplamHisse = Math.max(1, Number(k.hisseSayisi || hisseler.length || 7));
+            while (hisseler.length < toplamHisse) {
+                hisseler.push({ ad: '', tel: '', tutar: k.toplamFiyat ? Number((k.toplamFiyat / toplamHisse).toFixed(2)) : 0, odenen: 0, vekalet: false });
+            }
+
+            document.getElementById('khh-kurban-id').value = k.id;
+            let doluSayi = hisseler.filter(h => (h.ad || '').trim() !== '').length;
+            document.getElementById('khh-hayvan-bilgi').innerHTML = `<b>🐂 ${k.ad}</b> • ${doluSayi}/${toplamHisse} Hisse Dolu (${toplamHisse - doluSayi} Boş)`;
+
+            let sel = document.getElementById('khh-hisse-index');
+            let ilkBosIdx = hisseler.findIndex(h => !(h.ad || '').trim());
+            if (ilkBosIdx === -1) ilkBosIdx = 0;
+
+            sel.innerHTML = hisseler.map((h, idx) => {
+                let durum = (h.ad || '').trim() ? `✅ ${h.ad}` : '⏳ (Boş Hisse)';
+                return `<option value="${idx}" ${idx === ilkBosIdx ? 'selected' : ''}>${idx + 1}. Hisse — ${durum}</option>`;
+            }).join('');
+
+            document.getElementById('kurb-hizli-hisse-modal').classList.remove('hidden');
+            kurbHizliHisseSlotDegisti();
+            setTimeout(() => document.getElementById('khh-ad')?.focus(), 60);
+        }
+
+        function kurbHizliHisseSlotDegisti() {
+            let id = document.getElementById('khh-kurban-id').value;
+            let idx = Number(document.getElementById('khh-hisse-index').value || 0);
+            let k = (veritabani.kurbanliklar || []).find(x => x.id === id);
+            if (!k) return;
+            let hisseler = diziyeCevir(k.hisseler);
+            let toplamHisse = Math.max(1, Number(k.hisseSayisi || hisseler.length || 7));
+            let h = hisseler[idx] || {};
+            let varsayilanPay = Number(k.toplamFiyat || 0) > 0 ? Number((Number(k.toplamFiyat) / toplamHisse).toFixed(2)) : 0;
+
+            document.getElementById('khh-ad').value = h.ad || '';
+            document.getElementById('khh-tel').value = h.tel || '';
+            document.getElementById('khh-tutar').value = h.tutar || varsayilanPay || '';
+            document.getElementById('khh-odenen').value = h.odenen || '';
+            document.getElementById('khh-vekalet').checked = !!h.vekalet;
+        }
+
+        function kurbHizliHisseKaydet(sonrakiyeGec = false) {
+            let id = document.getElementById('khh-kurban-id').value;
+            let idx = Number(document.getElementById('khh-hisse-index').value || 0);
+            let k = (veritabani.kurbanliklar || []).find(x => x.id === id);
+            if (!k) return;
+
+            let ad = document.getElementById('khh-ad').value.trim();
+            if (!ad) return alert('Lütfen hissedar adını yazın!');
+            let tel = document.getElementById('khh-tel').value.trim();
+            let tutar = Number(document.getElementById('khh-tutar').value || 0);
+            let odenen = Number(document.getElementById('khh-odenen').value || 0);
+            let vekalet = !!document.getElementById('khh-vekalet').checked;
+
+            let hisseler = diziyeCevir(k.hisseler);
+            let toplamHisse = Math.max(1, Number(k.hisseSayisi || hisseler.length || 7));
+            while (hisseler.length < toplamHisse) {
+                hisseler.push({ ad: '', tel: '', tutar: 0, odenen: 0, vekalet: false });
+            }
+            hisseler[idx] = { ad, tel, tutar, odenen, vekalet };
+            k.hisseler = hisseler;
+            k.guncelleme = new Date().toISOString();
+
+            verileriKaydet(`Kurban Hisse Ekleme: ${k.ad} - ${ad}`);
+            kurbanlariGoster();
+            if (typeof uygulamaToast === 'function') {
+                uygulamaToast(`✅ ${idx + 1}. Hisse "${ad}" olarak kaydedildi!`, 'success');
+            }
+
+            if (sonrakiyeGec) {
+                let sonrakiBos = hisseler.findIndex(h => !(h.ad || '').trim());
+                if (sonrakiBos !== -1) {
+                    kurbHizliHisseAc(id);
+                    return;
+                }
+            }
+            document.getElementById('kurb-hizli-hisse-modal').classList.add('hidden');
+        }
+
         function kurbanSil(id) {
             if (!confirm('Bu kurbanlık kaydını silmek istediğinize emin misiniz?')) return;
             veritabani.kurbanliklar = (veritabani.kurbanliklar || []).filter(k => k.id !== id);
@@ -8654,7 +8780,8 @@
                             <span>Kalan: <b style="color:${kalan > 0 ? '#fca5a5' : '#6ee7b7'};">${kalan.toLocaleString('tr-TR')} ₺</b></span>
                         </div>
                         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                            <button type="button" class="btn-secondary" style="flex:1;" onclick="kurbanDuzenleAc('${k.id}')">✏️ Hisse / İsim Düzenle</button>
+                            ${!tamMi && dolu < toplamHisse ? `<button type="button" class="btn-secondary" style="flex:1; background:#059669; color:#fff; border-color:#10b981; font-weight:700;" onclick="kurbHizliHisseAc('${k.id}')">➕ Kişi Ekle (${toplamHisse - dolu} Boş)</button>` : ''}
+                            <button type="button" class="btn-secondary" style="flex:1;" onclick="kurbanDuzenleAc('${k.id}')">✏️ Düzenle</button>
                             <button type="button" class="btn-secondary" style="background:#1d4ed8; color:#fff;" onclick="kurbanA4OnizleAc('fiyatli', '${k.id}')">🖨️ A4</button>
                             <button type="button" class="btn-danger yonetici-ozel" onclick="kurbanSil('${k.id}')">🗑️</button>
                         </div>
