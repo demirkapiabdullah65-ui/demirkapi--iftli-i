@@ -4297,7 +4297,12 @@
                     </div>
 
                     <div class="card">
-                        <div class="form-group"><label>Kişi / Müşteri Ara</label><input type="text" id="borc-arama" oninput="borclariListele()" placeholder="İsim yazın..."></div>
+                        <div class="form-group" style="margin-bottom:10px;"><label>Kişi / Müşteri Ara</label><input type="text" id="borc-arama" oninput="borclariListele()" placeholder="İsim yazın..."></div>
+                        <div id="borc-filtre-sekmeler" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
+                            <button type="button" class="filtre-chip active" data-bf="tumu" onclick="borcFiltreSec('tumu', this)">Tümü</button>
+                            <button type="button" class="filtre-chip" data-bf="borclu" onclick="borcFiltreSec('borclu', this)">🔴 Sadece Borçlular</button>
+                            <button type="button" class="filtre-chip" data-bf="biten" onclick="borcFiltreSec('biten', this)">✅ Ödemesi Bitenler</button>
+                        </div>
                         <div id="borc-detay-listesi"></div>
                     </div>
                 </div>
@@ -4741,9 +4746,14 @@
                     </div>
 
                     <div class="card">
-                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
                             <h3 style="margin:0; font-size:15px; color:var(--accent-text);">📋 Kayıtlı Kurbanlıklar</h3>
                             <input type="text" id="kurb-arama" oninput="kurbanlariGoster()" placeholder="Küpe veya hissedar ara..." style="max-width:210px; padding:7px 10px; font-size:12px;">
+                        </div>
+                        <div id="kurb-filtre-sekmeler" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+                            <button type="button" class="filtre-chip active" data-kf="tumu" onclick="kurbFiltreSec('tumu', this)">Tümü</button>
+                            <button type="button" class="filtre-chip" data-kf="borclu" onclick="kurbFiltreSec('borclu', this)">🔴 Sadece Borçlular</button>
+                            <button type="button" class="filtre-chip" data-kf="biten" onclick="kurbFiltreSec('biten', this)">✅ Ödemesi Bitenler</button>
                         </div>
                         <div id="kurb-liste">Henüz kurbanlık kaydı yok.</div>
                     </div>
@@ -8473,6 +8483,14 @@
 
         /* --- KURBANLIK DANA & HİSSE YÖNETİMİ --- */
         let aktifKurbanA4Mod = 'fiyatli';
+        let aktifKurbFiltre = 'tumu';
+
+        function kurbFiltreSec(filtre, btnEl) {
+            aktifKurbFiltre = filtre;
+            document.querySelectorAll('#kurb-filtre-sekmeler .filtre-chip').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            kurbanlariGoster();
+        }
         let aktifKurbanTekId = null;
 
         function kurbanEkraniniHazirla() {
@@ -8931,9 +8949,26 @@
                 `;
             }
 
+            let kTumu = tumu.length, kBorclu = 0, kBiten = 0;
+            tumu.forEach(k => {
+                let od = diziyeCevir(k.hisseler).reduce((a, h) => a + Number(h.odenen || 0), 0);
+                let kal = Math.max(0, Number(k.toplamFiyat || 0) - od);
+                if (kal > 0.01) kBorclu++; else kBiten++;
+            });
+            let kSekmeler = document.querySelectorAll('#kurb-filtre-sekmeler .filtre-chip');
+            if (kSekmeler.length === 3) {
+                kSekmeler[0].innerText = `Tümü (${kTumu})`;
+                kSekmeler[1].innerText = `🔴 Sadece Borçlular (${kBorclu})`;
+                kSekmeler[2].innerText = `✅ Ödemesi Bitenler (${kBiten})`;
+            }
+
             let filtreli = tumu.filter(k => {
-                if (!arama) return true;
                 let hisseler = diziyeCevir(k.hisseler);
+                let od = hisseler.reduce((a, h) => a + Number(h.odenen || 0), 0);
+                let kal = Math.max(0, Number(k.toplamFiyat || 0) - od);
+                if (aktifKurbFiltre === 'borclu' && kal <= 0.01) return false;
+                if (aktifKurbFiltre === 'biten' && kal > 0.01) return false;
+                if (!arama) return true;
                 let birlesik = `${k.ad} ${k.kilo || ''} ${k.kesim || ''} ${hisseler.map(h => h.ad).join(' ')}`.toLowerCase();
                 return birlesik.includes(arama);
             });
@@ -12589,14 +12624,39 @@ Kalan emanet: ${yeniKalan} adet.`);
             div.innerHTML = html;
         }
 
+        let aktifBorcFiltre = 'tumu';
+
+        function borcFiltreSec(filtre, btnEl) {
+            aktifBorcFiltre = filtre;
+            document.querySelectorAll('#borc-filtre-sekmeler .filtre-chip').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            borclariListele();
+        }
+
         function borclariListele() {
             let div = document.getElementById('borc-detay-listesi');
             let arama = (document.getElementById('borc-arama').value || "").toLowerCase();
             let kisiler = Object.keys(veritabani.borclar || {});
+            let tumuSayi = 0, borcluSayi = 0, bitenSayi = 0;
+            kisiler.forEach(k => {
+                let b = Number(veritabani.borclar[k] || 0);
+                tumuSayi++;
+                if (b > 0.009) borcluSayi++;
+                else bitenSayi++;
+            });
+            let sekmeler = document.querySelectorAll('#borc-filtre-sekmeler .filtre-chip');
+            if (sekmeler.length === 3) {
+                sekmeler[0].innerText = `Tümü (${tumuSayi})`;
+                sekmeler[1].innerText = `🔴 Sadece Borçlular (${borcluSayi})`;
+                sekmeler[2].innerText = `✅ Ödemesi Bitenler (${bitenSayi})`;
+            }
+
             let html = "";
             kisiler.forEach(k => {
                 if (k.toLowerCase().includes(arama)) {
                     let bakiye = Number(veritabani.borclar[k] || 0);
+                    if (aktifBorcFiltre === 'borclu' && bakiye <= 0.009) return;
+                    if (aktifBorcFiltre === 'biten' && bakiye > 0.009) return;
                     let durum = bakiye > 0 ? `<span style="color:#fca5a5;">${bakiye.toFixed(2)} ₺ Borç</span>` : (bakiye < 0 ? `<span style="color:var(--accent-text);">${Math.abs(bakiye).toFixed(2)} ₺ Alacaklı</span>` : `<span style="color:#94a3b8;">Kapalı (0.00 ₺)</span>`);
                     let safeK = k.replace(/'/g, "\\'");
                     let kart = (veritabani.cariKartlar || {})[k] || {};
