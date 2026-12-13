@@ -2911,6 +2911,48 @@
         </div>
     </div>
 
+    <!-- KURBANLIK ÖDEME / TAHSİLAT ALMA MODALI -->
+    <div id="kurb-odeme-modal" class="belge-modal-overlay hidden" onclick="this.classList.add('hidden')">
+        <div class="belge-modal-icerik" style="text-align:left; max-width:460px;" onclick="event.stopPropagation()">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <b style="font-size:15px; color:#6ee7b7;">💵 Kurban Ödemesi Al / Borç Düş</b>
+                <button type="button" class="btn-danger" onclick="document.getElementById('kurb-odeme-modal').classList.add('hidden')">Kapat ✖</button>
+            </div>
+            <div class="form-group">
+                <label>Müşteri İsmi veya Hayvan Ara</label>
+                <input type="text" id="ko-ara" placeholder="🔍 Müşteri veya hayvan adı yazın..." oninput="kurbOdemeSecenekleriniDoldur()">
+            </div>
+            <div class="form-group">
+                <label>Müşteri &amp; Hayvan Seçin *</label>
+                <select id="ko-secim" onchange="kurbOdemeSecimDegisti()"></select>
+            </div>
+            <div id="ko-ozet-kutu" style="background:rgba(15,23,42,0.85); border:1px solid rgba(16,185,129,0.35); border-radius:12px; padding:10px; margin-bottom:10px; font-size:12.5px;"></div>
+            <div class="gecmis-filtre-grid">
+                <div class="form-group">
+                    <label>Alınan Ödeme Tutarı (₺) *</label>
+                    <input type="number" step="0.01" id="ko-tutar" placeholder="0.00" style="font-weight:800; border-color:#10b981;">
+                </div>
+                <div class="form-group">
+                    <label>Ödeme Kanalı</label>
+                    <select id="ko-kanal">
+                        <option value="Nakit (Kasa)">💵 Nakit</option>
+                        <option value="Havale / EFT (Banka)">🏦 Havale / EFT</option>
+                        <option value="Kredi Kartı / POS">💳 Kredi Kartı</option>
+                    </select>
+                </div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+                <button type="button" class="pos-quick-chip" onclick="kurbOdemeTamaminiDoldur()">✅ Kalanın Tamamını Yaz</button>
+            </div>
+            <div class="form-group">
+                <label>Açıklama / Not (Opsiyonel)</label>
+                <input type="text" id="ko-not" placeholder="Örn: 2. taksit ödemesi...">
+            </div>
+            <button type="button" class="btn-green" style="margin-top:0; margin-bottom:10px;" onclick="kurbOdemeKaydet()">✅ Ödemeyi Kaydet &amp; Borçtan Düş</button>
+            <div id="ko-gecmis" style="font-size:11.5px; color:#cbd5e1;"></div>
+        </div>
+    </div>
+
     <!-- SATICI LİSANS SÜRESİ DOLDU / KİLİT EKRANI -->
     <div id="lisans-kilidi-overlay" class="belge-modal-overlay hidden" style="z-index: 9999; background: rgba(5, 8, 15, 0.96);">
         <div class="belge-modal-icerik" style="max-width: 440px; border-color: rgba(248, 113, 113, 0.55); padding: 22px;">
@@ -4617,12 +4659,32 @@
                     <div class="section-title">
                         <span>🐂 Kurbanlık Dana &amp; Hisse Takibi</span>
                         <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button type="button" class="btn-secondary" style="background:#f59e0b; color:#0f172a; font-weight:800; border-color:#fbbf24;" onclick="kurbOdemeModalAc()">💵 Ödeme Al / Düş</button>
                             <button type="button" class="btn-secondary" style="background:#1d4ed8; color:#fff;" onclick="kurbanA4OnizleAc('fiyatli')">💰 A4 Fiyatlı Liste</button>
                             <button type="button" class="btn-secondary" style="background:#059669; color:#fff;" onclick="kurbanA4OnizleAc('hoca')">🕌 A4 Hoca Listesi (Fiyatsız)</button>
                         </div>
                     </div>
 
                     <div id="kurb-ozet-bar" class="pos-hero-summary" style="margin-bottom:14px;"></div>
+
+                    <!-- KURBAN ÖDEME KANALLARI (NAKİT / HAVALE / KART) ÖZETİ -->
+                    <div class="card" id="kurb-tahsilat-ozet-karti" style="border-color: rgba(56, 189, 248, 0.35);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                            <h3 style="margin:0; font-size:14.5px; color:#7dd3fc;">💳 Kurban Tahsilatları (Nakit / Havale / Kart)</h3>
+                            <button type="button" class="btn-secondary" style="padding:5px 10px; font-size:11.5px;" onclick="document.getElementById('kurb-odeme-detay-alan').classList.toggle('hidden')">📜 Ödeme Dökümünü Aç/Kapat</button>
+                        </div>
+                        <div id="kurb-kanal-ozet-grid" class="pos-hero-grid" style="margin-bottom:6px;"></div>
+                        <div id="kurb-kanal-ek-bilgi" style="font-size:11.5px; color:#94a3b8; text-align:center;"></div>
+                        <div id="kurb-odeme-detay-alan" class="hidden" style="margin-top:10px; border-top:1px solid var(--border-subtle); padding-top:10px;">
+                            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+                                <button type="button" class="filtre-chip active" data-kof="tumu" onclick="kurbOdemeFiltreSec('tumu', this)">Tümü</button>
+                                <button type="button" class="filtre-chip" data-kof="nakit" onclick="kurbOdemeFiltreSec('nakit', this)">💵 Nakit</button>
+                                <button type="button" class="filtre-chip" data-kof="havale" onclick="kurbOdemeFiltreSec('havale', this)">🏦 Havale/EFT</button>
+                                <button type="button" class="filtre-chip" data-kof="kart" onclick="kurbOdemeFiltreSec('kart', this)">💳 Kart/POS</button>
+                            </div>
+                            <div id="kurb-odeme-hareketleri" style="font-size:12px;"></div>
+                        </div>
+                    </div>
 
                     <div class="card">
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -8680,6 +8742,148 @@
             document.getElementById('kurb-hizli-hisse-modal').classList.add('hidden');
         }
 
+        let aktifKurbOdemeFiltreId = null;
+
+        function kurbOdemeModalAc(kurbanId = null) {
+            aktifKurbOdemeFiltreId = kurbanId;
+            document.getElementById('ko-ara').value = '';
+            document.getElementById('ko-tutar').value = '';
+            document.getElementById('ko-not').value = '';
+            kurbOdemeSecenekleriniDoldur();
+            document.getElementById('kurb-odeme-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('ko-tutar')?.focus(), 70);
+        }
+
+        function kurbOdemeSecenekleriniDoldur() {
+            let sel = document.getElementById('ko-secim');
+            if (!sel) return;
+            let arama = (document.getElementById('ko-ara')?.value || '').toLowerCase().trim();
+            let liste = veritabani.kurbanliklar || [];
+            let secenekler = [];
+
+            liste.forEach(k => {
+                if (aktifKurbOdemeFiltreId && !arama && k.id !== aktifKurbOdemeFiltreId) return;
+                let hisseler = diziyeCevir(k.hisseler);
+                let tamMi = k.tip === 'tam' || Number(k.hisseSayisi) === 1;
+                hisseler.forEach((h, hIdx) => {
+                    let ad = String(h.ad || '').trim();
+                    if (!ad) return;
+                    let tutar = Number(h.tutar || (tamMi ? k.toplamFiyat : 0) || 0);
+                    let odenen = Number(h.odenen || 0);
+                    let kalan = Math.max(0, tutar - odenen);
+                    let etiket = `${ad} — ${k.ad} (${tamMi ? 'Tam' : (hIdx + 1) + '. Hisse'}) • Kalan: ${kalan.toLocaleString('tr-TR')} ₺`;
+                    if (arama && !etiket.toLowerCase().includes(arama)) return;
+                    secenekler.push({ val: `${k.id}__${hIdx}`, etiket, kalan });
+                });
+            });
+
+            if (secenekler.length === 0) {
+                sel.innerHTML = '<option value="">-- Eşleşen hissedar / alıcı bulunamadı --</option>';
+            } else {
+                sel.innerHTML = secenekler.map(s => `<option value="${s.val}">${s.etiket}</option>`).join('');
+            }
+            kurbOdemeSecimDegisti();
+        }
+
+        function kurbOdemeSecimDegisti() {
+            let val = document.getElementById('ko-secim')?.value || '';
+            let ozetDiv = document.getElementById('ko-ozet-kutu');
+            let gecmisDiv = document.getElementById('ko-gecmis');
+            if (!val || !val.includes('__')) {
+                if (ozetDiv) ozetDiv.innerHTML = '<span style="color:#94a3b8;">Önce bir müşteri / hisse seçin.</span>';
+                if (gecmisDiv) gecmisDiv.innerHTML = '';
+                return;
+            }
+            let [kId, hIdxStr] = val.split('__');
+            let hIdx = Number(hIdxStr);
+            let k = (veritabani.kurbanliklar || []).find(x => x.id === kId);
+            if (!k) return;
+            let hisseler = diziyeCevir(k.hisseler);
+            let h = hisseler[hIdx] || {};
+            let tamMi = k.tip === 'tam' || Number(k.hisseSayisi) === 1;
+            let tutar = Number(h.tutar || (tamMi ? k.toplamFiyat : 0) || 0);
+            let odenen = Number(h.odenen || 0);
+            let kalan = Math.max(0, tutar - odenen);
+
+            if (ozetDiv) {
+                ozetDiv.innerHTML = `
+                    <div style="font-weight:800; color:#f8fafc; margin-bottom:6px;">👤 ${h.ad} • 🐂 ${k.ad} (${tamMi ? 'Tam Hayvan' : (hIdx + 1) + '. Hisse'})</div>
+                    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; text-align:center;">
+                        <div style="background:rgba(30,41,59,0.7); padding:6px; border-radius:8px;"><small style="color:#94a3b8; display:block; font-size:10px;">TOPLAM</small><b>${tutar.toLocaleString('tr-TR')} ₺</b></div>
+                        <div style="background:rgba(30,41,59,0.7); padding:6px; border-radius:8px;"><small style="color:#94a3b8; display:block; font-size:10px;">ÖDENEN</small><b style="color:#6ee7b7;">${odenen.toLocaleString('tr-TR')} ₺</b></div>
+                        <div style="background:rgba(30,41,59,0.7); padding:6px; border-radius:8px;"><small style="color:#94a3b8; display:block; font-size:10px;">KALAN</small><b style="color:${kalan > 0 ? '#fca5a5' : '#6ee7b7'};">${kalan.toLocaleString('tr-TR')} ₺</b></div>
+                    </div>
+                `;
+            }
+
+            let odemeler = diziyeCevir(h.odemeler);
+            if (gecmisDiv) {
+                if (odemeler.length === 0) {
+                    gecmisDiv.innerHTML = odenen > 0
+                        ? `<div style="color:#94a3b8;">İlk kayıt kapora/ödenen: <b>${odenen.toLocaleString('tr-TR')} ₺</b></div>`
+                        : '<div style="color:#94a3b8;">Henüz ek ödeme kaydı yok.</div>';
+                } else {
+                    gecmisDiv.innerHTML = '<div style="font-weight:700; color:#93c5fd; margin-bottom:4px;">📜 Önceki Ödemeler:</div>' +
+                        odemeler.map(o => `<div style="padding:3px 0; border-bottom:1px dashed rgba(148,163,184,0.18);">• ${o.tarih} — <b>${Number(o.tutar).toLocaleString('tr-TR')} ₺</b> (${o.kanal})${o.not ? ' • ' + o.not : ''}</div>`).join('');
+                }
+            }
+        }
+
+        function kurbOdemeTamaminiDoldur() {
+            let val = document.getElementById('ko-secim')?.value || '';
+            if (!val.includes('__')) return;
+            let [kId, hIdxStr] = val.split('__');
+            let k = (veritabani.kurbanliklar || []).find(x => x.id === kId);
+            if (!k) return;
+            let h = diziyeCevir(k.hisseler)[Number(hIdxStr)] || {};
+            let tamMi = k.tip === 'tam' || Number(k.hisseSayisi) === 1;
+            let tutar = Number(h.tutar || (tamMi ? k.toplamFiyat : 0) || 0);
+            let kalan = Math.max(0, tutar - Number(h.odenen || 0));
+            document.getElementById('ko-tutar').value = kalan.toFixed(2);
+        }
+
+        function kurbOdemeKaydet() {
+            let val = document.getElementById('ko-secim')?.value || '';
+            if (!val || !val.includes('__')) return alert('Lütfen müşteri / hisse seçin!');
+            let alinan = Number(document.getElementById('ko-tutar').value || 0);
+            if (alinan <= 0) return alert('Lütfen geçerli bir ödeme tutarı girin!');
+
+            let [kId, hIdxStr] = val.split('__');
+            let hIdx = Number(hIdxStr);
+            let k = (veritabani.kurbanliklar || []).find(x => x.id === kId);
+            if (!k) return;
+
+            let hisseler = diziyeCevir(k.hisseler);
+            let h = hisseler[hIdx];
+            if (!h) return;
+
+            let kanal = document.getElementById('ko-kanal').value;
+            let not = document.getElementById('ko-not').value.trim();
+            h.odenen = Number((Number(h.odenen || 0) + alinan).toFixed(2));
+            if (!Array.isArray(h.odemeler)) h.odemeler = diziyeCevir(h.odemeler);
+            h.odemeler.unshift({
+                tarih: new Date().toLocaleDateString('tr-TR'),
+                tutar: alinan,
+                kanal,
+                not
+            });
+            hisseler[hIdx] = h;
+            k.hisseler = hisseler;
+            k.guncelleme = new Date().toISOString();
+
+            verileriKaydet(`Kurban Ödeme: ${h.ad} (${alinan} ₺)`);
+            kurbanlariGoster();
+            document.getElementById('ko-tutar').value = '';
+            document.getElementById('ko-not').value = '';
+            kurbOdemeSecenekleriniDoldur();
+            document.getElementById('kurb-odeme-modal').classList.add('hidden');
+            if (typeof uygulamaToast === 'function') {
+                uygulamaToast(`💵 ${h.ad} için ${alinan.toLocaleString('tr-TR')} ₺ ödeme düşüldü!`, 'success');
+            } else {
+                alert(`${h.ad} için ${alinan.toLocaleString('tr-TR')} ₺ ödeme kaydedildi!`);
+            }
+        }
+
         function kurbanSil(id) {
             if (!confirm('Bu kurbanlık kaydını silmek istediğinize emin misiniz?')) return;
             veritabani.kurbanliklar = (veritabani.kurbanliklar || []).filter(k => k.id !== id);
@@ -8781,6 +8985,7 @@
                         </div>
                         <div style="display:flex; gap:6px; flex-wrap:wrap;">
                             ${!tamMi && dolu < toplamHisse ? `<button type="button" class="btn-secondary" style="flex:1; background:#059669; color:#fff; border-color:#10b981; font-weight:700;" onclick="kurbHizliHisseAc('${k.id}')">➕ Kişi Ekle (${toplamHisse - dolu} Boş)</button>` : ''}
+                            ${kalan > 0.01 ? `<button type="button" class="btn-secondary" style="background:#d97706; color:#fff; border-color:#f59e0b; font-weight:700;" onclick="kurbOdemeModalAc('${k.id}')">💵 Ödeme Al</button>` : ''}
                             <button type="button" class="btn-secondary" style="flex:1;" onclick="kurbanDuzenleAc('${k.id}')">✏️ Düzenle</button>
                             <button type="button" class="btn-secondary" style="background:#1d4ed8; color:#fff;" onclick="kurbanA4OnizleAc('fiyatli', '${k.id}')">🖨️ A4</button>
                             <button type="button" class="btn-danger yonetici-ozel" onclick="kurbanSil('${k.id}')">🗑️</button>
@@ -8790,6 +8995,109 @@
             });
             listeDiv.innerHTML = html;
             if (typeof kurbMaliyetleriGoster === 'function') kurbMaliyetleriGoster();
+            if (typeof kurbTahsilatOzetiniGoster === 'function') kurbTahsilatOzetiniGoster();
+        }
+
+        let aktifKurbOdemeFiltre = 'tumu';
+
+        function kurbOdemeFiltreSec(filtre, btnEl) {
+            aktifKurbOdemeFiltre = filtre;
+            document.querySelectorAll('#kurb-odeme-detay-alan .filtre-chip').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            kurbTahsilatOzetiniGoster();
+        }
+
+        function kurbTahsilatOzetiniGoster() {
+            let gridDiv = document.getElementById('kurb-kanal-ozet-grid');
+            let ekDiv = document.getElementById('kurb-kanal-ek-bilgi');
+            let listDiv = document.getElementById('kurb-odeme-hareketleri');
+            if (!gridDiv) return;
+
+            let kurbanlar = veritabani.kurbanliklar || [];
+            let nakit = 0, havale = 0, kart = 0, ilkKayitKapora = 0;
+            let hareketler = [];
+
+            kurbanlar.forEach(k => {
+                let tamMi = k.tip === 'tam' || Number(k.hisseSayisi) === 1;
+                diziyeCevir(k.hisseler).forEach((h, hIdx) => {
+                    let odenen = Number(h.odenen || 0);
+                    let kayitliOdemeListesi = diziyeCevir(h.odemeler);
+                    let kayitliToplam = 0;
+
+                    kayitliOdemeListesi.forEach(o => {
+                        let t = Number(o.tutar || 0);
+                        kayitliToplam += t;
+                        let kn = String(o.kanal || 'Nakit (Kasa)');
+                        let turKodu = 'nakit';
+                        if (kn.includes('Havale') || kn.includes('Banka')) { havale += t; turKodu = 'havale'; }
+                        else if (kn.includes('Kart') || kn.includes('POS')) { kart += t; turKodu = 'kart'; }
+                        else { nakit += t; turKodu = 'nakit'; }
+
+                        hareketler.push({
+                            tarih: o.tarih || '-',
+                            musteri: h.ad || 'İsimsiz',
+                            hayvan: `${k.ad} (${tamMi ? 'Tam' : (hIdx + 1) + '. Hisse'})`,
+                            kanal: kn,
+                            turKodu,
+                            tutar: t,
+                            not: o.not || ''
+                        });
+                    });
+
+                    let farkKapora = Math.max(0, odenen - kayitliToplam);
+                    if (farkKapora > 0.01) {
+                        ilkKayitKapora += farkKapora;
+                        hareketler.push({
+                            tarih: (k.guncelleme || '').slice(0, 10) || '-',
+                            musteri: h.ad || 'İsimsiz',
+                            hayvan: `${k.ad} (${tamMi ? 'Tam' : (hIdx + 1) + '. Hisse'})`,
+                            kanal: 'İlk Kayıt / Kapora',
+                            turKodu: 'nakit',
+                            tutar: farkKapora,
+                            not: 'Kayıt esnasında girilen ödenen'
+                        });
+                    }
+                });
+            });
+
+            gridDiv.innerHTML = `
+                <div class="pos-hero-item">
+                    <div class="pos-hero-lbl">💵 Nakit</div>
+                    <div class="pos-hero-val" style="color:#6ee7b7;">${nakit.toLocaleString('tr-TR', { maximumFractionDigits: 2 })} ₺</div>
+                </div>
+                <div class="pos-hero-item">
+                    <div class="pos-hero-lbl">🏦 Havale / EFT</div>
+                    <div class="pos-hero-val" style="color:#93c5fd;">${havale.toLocaleString('tr-TR', { maximumFractionDigits: 2 })} ₺</div>
+                </div>
+                <div class="pos-hero-item">
+                    <div class="pos-hero-lbl">💳 Kredi Kartı</div>
+                    <div class="pos-hero-val" style="color:#fcd34d;">${kart.toLocaleString('tr-TR', { maximumFractionDigits: 2 })} ₺</div>
+                </div>
+            `;
+
+            let genelTahsilat = nakit + havale + kart + ilkKayitKapora;
+            if (ekDiv) {
+                ekDiv.innerHTML = ilkKayitKapora > 0.01
+                    ? `İlk Kayıt Kaporası: <b style="color:#cbd5e1;">${ilkKayitKapora.toLocaleString('tr-TR')} ₺</b> • Toplam Tahsilat: <b style="color:#6ee7b7;">${genelTahsilat.toLocaleString('tr-TR')} ₺</b>`
+                    : `Toplam Kurban Tahsilatı: <b style="color:#6ee7b7;">${genelTahsilat.toLocaleString('tr-TR')} ₺</b>`;
+            }
+
+            if (listDiv) {
+                let filtreli = hareketler.filter(x => aktifKurbOdemeFiltre === 'tumu' || x.turKodu === aktifKurbOdemeFiltre);
+                if (filtreli.length === 0) {
+                    listDiv.innerHTML = '<div style="color:#94a3b8; text-align:center; padding:8px;">Bu kanalda henüz ödeme kaydı bulunmuyor.</div>';
+                } else {
+                    listDiv.innerHTML = filtreli.map(x => `
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:7px 0; border-bottom:1px solid var(--border-subtle);">
+                            <div>
+                                <b>${x.musteri}</b> <span style="color:#94a3b8;">• ${x.hayvan}</span><br>
+                                <small style="color:#94a3b8;">${x.tarih} • ${x.kanal}${x.not ? ' • ' + x.not : ''}</small>
+                            </div>
+                            <b style="color:#6ee7b7; white-space:nowrap;">${x.tutar.toLocaleString('tr-TR')} ₺</b>
+                        </div>
+                    `).join('');
+                }
+            }
         }
 
         function kurbMaliyetTutarHesapla() {
