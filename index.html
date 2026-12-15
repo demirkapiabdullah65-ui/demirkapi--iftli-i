@@ -4973,10 +4973,22 @@
                 <div id="screen-ozemyem" class="hidden">
                     <button class="btn-back" onclick="goHome()">⬅️ Ana Menüye Dön</button>
                     <div class="section-title">🌾 Özlem Yem Bayilik &amp; Bakiye Takibi</div>
-                    <div class="card" id="ozem-bakiye-karti" style="background: var(--kpi-gold); border-color: rgba(251, 191, 36, 0.4); color: white; margin-bottom: 14px; padding: 15px; border-radius: 12px;">
-                        <div style="font-size:12px; color:#fde68a;">Özlem Yem Güncel Cari Bakiye</div>
-                        <div id="ozem-bakiye-tutar" style="font-size:24px; font-weight:800; margin:4px 0;">0.00 ₺</div>
-                        <div style="font-size:11.5px; color:#e2e8f0;">(Toplam Yem Alım Tutarları - Özlem Yeme Yollanan Paralar)</div>
+                    <div class="card" id="ozem-bakiye-karti" style="background: linear-gradient(135deg, rgba(120, 53, 15, 0.9) 0%, rgba(30, 41, 59, 0.96) 100%); border: 1px solid rgba(251, 191, 36, 0.45); color: white; margin-bottom: 14px; padding: 16px; border-radius: 14px; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                            <span style="font-size:12px; font-weight:700; letter-spacing:0.2px; color:#fde68a;">Özlem Yem Güncel Cari Bakiye</span>
+                            <span id="ozem-bakiye-rozet" style="font-size:11px; font-weight:800; padding:3px 9px; border-radius:999px; background:rgba(251, 191, 36, 0.18); border:1px solid rgba(251, 191, 36, 0.35); color:#fde68a;">Güncel Borç</span>
+                        </div>
+                        <div id="ozem-bakiye-tutar" style="font-size:30px; font-weight:900; margin:8px 0 12px 0; letter-spacing:-0.5px; font-variant-numeric:tabular-nums; color:#ffffff;">0,00 ₺</div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; padding-top:10px; border-top:1px solid rgba(255, 255, 255, 0.12);">
+                            <div style="background:rgba(15, 23, 42, 0.45); border:1px solid rgba(255, 255, 255, 0.08); border-radius:9px; padding:8px 10px;">
+                                <div style="font-size:10.5px; color:#cbd5e1;">📦 Toplam Yem Alımı</div>
+                                <div id="ozem-ozet-alim" style="font-size:13.5px; font-weight:800; color:#fca5a5; margin-top:2px; font-variant-numeric:tabular-nums;">0,00 ₺</div>
+                            </div>
+                            <div style="background:rgba(15, 23, 42, 0.45); border:1px solid rgba(255, 255, 255, 0.08); border-radius:9px; padding:8px 10px;">
+                                <div style="font-size:10.5px; color:#cbd5e1;">💸 Yollanan Ödemeler</div>
+                                <div id="ozem-ozet-odeme" style="font-size:13.5px; font-weight:800; color:#6ee7b7; margin-top:2px; font-variant-numeric:tabular-nums;">0,00 ₺</div>
+                            </div>
+                        </div>
                     </div>
                     <div class="card">
                         <h3 style="margin-top:0; color:var(--accent-text); font-size:15px;">Yem Sevkiyatı / Ödeme Bildirimi</h3>
@@ -7210,7 +7222,7 @@
                 let fiyat = Number(satir.querySelector('.ozem-fiyat-input').value || 0);
                 genelToplam += (adet * fiyat);
             });
-            document.getElementById('ozem-genel-toplam').innerText = `Toplam Yem Tutarı: ${genelToplam.toFixed(2)} ₺`;
+            document.getElementById('ozem-genel-toplam').innerText = `Toplam Yem Tutarı: ${genelToplam.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ₺`;
         }
 
         function ozemTipDegisti() {
@@ -7263,39 +7275,87 @@
         function ozemYemleriGoster() {
             let div = document.getElementById('ozem-listesi');
             let bakiyeEl = document.getElementById('ozem-bakiye-tutar');
+            let alimEl = document.getElementById('ozem-ozet-alim');
+            let odemeEl = document.getElementById('ozem-ozet-odeme');
+            let rozetEl = document.getElementById('ozem-bakiye-rozet');
+            const fmtTL = (n) => Number(n || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
             let toplamAlim = 0;
             let toplamOdeme = 0;
 
             if (!veritabani.ozemYemler || veritabani.ozemYemler.length === 0) {
-                div.innerHTML = "Özlem Yem kaydı bulunmuyor.";
-                bakiyeEl.innerText = "0.00 ₺";
+                div.innerHTML = '<div style="font-size:13px; color:#94a3b8; padding:6px 0;">Özlem Yem kaydı bulunmuyor.</div>';
+                bakiyeEl.innerText = "0,00 ₺";
+                if (alimEl) alimEl.innerText = "0,00 ₺";
+                if (odemeEl) odemeEl.innerText = "0,00 ₺";
+                if (rozetEl) rozetEl.innerText = "Bakiye Sıfır";
                 return;
             }
 
             let html = "";
             veritabani.ozemYemler.forEach(o => {
+                let tarihStr = String(o.tarih || '').replace('T', ' ');
                 if (o.islemTipi === 'YemGelis') {
-                    toplamAlim += Number(o.genelToplam || o.toplam || 0);
-                    let kalemBilgi = o.sepet ? o.sepet.map(k => `${k.urun} (${k.adet} Çuval x ${k.fiyat}₺)`).join('<br>') : `${o.urun || 'Yem'} (${o.adet || 0} Çuval)`;
-                    html += `<div style="padding:10px 0; border-bottom:1px solid var(--border-subtle); font-size:12.5px;">
-                        <span style="background:rgba(245,158,11,0.18); color:#fcd34d; padding:2px 6px; border-radius:4px; font-weight:bold;">Yem Gelişi</span> • <span style="color:#94a3b8;">${(o.tarih || '').replace('T', ' ')}</span><br>
-                        <b>Plaka:</b> ${o.plaka || '-'}<br>
-                        ${kalemBilgi}<br>
-                        <b>Toplam Yem Tutarı:</b> <span style="color:#fca5a5;">+${Number(o.genelToplam || o.toplam || 0).toFixed(2)} ₺</span><br>
-                        <small style="color:#94a3b8;">Not: ${o.not || '-'}</small>
+                    let tutar = Number(o.genelToplam || o.toplam || 0);
+                    toplamAlim += tutar;
+                    let kalemSatirlari = o.sepet
+                        ? o.sepet.map(k => {
+                            let sTutar = Number(k.adet || 0) * Number(k.fiyat || 0);
+                            return `<div style="display:flex; justify-content:space-between; gap:8px; font-size:12px; color:#cbd5e1; padding:3px 0;">
+                                <span>• ${k.urun} <span style="color:#94a3b8;">(${k.adet} × ${Number(k.fiyat || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ₺)</span></span>
+                                <span style="font-weight:700; color:#e2e8f0; white-space:nowrap; font-variant-numeric:tabular-nums;">${fmtTL(sTutar)}</span>
+                            </div>`;
+                        }).join('')
+                        : `<div style="font-size:12px; color:#cbd5e1;">• ${o.urun || 'Yem'} (${o.adet || 0} Çuval)</div>`;
+
+                    html += `<div style="background:#0d121d; border:1px solid rgba(251, 191, 36, 0.25); border-radius:10px; padding:11px 12px; margin-bottom:8px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+                            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                <span style="background:rgba(245,158,11,0.18); color:#fcd34d; padding:2px 8px; border-radius:6px; font-size:11px; font-weight:800;">🚚 Yem Gelişi</span>
+                                ${o.plaka ? `<span style="background:rgba(148,163,184,0.14); color:#e2e8f0; padding:2px 7px; border-radius:6px; font-size:11px; font-weight:700;">${o.plaka}</span>` : ''}
+                            </div>
+                            <span style="font-size:11px; color:#94a3b8;">${tarihStr}</span>
+                        </div>
+                        <div style="background:#111724; border-radius:8px; padding:6px 9px; margin-bottom:6px;">${kalemSatirlari}</div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:12px;">
+                            <span style="color:#94a3b8;">${o.not ? '📝 ' + o.not : ''}</span>
+                            <span style="font-size:13.5px; font-weight:800; color:#fca5a5; font-variant-numeric:tabular-nums; white-space:nowrap;">+${fmtTL(tutar)}</span>
+                        </div>
                     </div>`;
                 } else {
-                    toplamOdeme += Number(o.odenen || 0);
-                    html += `<div style="padding:10px 0; border-bottom:1px solid var(--border-subtle); font-size:12.5px;">
-                        <span style="background:var(--accent-tint); color:var(--accent-text); padding:2px 6px; border-radius:4px; font-weight:bold;">Ödeme Yollanmış</span> • <span style="color:#94a3b8;">${(o.tarih || '').replace('T', ' ')}</span><br>
-                        <b>Yollanan Tutar:</b> <span style="color:var(--accent-text);">-${Number(o.odenen || 0).toFixed(2)} ₺</span><br>
-                        <small style="color:#94a3b8;">Not: ${o.not || '-'}</small>
+                    let odenen = Number(o.odenen || 0);
+                    toplamOdeme += odenen;
+                    html += `<div style="background:#0d121d; border:1px solid var(--accent-border); border-radius:10px; padding:11px 12px; margin-bottom:8px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                            <span style="background:var(--accent-tint); color:var(--accent-text); padding:2px 8px; border-radius:6px; font-size:11px; font-weight:800;">💸 Ödeme Yollanmış</span>
+                            <span style="font-size:11px; color:#94a3b8;">${tarihStr}</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:7px; font-size:12px;">
+                            <span style="color:#94a3b8;">${o.not ? '📝 ' + o.not : 'Özlem Yeme ödeme'}</span>
+                            <span style="font-size:14px; font-weight:800; color:#6ee7b7; font-variant-numeric:tabular-nums; white-space:nowrap;">-${fmtTL(odenen)}</span>
+                        </div>
                     </div>`;
                 }
             });
 
             let netBakiye = toplamAlim - toplamOdeme;
-            bakiyeEl.innerText = `${netBakiye.toFixed(2)} ₺`;
+            bakiyeEl.innerText = fmtTL(netBakiye);
+            if (alimEl) alimEl.innerText = fmtTL(toplamAlim);
+            if (odemeEl) odemeEl.innerText = fmtTL(toplamOdeme);
+            if (rozetEl) {
+                if (netBakiye > 0.01) {
+                    rozetEl.innerText = "Güncel Borç";
+                    rozetEl.style.color = "#fde68a";
+                    rozetEl.style.background = "rgba(251, 191, 36, 0.18)";
+                } else if (netBakiye < -0.01) {
+                    rozetEl.innerText = "Alacaklıyız";
+                    rozetEl.style.color = "#6ee7b7";
+                    rozetEl.style.background = "rgba(16, 185, 129, 0.2)";
+                } else {
+                    rozetEl.innerText = "Bakiye Sıfır";
+                    rozetEl.style.color = "#cbd5e1";
+                    rozetEl.style.background = "rgba(148, 163, 184, 0.18)";
+                }
+            }
             div.innerHTML = html;
         }
 
