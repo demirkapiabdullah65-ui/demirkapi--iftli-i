@@ -2028,6 +2028,25 @@
                 padding: 8mm !important;
                 box-shadow: none !important;
             }
+            body.kurban-etiket-yazdir-modu #fis-alani, body.kurban-etiket-yazdir-modu #fis-alani *,
+            body.kurban-etiket-yazdir-modu #kurban-a4-alani, body.kurban-etiket-yazdir-modu #kurban-a4-alani * {
+                visibility: hidden !important;
+            }
+            body.kurban-etiket-yazdir-modu #kurb-etiket-alani, body.kurban-etiket-yazdir-modu #kurb-etiket-alani * {
+                visibility: visible !important;
+                color: #000000 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            body.kurban-etiket-yazdir-modu #kurb-etiket-alani {
+                position: absolute !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+                border: none !important;
+                padding: 6mm !important;
+                box-shadow: none !important;
+            }
             #fis-alani, #fis-alani * {
                 visibility: visible !important;
                 color: #000000 !important;
@@ -2950,6 +2969,77 @@
             </div>
             <button type="button" class="btn-green" style="margin-top:0; margin-bottom:10px;" onclick="kurbOdemeKaydet()">✅ Ödemeyi Kaydet &amp; Borçtan Düş</button>
             <div id="ko-gecmis" style="font-size:11.5px; color:#cbd5e1;"></div>
+        </div>
+    </div>
+
+    <!-- KURBANLIK KESİM SIRASI CANLI WHATSAPP BİLDİRİM MODALI -->
+    <div id="kurb-kesim-bildirim-modal" class="belge-modal-overlay hidden" onclick="this.classList.add('hidden')">
+        <div class="belge-modal-icerik" style="text-align:left; max-width:500px;" onclick="event.stopPropagation()">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <b style="font-size:15px; color:#6ee7b7;">🔔 Kesim Sırası &amp; Canlı WhatsApp Bildirimi</b>
+                <button type="button" class="btn-danger" onclick="document.getElementById('kurb-kesim-bildirim-modal').classList.add('hidden')">Kapat ✖</button>
+            </div>
+            <div class="form-group">
+                <label>Hayvan Seçin</label>
+                <select id="kkb-hayvan-sec" onchange="kurbKesimHayvanDegisti()"></select>
+            </div>
+            <div class="form-group">
+                <label>Kesim Durumu (Seçince Kaydedilir)</label>
+                <div id="kkb-durum-butonlari" style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+                    <button type="button" class="filtre-chip" data-kd="bekliyor" onclick="kurbKesimDurumSec('bekliyor')">⏳ Bekliyor</button>
+                    <button type="button" class="filtre-chip" data-kd="sirada" onclick="kurbKesimDurumSec('sirada')">🔔 Sıra Yaklaştı / Alınıyor</button>
+                    <button type="button" class="filtre-chip" data-kd="kesildi" onclick="kurbKesimDurumSec('kesildi')">🔪 Kesildi &amp; Paylanıyor</button>
+                    <button type="button" class="filtre-chip" data-kd="hazir" onclick="kurbKesimDurumSec('hazir')">✅ Paylar Hazır (Teslim)</button>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Ek Not / Teslimat Bilgisi (Opsiyonel)</label>
+                <input type="text" id="kkb-ek-not" placeholder="Örn: 15 dk içinde kesimhanede olun / 2 Nolu masa" oninput="kurbKesimOnizlemeGuncelle()">
+            </div>
+            <div class="form-group">
+                <label>Gönderilecek WhatsApp Mesajı (Önizleme)</label>
+                <textarea id="kkb-mesaj-onizleme" rows="4" style="font-size:12px; line-height:1.45;"></textarea>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span style="font-size:12px; font-weight:800; color:#fde68a;">👥 Hissedarlara Tek Dokunuşla Gönder</span>
+                <button type="button" class="btn-secondary" style="padding:4px 9px; font-size:11px;" onclick="kurbKesimTopluKopyala()">📋 Mesajı Kopyala</button>
+            </div>
+            <div id="kkb-hissedar-listesi" style="max-height:260px; overflow-y:auto;"></div>
+        </div>
+    </div>
+
+    <!-- KURBANLIK ET POŞETİ / KOLİ ETİKETİ YAZDIRMA MODALI -->
+    <div id="kurb-etiket-modal" class="belge-modal-overlay hidden" onclick="this.classList.add('hidden')">
+        <div class="belge-modal-icerik" style="text-align:left; max-width:740px;" onclick="event.stopPropagation()">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <b style="font-size:15px; color:#6ee7b7;">🏷️ Et Poşeti / Koli Etiketi Yazdır</b>
+                <button type="button" class="btn-danger" onclick="document.getElementById('kurb-etiket-modal').classList.add('hidden')">Kapat ✖</button>
+            </div>
+            <div class="gecmis-filtre-grid" style="margin-bottom:8px;">
+                <div class="form-group" style="margin-bottom:0;">
+                    <label>Hayvan Seçimi</label>
+                    <select id="ke-hayvan-sec" onchange="kurbEtiketCiz()"></select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label>Kişi Başı Poşet / Koli Sayısı</label>
+                    <select id="ke-poset-sayi" onchange="kurbEtiketCiz()">
+                        <option value="1">1 Etiket / Hisse</option>
+                        <option value="2">2 Etiket / Hisse (Poşet 1-2)</option>
+                        <option value="3">3 Etiket / Hisse (Poşet 1-3)</option>
+                        <option value="4">4 Etiket / Hisse (Poşet 1-4)</option>
+                    </select>
+                </div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                <label style="margin:0; font-size:12px; display:flex; align-items:center; gap:6px; cursor:pointer; color:#cbd5e1;">
+                    <input type="checkbox" id="ke-sadece-dolu" checked onchange="kurbEtiketCiz()" style="width:auto;"> Sadece ismi yazılmış hissedarları göster
+                </label>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button type="button" class="btn-secondary" style="background:#059669; color:#fff; font-weight:700;" onclick="kurbEtiketYazdir()">🖨️ A4 Etiket Yazdır</button>
+                    <button type="button" class="btn-secondary" style="background:#1d4ed8; color:#fff; font-weight:700;" onclick="kurbEtiketPdfIndir()">📄 PDF İndir</button>
+                </div>
+            </div>
+            <div id="kurb-etiket-alani" style="background:#ffffff; color:#0f172a; padding:12px; border-radius:10px; max-height:62vh; overflow-y:auto;"></div>
         </div>
     </div>
 
@@ -4665,8 +4755,10 @@
                         <span>🐂 Kurbanlık Dana &amp; Hisse Takibi</span>
                         <div style="display:flex; gap:6px; flex-wrap:wrap;">
                             <button type="button" class="btn-secondary" style="background:#f59e0b; color:#0f172a; font-weight:800; border-color:#fbbf24;" onclick="kurbOdemeModalAc()">💵 Ödeme Al / Düş</button>
+                            <button type="button" class="btn-secondary" style="background:#10b981; color:#052e16; font-weight:800; border-color:#34d399;" onclick="kurbKesimBildirimAc()">📲 Kesim Sırası Bildir</button>
                             <button type="button" class="btn-secondary" style="background:#1d4ed8; color:#fff;" onclick="kurbanA4OnizleAc('fiyatli')">💰 A4 Fiyatlı Liste</button>
                             <button type="button" class="btn-secondary" style="background:#059669; color:#fff;" onclick="kurbanA4OnizleAc('hoca')">🕌 A4 Hoca Listesi (Fiyatsız)</button>
+                            <button type="button" class="btn-secondary" style="background:#7c3aed; color:#fff; border-color:#a78bfa; font-weight:700;" onclick="kurbEtiketModalAc()">🏷️ Poşet Etiketi</button>
                         </div>
                     </div>
 
@@ -9051,6 +9143,13 @@
                     : (dolu >= toplamHisse
                         ? `<span style="background:rgba(16,185,129,0.2); color:#6ee7b7; border:1px solid rgba(52,211,153,0.4); padding:2px 8px; border-radius:6px; font-size:11px; font-weight:700;">✅ ${dolu}/${toplamHisse} Dolu</span>`
                         : `<span style="background:rgba(245,158,11,0.2); color:#fcd34d; border:1px solid rgba(251,191,36,0.4); padding:2px 8px; border-radius:6px; font-size:11px; font-weight:700;">⏳ ${dolu}/${toplamHisse} (${toplamHisse - dolu} Boş)</span>`);
+                let kesimMap = {
+                    sirada: { yazi: '🔔 Kesime Alınıyor', bg: 'rgba(245,158,11,0.22)', clr: '#fde68a', brd: 'rgba(251,191,36,0.45)' },
+                    kesildi: { yazi: '🔪 Kesildi & Paylanıyor', bg: 'rgba(59,130,246,0.22)', clr: '#93c5fd', brd: 'rgba(96,165,250,0.45)' },
+                    hazir: { yazi: '✅ Paylar Hazır', bg: 'rgba(16,185,129,0.25)', clr: '#6ee7b7', brd: 'rgba(52,211,153,0.5)' }
+                };
+                let kdObj = kesimMap[k.kesimDurum];
+                let kesimDurumRozet = kdObj ? `<span style="background:${kdObj.bg}; color:${kdObj.clr}; border:1px solid ${kdObj.brd}; padding:2px 8px; border-radius:6px; font-size:10.5px; font-weight:800;">${kdObj.yazi}</span>` : '';
 
                 let isimSatirlari = hisseler.map((h, idx) => {
                     let adYazi = (h.ad || '').trim() ? `<b>${h.ad}</b>` : `<span style="color:#fbbf24; font-style:italic;">(Boş Hisse)</span>`;
@@ -9070,7 +9169,10 @@
                                 <b style="font-size:14.5px; color:#f8fafc;">${k.ad}</b>
                                 ${k.kesim ? `<div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">🕒 ${k.kesim} ${k.kilo ? '• ⚖️ ' + k.kilo : ''}</div>` : (k.kilo ? `<div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">⚖️ ${k.kilo}</div>` : '')}
                             </div>
-                            ${durumRozet}
+                            <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+                                ${durumRozet}
+                                ${kesimDurumRozet}
+                            </div>
                         </div>
                         <div style="margin-bottom:8px;">${isimSatirlari}</div>
                         <div style="display:flex; justify-content:space-between; font-size:12px; background:rgba(30,41,59,0.5); padding:7px 10px; border-radius:8px; margin-bottom:8px;">
@@ -9082,7 +9184,9 @@
                             ${!tamMi && dolu < toplamHisse ? `<button type="button" class="btn-secondary" style="flex:1; background:#059669; color:#fff; border-color:#10b981; font-weight:700;" onclick="kurbHizliHisseAc('${k.id}')">➕ Kişi Ekle (${toplamHisse - dolu} Boş)</button>` : ''}
                             ${kalan > 0.01 ? `<button type="button" class="btn-secondary" style="background:#d97706; color:#fff; border-color:#f59e0b; font-weight:700;" onclick="kurbOdemeModalAc('${k.id}')">💵 Ödeme Al</button>` : ''}
                             <button type="button" class="btn-secondary" style="flex:1;" onclick="kurbanDuzenleAc('${k.id}')">✏️ Düzenle</button>
+                            <button type="button" class="btn-secondary" style="background:#065f46; color:#fff; border-color:#10b981; font-weight:700;" onclick="kurbKesimBildirimAc('${k.id}')">📲 Kesim Bildir</button>
                             <button type="button" class="btn-secondary" style="background:#1d4ed8; color:#fff;" onclick="kurbanA4OnizleAc('fiyatli', '${k.id}')">🖨️ A4</button>
+                            <button type="button" class="btn-secondary" style="background:#6d28d9; color:#fff;" onclick="kurbEtiketModalAc('${k.id}')">🏷️ Etiket</button>
                             <button type="button" class="btn-danger yonetici-ozel" onclick="kurbanSil('${k.id}')">🗑️</button>
                         </div>
                     </div>
@@ -9298,6 +9402,254 @@
                 `;
             });
             listeDiv.innerHTML = html;
+        }
+
+        let aktifKesimBildirimId = null;
+
+        function kurbKesimBildirimAc(kurbanId = null) {
+            let liste = veritabani.kurbanliklar || [];
+            if (liste.length === 0) return alert('Henüz kayıtlı kurbanlık hayvan yok.');
+            let sel = document.getElementById('kkb-hayvan-sec');
+            if (!sel) return;
+            sel.innerHTML = liste.map(k => {
+                let etiket = k.kesim ? `${k.ad} (${k.kesim})` : k.ad;
+                return `<option value="${k.id}">${etiket}</option>`;
+            }).join('');
+            if (kurbanId && liste.some(k => k.id === kurbanId)) sel.value = kurbanId;
+            else sel.value = liste[0].id;
+            document.getElementById('kkb-ek-not').value = '';
+            kurbKesimHayvanDegisti();
+            document.getElementById('kurb-kesim-bildirim-modal').classList.remove('hidden');
+        }
+
+        function kurbKesimHayvanDegisti() {
+            let sel = document.getElementById('kkb-hayvan-sec');
+            if (!sel) return;
+            aktifKesimBildirimId = sel.value;
+            let k = (veritabani.kurbanliklar || []).find(x => x.id === aktifKesimBildirimId);
+            if (!k) return;
+            let durum = k.kesimDurum || 'bekliyor';
+            document.querySelectorAll('#kkb-durum-butonlari .filtre-chip').forEach(b => {
+                b.classList.toggle('active', b.dataset.kd === durum);
+            });
+            kurbKesimOnizlemeGuncelle();
+            kurbKesimHissedarlariCiz();
+        }
+
+        function kurbKesimDurumSec(durum) {
+            let k = (veritabani.kurbanliklar || []).find(x => x.id === aktifKesimBildirimId);
+            if (!k) return;
+            k.kesimDurum = durum;
+            verileriKaydet();
+            kurbanlariGoster();
+            document.querySelectorAll('#kkb-durum-butonlari .filtre-chip').forEach(b => {
+                b.classList.toggle('active', b.dataset.kd === durum);
+            });
+            kurbKesimOnizlemeGuncelle();
+            kurbKesimHissedarlariCiz();
+        }
+
+        function kurbKesimMesajOlustur(k, hissedarAd = 'Hissedarımız', durum = null, ekNot = '') {
+            let ayar = veritabani.ayarlar || varsayilanAyarlar();
+            let d = durum || k.kesimDurum || 'bekliyor';
+            let durumMetni = {
+                bekliyor: 'Kurbanlık hayvanınız kesim sırasını beklemektedir. Sıra yaklaştığında tekrar bilgi vereceğiz.',
+                sirada: '🔔 *Kurbanlık hayvanınızın kesim sırası yaklaştı / kesime alınıyor!*',
+                kesildi: '🔪 *Kurbanlık hayvanınız kesilmiştir.* Şu an parçalama ve hisse paylama işlemi yapılmaktadır.',
+                hazir: '✅ *Kurbanlık hisse paylarınız hazırlanmıştır!* Gelip teslim alabilirsiniz.'
+            }[d] || '';
+            let siraSatiri = k.kesim ? `\n🕒 *Kesim Bilgisi:* ${k.kesim}` : '';
+            let notSatiri = ekNot ? `\n📝 *Not:* ${ekNot}` : '';
+            return `🐂 *${ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ'} - KURBAN KESİM BİLGİLENDİRME*\n\nSayın *${hissedarAd}*,\n*Hayvan:* ${k.ad}${siraSatiri}\n\n${durumMetni}${notSatiri}\n\nAllah kabul etsin, hayırlı bayramlar dileriz.`;
+        }
+
+        function kurbKesimOnizlemeGuncelle() {
+            let k = (veritabani.kurbanliklar || []).find(x => x.id === aktifKesimBildirimId);
+            let txt = document.getElementById('kkb-mesaj-onizleme');
+            if (!k || !txt) return;
+            let ekNot = (document.getElementById('kkb-ek-not')?.value || '').trim();
+            txt.value = kurbKesimMesajOlustur(k, '[Hissedar Adı]', k.kesimDurum || 'bekliyor', ekNot);
+        }
+
+        function kurbKesimHissedarlariCiz() {
+            let div = document.getElementById('kkb-hissedar-listesi');
+            let k = (veritabani.kurbanliklar || []).find(x => x.id === aktifKesimBildirimId);
+            if (!div || !k) return;
+            let hisseler = diziyeCevir(k.hisseler);
+            let durum = k.kesimDurum || 'bekliyor';
+            let gecmis = k.bildirimGecmisi || {};
+
+            let doluSatirlar = hisseler.map((h, idx) => ({ h, idx })).filter(x => (x.h.ad || '').trim() !== '');
+            if (doluSatirlar.length === 0) {
+                div.innerHTML = '<div style="font-size:12px; color:#94a3b8; padding:8px 0;">Bu hayvana henüz hissedar adı girilmemiş.</div>';
+                return;
+            }
+
+            div.innerHTML = doluSatirlar.map(({ h, idx }) => {
+                let ad = (h.ad || '').trim();
+                let kart = (veritabani.cariKartlar || {})[ad] || {};
+                let tel = String(h.tel || kart.tel || kart.telefon || '').trim();
+                let gonderildiMi = gecmis[idx] === durum;
+                return `
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; background:#0d121d; border:1px solid ${gonderildiMi ? 'rgba(16,185,129,0.45)' : 'var(--border-subtle)'}; border-radius:9px; padding:8px 10px; margin-bottom:6px;">
+                        <div>
+                            <div style="font-size:12.5px; font-weight:800; color:#f8fafc;">${idx + 1}. ${ad} ${gonderildiMi ? '<span style="font-size:10.5px; color:#6ee7b7;">✔ Gönderildi</span>' : ''}</div>
+                            <div style="font-size:11px; color:#94a3b8;">${tel ? '📱 ' + tel : '⚠️ Telefon kayıtlı değil'} ${h.vekalet ? '• ✔ Vekalet' : ''}</div>
+                        </div>
+                        <div style="display:flex; gap:5px; align-items:center;">
+                            ${!tel ? `<button type="button" class="btn-secondary" style="padding:5px 8px; font-size:11px;" onclick="kurbKesimHissedarTelKaydet(${idx})">📱 Tel Ekle</button>` : ''}
+                            <button type="button" class="btn-green" style="margin-top:0; width:auto; padding:6px 11px; font-size:11.5px;" onclick="kurbKesimHissedarWpGonder(${idx})">📲 WP Gönder</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function kurbKesimHissedarTelKaydet(idx) {
+            let k = (veritabani.kurbanliklar || []).find(x => x.id === aktifKesimBildirimId);
+            if (!k) return;
+            let hisseler = diziyeCevir(k.hisseler);
+            let h = hisseler[idx];
+            if (!h) return;
+            let yeniTel = prompt(`${h.ad} için telefon numarası (05XX...):`, h.tel || '');
+            if (yeniTel === null) return;
+            h.tel = yeniTel.trim();
+            k.hisseler = hisseler;
+            verileriKaydet();
+            kurbKesimHissedarlariCiz();
+        }
+
+        function kurbKesimHissedarWpGonder(idx) {
+            let k = (veritabani.kurbanliklar || []).find(x => x.id === aktifKesimBildirimId);
+            if (!k) return;
+            let hisseler = diziyeCevir(k.hisseler);
+            let h = hisseler[idx];
+            if (!h) return;
+            let ad = (h.ad || 'Hissedarımız').trim();
+            let kart = (veritabani.cariKartlar || {})[ad] || {};
+            let temizTel = String(h.tel || kart.tel || kart.telefon || '').replace(/\D/g, '');
+            if (temizTel.startsWith('0')) temizTel = '9' + temizTel;
+            else if (temizTel.length === 10) temizTel = '90' + temizTel;
+
+            let sablon = document.getElementById('kkb-mesaj-onizleme')?.value || '';
+            let mesaj = sablon.includes('[Hissedar Adı]')
+                ? sablon.replace(/\[Hissedar Adı\]/g, ad)
+                : kurbKesimMesajOlustur(k, ad, k.kesimDurum || 'bekliyor', (document.getElementById('kkb-ek-not')?.value || '').trim());
+
+            if (!k.bildirimGecmisi || typeof k.bildirimGecmisi !== 'object') k.bildirimGecmisi = {};
+            k.bildirimGecmisi[idx] = k.kesimDurum || 'bekliyor';
+            verileriKaydet();
+            kurbKesimHissedarlariCiz();
+
+            let url = temizTel.length >= 11
+                ? `https://wa.me/${temizTel}?text=${encodeURIComponent(mesaj)}`
+                : `https://wa.me/?text=${encodeURIComponent(mesaj)}`;
+            window.open(url, '_blank');
+        }
+
+        function kurbKesimTopluKopyala() {
+            let k = (veritabani.kurbanliklar || []).find(x => x.id === aktifKesimBildirimId);
+            if (!k) return;
+            let sablon = document.getElementById('kkb-mesaj-onizleme')?.value || '';
+            let mesaj = sablon.replace(/\[Hissedar Adı\]/g, 'Değerli Hissedarlarımız');
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(mesaj).then(() => alert('📋 Mesaj panoya kopyalandı! WhatsApp grubuna yapıştırabilirsiniz.'));
+            } else {
+                prompt('Mesajı kopyalayın:', mesaj);
+            }
+        }
+
+        function kurbEtiketModalAc(kurbanId = null) {
+            let liste = veritabani.kurbanliklar || [];
+            if (liste.length === 0) return alert('Etiket basılacak kurbanlık kaydı bulunmuyor.');
+            let sel = document.getElementById('ke-hayvan-sec');
+            if (!sel) return;
+            let opts = `<option value="__TUMU__">Tüm Hayvanlar (${liste.length} Adet)</option>`;
+            opts += liste.map(k => `<option value="${k.id}">${k.ad}${k.kesim ? ' (' + k.kesim + ')' : ''}</option>`).join('');
+            sel.innerHTML = opts;
+            sel.value = (kurbanId && liste.some(k => k.id === kurbanId)) ? kurbanId : '__TUMU__';
+            kurbEtiketCiz();
+            document.getElementById('kurb-etiket-modal').classList.remove('hidden');
+        }
+
+        function kurbEtiketCiz() {
+            let alan = document.getElementById('kurb-etiket-alani');
+            if (!alan) return;
+            let secim = document.getElementById('ke-hayvan-sec')?.value || '__TUMU__';
+            let posetSayisi = Math.max(1, Number(document.getElementById('ke-poset-sayi')?.value || 1));
+            let sadeceDolu = document.getElementById('ke-sadece-dolu')?.checked !== false;
+            let ayar = veritabani.ayarlar || varsayilanAyarlar();
+
+            let tumListe = veritabani.kurbanliklar || [];
+            let liste = secim === '__TUMU__' ? tumListe : tumListe.filter(k => k.id === secim);
+
+            let etiketlerHtml = '';
+            let toplamEtiket = 0;
+
+            liste.forEach(k => {
+                let hisseler = diziyeCevir(k.hisseler);
+                let tamMi = k.tip === 'tam' || Number(k.hisseSayisi) === 1;
+
+                hisseler.forEach((h, idx) => {
+                    let ad = (h.ad || '').trim();
+                    if (sadeceDolu && !ad) return;
+                    let gorunenAd = ad || '(BOŞ HİSSE)';
+                    let hisseBaslik = tamMi ? 'TAM HAYVAN' : `${idx + 1}. HİSSE`;
+
+                    for (let p = 1; p <= posetSayisi; p++) {
+                        toplamEtiket++;
+                        let posetRozet = posetSayisi > 1 ? `<span style="background:#0f172a; color:#ffffff; padding:2px 7px; border-radius:4px; font-size:10.5px; font-weight:800;">POŞET ${p}/${posetSayisi}</span>` : '';
+                        etiketlerHtml += `
+                            <div style="border:2px dashed #334155; border-radius:8px; padding:10px 12px; background:#ffffff; page-break-inside:avoid; break-inside:avoid; display:flex; flex-direction:column; justify-content:space-between; min-height:92px;">
+                                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; border-bottom:1.5px solid #cbd5e1; padding-bottom:4px; margin-bottom:6px;">
+                                    <span style="font-size:11px; font-weight:800; color:#334155;">🐂 ${k.ad}</span>
+                                    <span style="font-size:10px; font-weight:700; color:#475569;">${k.kesim || (ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ')}</span>
+                                </div>
+                                <div style="font-size:15.5px; font-weight:900; color:#0f172a; letter-spacing:0.2px; line-height:1.25; margin:4px 0;">
+                                    ${hisseBaslik} • ${gorunenAd.toLocaleUpperCase('tr-TR')}
+                                </div>
+                                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:6px; font-size:10.5px; color:#334155;">
+                                    <span>${h.vekalet ? '✔ Vekalet Alındı' : ''}${k.not ? (h.vekalet ? ' • ' : '') + k.not : ''}</span>
+                                    ${posetRozet}
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+            });
+
+            if (toplamEtiket === 0) {
+                alan.innerHTML = '<div style="padding:20px; text-align:center; color:#475569; font-size:13px;">Yazdırılacak hissedar etiketi bulunamadı.</div>';
+                return;
+            }
+
+            alan.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; padding-bottom:4px; border-bottom:1px solid #cbd5e1; font-size:11px; color:#334155;">
+                    <b>${ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ'} — Et Poşeti / Koli Etiketleri</b>
+                    <span>Toplam ${toplamEtiket} Etiket (Kesip yapıştırabilirsiniz)</span>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                    ${etiketlerHtml}
+                </div>
+            `;
+        }
+
+        function kurbEtiketYazdir() {
+            document.body.classList.add('kurban-etiket-yazdir-modu');
+            window.print();
+            setTimeout(() => document.body.classList.remove('kurban-etiket-yazdir-modu'), 500);
+        }
+
+        function kurbEtiketPdfIndir() {
+            let el = document.getElementById('kurb-etiket-alani');
+            if (!el || typeof html2pdf === 'undefined') return kurbEtiketYazdir();
+            html2pdf().set({
+                margin: 6,
+                filename: 'Kurban_Poset_Etiketleri.pdf',
+                image: { type: 'jpeg', quality: 0.96 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            }).from(el).save();
         }
 
         function kurbanA4OnizleAc(mod = 'fiyatli', tekId = null) {
