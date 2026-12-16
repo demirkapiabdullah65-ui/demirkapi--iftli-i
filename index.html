@@ -2093,18 +2093,42 @@
                 grid-template-columns: 1fr !important;
                 gap: 5px !important;
             }
+            html:has(body.fis-yazdir-58), body.fis-yazdir-58 {
+                width: 58mm !important;
+                max-width: 58mm !important;
+                min-width: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            html:has(body.fis-yazdir-80), body.fis-yazdir-80 {
+                width: 80mm !important;
+                max-width: 80mm !important;
+                min-width: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            html:has(body.kurban-etiket-58mm), body.kurban-etiket-58mm {
+                width: 58mm !important;
+                max-width: 58mm !important;
+                min-width: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            body:not(.fatura-yazdir-modu):not(.kurban-yazdir-modu):not(.kurban-etiket-yazdir-modu) > *:not(#app-shell),
             body:not(.fatura-yazdir-modu):not(.kurban-yazdir-modu):not(.kurban-etiket-yazdir-modu) .header,
             body:not(.fatura-yazdir-modu):not(.kurban-yazdir-modu):not(.kurban-etiket-yazdir-modu) .top-subbar,
             body:not(.fatura-yazdir-modu):not(.kurban-yazdir-modu):not(.kurban-etiket-yazdir-modu) .bottom-nav,
             body:not(.fatura-yazdir-modu):not(.kurban-yazdir-modu):not(.kurban-etiket-yazdir-modu) .left-icon-rail,
             body:not(.fatura-yazdir-modu):not(.kurban-yazdir-modu):not(.kurban-etiket-yazdir-modu) .fab-ai-assistant,
             body:not(.fatura-yazdir-modu):not(.kurban-yazdir-modu):not(.kurban-etiket-yazdir-modu) #uyku-modu-ekrani,
+            body:not(.fatura-yazdir-modu):not(.kurban-yazdir-modu):not(.kurban-etiket-yazdir-modu) .container > *:not(#screen-fis),
             body:not(.fatura-yazdir-modu):not(.kurban-yazdir-modu):not(.kurban-etiket-yazdir-modu) #screen-fis .btn-back,
             body:not(.fatura-yazdir-modu):not(.kurban-yazdir-modu):not(.kurban-etiket-yazdir-modu) #screen-fis .section-title,
             body:not(.fatura-yazdir-modu):not(.kurban-yazdir-modu):not(.kurban-etiket-yazdir-modu) #screen-fis > .card:not(:has(#fis-alani)),
             body:not(.fatura-yazdir-modu):not(.kurban-yazdir-modu):not(.kurban-etiket-yazdir-modu) #screen-fis .card > *:not(#fis-alani) {
                 display: none !important;
             }
+            body:not(.fatura-yazdir-modu):not(.kurban-yazdir-modu):not(.kurban-etiket-yazdir-modu) #app-shell,
             body:not(.fatura-yazdir-modu):not(.kurban-yazdir-modu):not(.kurban-etiket-yazdir-modu) .workspace-layout,
             body:not(.fatura-yazdir-modu):not(.kurban-yazdir-modu):not(.kurban-etiket-yazdir-modu) .container,
             body:not(.fatura-yazdir-modu):not(.kurban-yazdir-modu):not(.kurban-etiket-yazdir-modu) #screen-fis,
@@ -2112,7 +2136,8 @@
                 display: block !important;
                 position: static !important;
                 width: 100% !important;
-                max-width: none !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
                 margin: 0 !important;
                 padding: 0 !important;
                 border: none !important;
@@ -2138,13 +2163,13 @@
                 background: #ffffff !important;
             }
             #fis-alani.termal-58 {
-                width: 58mm !important;
+                width: 100% !important;
                 max-width: 58mm !important;
                 padding: 2mm 1.5mm !important;
                 font-size: 13px !important;
             }
             #fis-alani.termal-80 {
-                width: 80mm !important;
+                width: 100% !important;
                 max-width: 80mm !important;
                 padding: 3mm 2mm !important;
                 font-size: 14px !important;
@@ -10011,9 +10036,23 @@
         }
 
         function kurbEtiketYazdir() {
+            let boyut = document.getElementById('ke-boyut')?.value || '58mm';
+            let eskiStil = document.getElementById('dinamik-fis-page-style');
+            if (eskiStil) eskiStil.remove();
+            if (boyut === '58mm') {
+                let stil = document.createElement('style');
+                stil.id = 'dinamik-fis-page-style';
+                stil.textContent = '@media print { @page { size: 58mm auto; margin: 0; } }';
+                document.head.appendChild(stil);
+                document.body.classList.add('kurban-etiket-58mm');
+            }
             document.body.classList.add('kurban-etiket-yazdir-modu');
             window.print();
-            setTimeout(() => document.body.classList.remove('kurban-etiket-yazdir-modu'), 500);
+            setTimeout(() => {
+                document.body.classList.remove('kurban-etiket-yazdir-modu', 'kurban-etiket-58mm');
+                let s = document.getElementById('dinamik-fis-page-style');
+                if (s) s.remove();
+            }, 600);
         }
 
         function kurbEtiketPdfIndir() {
@@ -15320,7 +15359,25 @@ Kalan emanet: ${yeniKalan} adet.`);
             if (!goruntulenenArsivFis) {
                 aktifFisiArsiveKaydet(false);
             }
+            let ayar = veritabani.ayarlar || varsayilanAyarlar();
+            let boyut = ayar.fisBoyut || 'termal-58';
+            let sinif = boyut === 'termal-80' ? 'fis-yazdir-80' : (boyut === 'a4' ? 'fis-yazdir-a4' : 'fis-yazdir-58');
+            let pageSize = boyut === 'termal-80' ? '80mm auto' : (boyut === 'a4' ? 'A4 portrait' : '58mm auto');
+
+            let eskiStil = document.getElementById('dinamik-fis-page-style');
+            if (eskiStil) eskiStil.remove();
+            let stil = document.createElement('style');
+            stil.id = 'dinamik-fis-page-style';
+            stil.textContent = `@media print { @page { size: ${pageSize}; margin: ${boyut === 'a4' ? '8mm' : '0'}; } }`;
+            document.head.appendChild(stil);
+
+            document.body.classList.add(sinif);
             window.print();
+            setTimeout(() => {
+                document.body.classList.remove(sinif);
+                let s = document.getElementById('dinamik-fis-page-style');
+                if (s) s.remove();
+            }, 600);
         }
 
         function fisWhatsAppPaylas() {
