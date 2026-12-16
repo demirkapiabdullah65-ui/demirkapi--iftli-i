@@ -2093,6 +2093,35 @@
                 grid-template-columns: 1fr !important;
                 gap: 5px !important;
             }
+            body:not(.fatura-yazdir-modu):not(.kurban-yazdir-modu):not(.kurban-etiket-yazdir-modu) .header,
+            body:not(.fatura-yazdir-modu):not(.kurban-yazdir-modu):not(.kurban-etiket-yazdir-modu) .top-subbar,
+            body:not(.fatura-yazdir-modu):not(.kurban-yazdir-modu):not(.kurban-etiket-yazdir-modu) .bottom-nav,
+            body:not(.fatura-yazdir-modu):not(.kurban-yazdir-modu):not(.kurban-etiket-yazdir-modu) .left-icon-rail,
+            body:not(.fatura-yazdir-modu):not(.kurban-yazdir-modu):not(.kurban-etiket-yazdir-modu) .fab-ai-assistant,
+            body:not(.fatura-yazdir-modu):not(.kurban-yazdir-modu):not(.kurban-etiket-yazdir-modu) #uyku-modu-ekrani,
+            body:not(.fatura-yazdir-modu):not(.kurban-yazdir-modu):not(.kurban-etiket-yazdir-modu) #screen-fis .btn-back,
+            body:not(.fatura-yazdir-modu):not(.kurban-yazdir-modu):not(.kurban-etiket-yazdir-modu) #screen-fis .section-title,
+            body:not(.fatura-yazdir-modu):not(.kurban-yazdir-modu):not(.kurban-etiket-yazdir-modu) #screen-fis > .card:not(:has(#fis-alani)),
+            body:not(.fatura-yazdir-modu):not(.kurban-yazdir-modu):not(.kurban-etiket-yazdir-modu) #screen-fis .card > *:not(#fis-alani) {
+                display: none !important;
+            }
+            body:not(.fatura-yazdir-modu):not(.kurban-yazdir-modu):not(.kurban-etiket-yazdir-modu) .workspace-layout,
+            body:not(.fatura-yazdir-modu):not(.kurban-yazdir-modu):not(.kurban-etiket-yazdir-modu) .container,
+            body:not(.fatura-yazdir-modu):not(.kurban-yazdir-modu):not(.kurban-etiket-yazdir-modu) #screen-fis,
+            body:not(.fatura-yazdir-modu):not(.kurban-yazdir-modu):not(.kurban-etiket-yazdir-modu) #screen-fis .card {
+                display: block !important;
+                position: static !important;
+                width: 100% !important;
+                max-width: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                border: none !important;
+                background: transparent !important;
+                box-shadow: none !important;
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
+                transform: none !important;
+            }
             #fis-alani, #fis-alani * {
                 visibility: visible !important;
                 color: #000000 !important;
@@ -2101,9 +2130,7 @@
                 print-color-adjust: exact !important;
             }
             #fis-alani {
-                position: absolute !important;
-                left: 0 !important;
-                top: 0 !important;
+                position: static !important;
                 margin: 0 !important;
                 border: none !important;
                 border-radius: 0 !important;
