@@ -2725,6 +2725,125 @@
             background: #f8fafc !important;
         }
 
+        /* =========================================================
+           MASAÜSTÜ / GENİŞ BİLGİSAYAR EKRANI DÜZENİ (>= 960px)
+           ========================================================= */
+        .rail-label { display: none; }
+
+        @media (min-width: 960px) {
+            body {
+                padding-bottom: 0 !important;
+            }
+            .bottom-nav {
+                display: none !important;
+            }
+            .header {
+                padding: 10px 22px;
+            }
+            .top-subbar {
+                padding: 7px 22px;
+            }
+            .workspace-layout {
+                max-width: 100%;
+                width: 100%;
+                margin: 0;
+                min-height: calc(100vh - 96px);
+            }
+            .left-icon-rail {
+                width: 222px;
+                padding: 14px 10px;
+                align-items: stretch;
+                gap: 4px;
+                position: sticky;
+                top: 94px;
+                height: calc(100vh - 94px);
+                overflow-y: auto;
+                background: rgba(11, 16, 27, 0.88);
+                backdrop-filter: blur(16px);
+                -webkit-backdrop-filter: blur(16px);
+                border-right: 1px solid rgba(148, 163, 184, 0.16);
+            }
+            .rail-btn {
+                width: 100%;
+                height: auto;
+                padding: 9px 12px;
+                justify-content: flex-start;
+                gap: 10px;
+                font-size: 13px;
+                font-weight: 700;
+                border-radius: 10px;
+                text-align: left;
+                color: #cbd5e1;
+            }
+            .rail-btn:hover {
+                background: rgba(30, 41, 59, 0.85);
+                color: #ffffff;
+                border-color: rgba(148, 163, 184, 0.22);
+            }
+            .rail-btn.active {
+                background: rgba(16, 185, 129, 0.16);
+                color: #6ee7b7;
+                border-color: rgba(16, 185, 129, 0.4);
+            }
+            .rail-icon {
+                font-size: 16px;
+                width: 20px;
+                text-align: center;
+                flex-shrink: 0;
+            }
+            .rail-label {
+                display: inline;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .container {
+                max-width: 100%;
+                padding: 20px 28px 34px;
+            }
+            .btn-back {
+                width: auto;
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 8px 16px;
+            }
+            .kpi-hero {
+                padding: 20px 24px;
+            }
+            .quick-actions-row {
+                grid-template-columns: repeat(5, minmax(0, 1fr));
+                gap: 12px;
+            }
+            .quick-action-btn {
+                padding: 12px 10px;
+            }
+            .menu-card {
+                padding: 16px 14px;
+            }
+            .fab-ai-assistant {
+                bottom: 24px;
+                right: 26px;
+            }
+        }
+
+        @media (min-width: 1220px) {
+            .menu-grid {
+                grid-template-columns: repeat(5, 1fr);
+                gap: 13px;
+            }
+        }
+
+        @media (min-width: 1560px) {
+            .menu-grid {
+                grid-template-columns: repeat(6, 1fr);
+                gap: 14px;
+            }
+            .container {
+                padding: 22px 34px 38px;
+            }
+        }
+
     </style>
 </head>
 <body>
@@ -3308,16 +3427,22 @@
     <!-- UYGULAMA ANA GÖVDESİ -->
     <div id="app-shell" class="hidden">
         <div class="workspace-layout">
-            <!-- Sol İnce İkon Şeridi -->
+            <!-- Masaüstü Yan Menü / Hızlı Erişim -->
             <aside class="left-icon-rail" aria-label="Hızlı Menü">
-                <button type="button" class="rail-btn active" title="Dashboard" onclick="goHome()">⊞</button>
-                <button type="button" class="rail-btn" title="Cari Hesap" onclick="openScreen('borc')">📒</button>
-                <button type="button" class="rail-btn" title="Müşteri Konumları & Kartlar" onclick="openScreen('musteriler')">📍</button>
-                <button type="button" class="rail-btn" title="Satış" onclick="openScreen('satis')">🛒</button>
-                <button type="button" class="rail-btn" title="Müşteri Borç & Sipariş Portalı" onclick="openScreen('siparis-portali')">🔗</button>
-                <button type="button" class="rail-btn" title="Çek / Senet" onclick="openScreen('cek-senet')">🧾</button>
-                <button type="button" class="rail-btn yonetici-ozel" title="Finans & Gün Sonu WP" onclick="openScreen('finans')">📈</button>
-                <button type="button" class="rail-btn" title="Ayarlar" onclick="openScreen('ayarlar')">⚙️</button>
+                <button type="button" class="rail-btn active" title="Dashboard" onclick="goHome()"><span class="rail-icon">⊞</span><span class="rail-label">Dashboard</span></button>
+                <button type="button" class="rail-btn" title="Yeni Satış" onclick="openScreen('satis')"><span class="rail-icon">🛒</span><span class="rail-label">Yeni Satış</span></button>
+                <button type="button" class="rail-btn" title="Hızlı Satış" onclick="openScreen('hizli-satis')"><span class="rail-icon">⚡</span><span class="rail-label">Hızlı Satış</span></button>
+                <button type="button" class="rail-btn" title="Borçlar / Cariler" onclick="openScreen('borc')"><span class="rail-icon">📒</span><span class="rail-label">Borçlar &amp; Cariler</span></button>
+                <button type="button" class="rail-btn" title="Emanet Teslimat" onclick="openScreen('emanet')"><span class="rail-icon">📦</span><span class="rail-label">Emanet Teslimat</span></button>
+                <button type="button" class="rail-btn" title="Kurbanlık & Hisse" onclick="openScreen('kurban')"><span class="rail-icon">🐂</span><span class="rail-label">Kurbanlık &amp; Hisse</span></button>
+                <button type="button" class="rail-btn" title="Özlem Yem" onclick="openScreen('ozemyem')"><span class="rail-icon">🌾</span><span class="rail-label">Özlem Yem</span></button>
+                <button type="button" class="rail-btn" title="Stok & Fiyat" onclick="openScreen('stok')"><span class="rail-icon">🏷️</span><span class="rail-label">Stok &amp; Fiyat</span></button>
+                <button type="button" class="rail-btn" title="Onay Bekleyenler" onclick="openScreen('onay')"><span class="rail-icon">⏳</span><span class="rail-label">Onay Bekleyenler</span></button>
+                <button type="button" class="rail-btn" title="Müşteri Konumları & Kartlar" onclick="openScreen('musteriler')"><span class="rail-icon">📍</span><span class="rail-label">Müşteri Konumları</span></button>
+                <button type="button" class="rail-btn" title="Müşteri Borç & Sipariş Portalı" onclick="openScreen('siparis-portali')"><span class="rail-icon">🔗</span><span class="rail-label">Müşteri Portalı</span></button>
+                <button type="button" class="rail-btn" title="Çek / Senet" onclick="openScreen('cek-senet')"><span class="rail-icon">🧾</span><span class="rail-label">Çek / Senet</span></button>
+                <button type="button" class="rail-btn yonetici-ozel" title="Finans & Gün Sonu WP" onclick="openScreen('finans')"><span class="rail-icon">📈</span><span class="rail-label">Finans &amp; Gün Sonu</span></button>
+                <button type="button" class="rail-btn" title="Ayarlar" onclick="openScreen('ayarlar')"><span class="rail-icon">⚙️</span><span class="rail-label">Ayarlar</span></button>
             </aside>
 
             <div class="container">
