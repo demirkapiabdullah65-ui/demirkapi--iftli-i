@@ -2827,6 +2827,57 @@
             }
         }
 
+        /* =========================================================
+           BİLGİSAYAR UYKU MODU / BÜYÜK LOGO EKRAN KORUYUCU
+           ========================================================= */
+        @keyframes uykuNefes {
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 28px rgba(16, 185, 129, 0.28)); }
+            50% { transform: scale(1.035); filter: drop-shadow(0 0 46px rgba(16, 185, 129, 0.52)); }
+        }
+        #uyku-modu-ekrani {
+            position: fixed;
+            inset: 0;
+            z-index: 9600;
+            background: radial-gradient(circle at 50% 42%, #0f1c2e 0%, #060a13 65%, #020409 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            text-align: center;
+            cursor: none;
+            user-select: none;
+            transition: opacity 0.35s ease;
+        }
+        #uyku-modu-ekrani.hidden {
+            display: none !important;
+        }
+        #uyku-logo-kutu {
+            animation: uykuNefes 5s ease-in-out infinite;
+            margin-bottom: 22px;
+        }
+        #uyku-logo-kutu img {
+            width: min(360px, 68vw);
+            max-height: 250px;
+            object-fit: contain;
+            border-radius: 22px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+        }
+        #uyku-logo-fallback {
+            width: 170px;
+            height: 170px;
+            border-radius: 34px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(14, 165, 233, 0.18));
+            border: 2px solid rgba(16, 185, 129, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 86px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
         @media (min-width: 1220px) {
             .menu-grid {
                 grid-template-columns: repeat(5, 1fr);
@@ -3211,6 +3262,17 @@
                 </div>
             </div>
             <div id="kurb-etiket-alani" style="background:#ffffff; color:#0f172a; padding:12px; border-radius:10px; max-height:62vh; overflow-y:auto;"></div>
+        </div>
+    </div>
+
+    <!-- BİLGİSAYAR UYKU MODU / BÜYÜK LOGO EKRAN KORUYUCU -->
+    <div id="uyku-modu-ekrani" class="hidden">
+        <div id="uyku-logo-kutu"></div>
+        <div id="uyku-isletme-adi" style="font-size:clamp(22px, 3vw, 34px); font-weight:900; color:#f8fafc; letter-spacing:1.2px; text-transform:uppercase; margin-bottom:10px;">DEMİRKAPI ÇİFTLİĞİ</div>
+        <div id="uyku-saat" style="font-size:clamp(42px, 5vw, 64px); font-weight:900; color:#6ee7b7; font-variant-numeric:tabular-nums; letter-spacing:-1px; line-height:1;">00:00</div>
+        <div id="uyku-tarih" style="font-size:14px; color:#94a3b8; margin-top:6px; font-weight:600;"></div>
+        <div style="margin-top:28px; font-size:12.5px; color:#64748b; background:rgba(15,23,42,0.7); border:1px solid rgba(148,163,184,0.18); padding:7px 16px; border-radius:999px;">
+            🖱️ Devam etmek için fareyi hareket ettirin veya ekrana dokunun
         </div>
     </div>
 
@@ -3872,6 +3934,19 @@
                                     <option value="termal-80">80mm Termal POS Yazıcı</option>
                                     <option value="a4">Standart A4 / PDF</option>
                                 </select>
+                            </div>
+                            <div class="form-group">
+                                <label>😴 Bilgisayar Uyku Modu (Ekran Koruyucu)</label>
+                                <div style="display:flex; gap:6px; align-items:center;">
+                                    <select id="ayr-uyku-suresi" style="flex:1;">
+                                        <option value="60">1 Dakika Hareketsizlik</option>
+                                        <option value="180" selected>3 Dakika (Varsayılan)</option>
+                                        <option value="300">5 Dakika Hareketsizlik</option>
+                                        <option value="600">10 Dakika Hareketsizlik</option>
+                                        <option value="0">Kapalı</option>
+                                    </select>
+                                    <button type="button" class="btn-secondary" style="white-space:nowrap; padding:9px 11px; font-size:12px;" onclick="uykuModunaGec(true)">😴 Test Et</button>
+                                </div>
                             </div>
                             <div class="form-group">
                                 <label>📍 Hava Durumu Konumu</label>
@@ -5942,6 +6017,7 @@
                 sehir: '40.7569,30.3783,Sakarya',
                 logo: '',
                 fisBoyut: 'termal-58',
+                uykuSuresiSn: 180,
                 yoneticiPin: '1234',
                 yoneticiTel: '',
                 ntfyKanal: VARSAYILAN_NTFY_KANAL,
@@ -7362,6 +7438,7 @@
                 document.getElementById('ayr-fis-notu').value = ayar.fisNotu || '';
                 document.getElementById('ayr-sehir').value = ayar.sehir || '40.7569,30.3783,Sakarya';
                 document.getElementById('ayr-fis-boyut').value = ayar.fisBoyut || 'termal-58';
+                if (document.getElementById('ayr-uyku-suresi')) document.getElementById('ayr-uyku-suresi').value = String(ayar.uykuSuresiSn !== undefined ? ayar.uykuSuresiSn : 180);
                 document.getElementById('ayr-yonetici-pin').value = ayar.yoneticiPin || '1234';
                 document.getElementById('ayr-yonetici-tel').value = ayar.yoneticiTel || '';
                 document.getElementById('ayr-ntfy-kanal').value = (ayar.ntfyKanal !== undefined ? ayar.ntfyKanal : VARSAYILAN_NTFY_KANAL);
@@ -7389,6 +7466,7 @@
             let not = document.getElementById('ayr-fis-notu').value.trim();
             let sehir = document.getElementById('ayr-sehir').value;
             let fisBoyut = document.getElementById('ayr-fis-boyut').value || 'termal-58';
+            let uykuSuresiSn = Number(document.getElementById('ayr-uyku-suresi')?.value ?? 180);
             let yoneticiPin = document.getElementById('ayr-yonetici-pin').value.trim() || '1234';
             let yoneticiTel = document.getElementById('ayr-yonetici-tel').value.trim();
             let ntfyKanal = document.getElementById('ayr-ntfy-kanal').value.trim();
@@ -7401,6 +7479,7 @@
                 logo: geciciSecilenLogo !== null ? geciciSecilenLogo : ((veritabani.ayarlar && veritabani.ayarlar.logo) || ''),
                 ikonLogo: (veritabani.ayarlar && veritabani.ayarlar.ikonLogo) || '',
                 fisBoyut: fisBoyut,
+                uykuSuresiSn: uykuSuresiSn,
                 yoneticiPin: yoneticiPin,
                 yoneticiTel: yoneticiTel,
                 ntfyKanal: ntfyKanal,
@@ -7420,6 +7499,7 @@
             verileriKaydet('İşletme Ayarları');
             isletmeArayuzunuGuncelle();
             havaDurumunuGuncelle();
+            uykuZamanlayiciSifirla();
             alert('İşletme, tema ve 58mm yazıcı ayarları kaydedildi!');
         }
 
@@ -16675,6 +16755,95 @@ Kalan emanet: ${yeniKalan} adet.`);
                 publicPortalBaslat();
             }
         });
-    </script>
+    
+        /* =========================================================
+           BİLGİSAYAR UYKU MODU / BÜYÜK LOGO EKRAN KORUYUCU
+           ========================================================= */
+        let uykuTimer = null;
+        let uykuSaatTimer = null;
+        let uykuAktifMi = false;
+        let uykuAcilisZamani = 0;
+
+        function uykuSaatiGuncelle() {
+            let simdi = new Date();
+            let saatEl = document.getElementById('uyku-saat');
+            let tarihEl = document.getElementById('uyku-tarih');
+            if (saatEl) {
+                saatEl.innerText = simdi.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+            }
+            if (tarihEl) {
+                tarihEl.innerText = simdi.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            }
+        }
+
+        function uykuModunaGec(manuel = false) {
+            let appShell = document.getElementById('app-shell');
+            if (!appShell || appShell.classList.contains('hidden')) return;
+            if (document.body.classList.contains('kurban-yazdir-modu') || document.body.classList.contains('kurban-etiket-yazdir-modu') || document.body.classList.contains('fatura-yazdir-modu')) return;
+
+            let ayar = (typeof veritabani !== 'undefined' && veritabani.ayarlar) ? veritabani.ayarlar : varsayilanAyarlar();
+            let logoKutu = document.getElementById('uyku-logo-kutu');
+            let adEl = document.getElementById('uyku-isletme-adi');
+            let ekran = document.getElementById('uyku-modu-ekrani');
+            if (!ekran || !logoKutu) return;
+
+            if (ayar.logo) {
+                logoKutu.innerHTML = `<img src="${ayar.logo}" alt="Logo">`;
+            } else {
+                logoKutu.innerHTML = `<div id="uyku-logo-fallback">🐂</div>`;
+            }
+            if (adEl) adEl.innerText = (ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ').toLocaleUpperCase('tr-TR');
+
+            uykuSaatiGuncelle();
+            if (uykuSaatTimer) clearInterval(uykuSaatTimer);
+            uykuSaatTimer = setInterval(uykuSaatiGuncelle, 15000);
+
+            uykuAktifMi = true;
+            uykuAcilisZamani = Date.now();
+            ekran.classList.remove('hidden');
+        }
+
+        function uykuModundanCik() {
+            if (!uykuAktifMi) return;
+            if (Date.now() - uykuAcilisZamani < 450) return;
+            uykuAktifMi = false;
+            let ekran = document.getElementById('uyku-modu-ekrani');
+            if (ekran) ekran.classList.add('hidden');
+            if (uykuSaatTimer) {
+                clearInterval(uykuSaatTimer);
+                uykuSaatTimer = null;
+            }
+            uykuZamanlayiciSifirla();
+        }
+
+        function uykuZamanlayiciSifirla() {
+            if (uykuTimer) {
+                clearTimeout(uykuTimer);
+                uykuTimer = null;
+            }
+            let ayar = (typeof veritabani !== 'undefined' && veritabani.ayarlar) ? veritabani.ayarlar : null;
+            let sureSn = (ayar && ayar.uykuSuresiSn !== undefined) ? Number(ayar.uykuSuresiSn) : 180;
+            if (!Number.isFinite(sureSn) || sureSn <= 0) return;
+            uykuTimer = setTimeout(() => uykuModunaGec(false), sureSn * 1000);
+        }
+
+        (function uykuModunuBaslat() {
+            let sonOlay = 0;
+            const aktiviteYakala = (e) => {
+                if (uykuAktifMi) {
+                    uykuModundanCik();
+                    return;
+                }
+                let simdi = Date.now();
+                if (simdi - sonOlay < 1000) return;
+                sonOlay = simdi;
+                uykuZamanlayiciSifirla();
+            };
+            ['mousemove', 'mousedown', 'keydown', 'touchstart', 'wheel'].forEach(ev => {
+                window.addEventListener(ev, aktiviteYakala, { passive: true });
+            });
+            uykuZamanlayiciSifirla();
+        })();
+</script>
 </body>
 </html>
