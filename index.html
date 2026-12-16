@@ -2028,23 +2028,55 @@
                 padding: 8mm !important;
                 box-shadow: none !important;
             }
-            body.kurban-etiket-yazdir-modu #fis-alani, body.kurban-etiket-yazdir-modu #fis-alani *,
-            body.kurban-etiket-yazdir-modu #kurban-a4-alani, body.kurban-etiket-yazdir-modu #kurban-a4-alani * {
-                visibility: hidden !important;
+            body.kurban-etiket-yazdir-modu {
+                margin: 0 !important;
+                padding: 0 !important;
+                height: auto !important;
+                min-height: 0 !important;
+                background: #ffffff !important;
+            }
+            body.kurban-etiket-yazdir-modu > *:not(#kurb-etiket-modal) {
+                display: none !important;
+            }
+            body.kurban-etiket-yazdir-modu #kurb-etiket-modal {
+                position: static !important;
+                display: block !important;
+                visibility: visible !important;
+                background: #ffffff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                width: auto !important;
+                height: auto !important;
+                overflow: visible !important;
+            }
+            body.kurban-etiket-yazdir-modu #kurb-etiket-modal .belge-modal-icerik {
+                position: static !important;
+                max-width: none !important;
+                max-height: none !important;
+                width: auto !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                border: none !important;
+                background: transparent !important;
+                box-shadow: none !important;
+                overflow: visible !important;
+            }
+            body.kurban-etiket-yazdir-modu #kurb-etiket-modal .belge-modal-icerik > *:not(#kurb-etiket-alani) {
+                display: none !important;
             }
             body.kurban-etiket-yazdir-modu #kurb-etiket-alani, body.kurban-etiket-yazdir-modu #kurb-etiket-alani * {
                 visibility: visible !important;
-                color: #000000 !important;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
             body.kurban-etiket-yazdir-modu #kurb-etiket-alani {
-                position: absolute !important;
-                left: 0 !important;
-                top: 0 !important;
+                position: static !important;
                 width: 100% !important;
+                max-height: none !important;
+                overflow: visible !important;
                 border: none !important;
-                padding: 6mm !important;
+                padding: 4mm !important;
+                margin: 0 !important;
                 box-shadow: none !important;
             }
             body.kurban-etiket-yazdir-modu #kurb-etiket-grid {
@@ -2059,7 +2091,7 @@
             }
             body.kurban-etiket-yazdir-modu #kurb-etiket-alani.etiket-58mm #kurb-etiket-grid {
                 grid-template-columns: 1fr !important;
-                gap: 6px !important;
+                gap: 5px !important;
             }
             #fis-alani, #fis-alani * {
                 visibility: visible !important;
@@ -9656,26 +9688,30 @@
                         ].filter(Boolean).join(' • ');
 
                         if (termal58Mi) {
-                            // 58mm Termal Yazıcı için yüksek kontrastlı siyah-beyaz kompakt etiket
+                            // 58mm Termal Yazıcı: Hayvan Sırası & Müşteri İsmi çok büyük ve net
+                            let buyukSira = k.kesim ? `SIRA: ${k.kesim}` : '';
                             etiketlerHtml += `
                                 <div style="border:2px solid #000000; border-radius:4px; overflow:hidden; background:#ffffff; color:#000000; page-break-inside:avoid; break-inside:avoid;">
-                                    <div style="background:#000000; color:#ffffff; padding:4px 6px; display:flex; justify-content:space-between; align-items:center; gap:4px;">
-                                        <span style="font-size:9px; font-weight:900; letter-spacing:0.2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${isletme}</span>
-                                        <span style="background:#ffffff; color:#000000; padding:1px 5px; border-radius:3px; font-size:9px; font-weight:900; white-space:nowrap;">${siraYazi}</span>
+                                    <div style="background:#000000; color:#ffffff; padding:3px 6px; text-align:center; font-size:8.5px; font-weight:900; letter-spacing:0.3px;">
+                                        ${isletme}
                                     </div>
-                                    <div style="padding:6px 7px;">
-                                        <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; flex-wrap:wrap; font-size:10px; font-weight:900; border-bottom:1px solid #000000; padding-bottom:3px; margin-bottom:4px;">
-                                            <span>🐂 ${k.ad}</span>
-                                            <span>${hisseBaslik}</span>
+                                    <div style="padding:6px 6px 5px;">
+                                        <div style="border:1.5px solid #000000; border-radius:4px; padding:4px 6px; text-align:center; margin-bottom:5px; background:#f8fafc;">
+                                            <div style="font-size:15px; font-weight:900; color:#000000; line-height:1.15;">
+                                                ${buyukSira ? `${buyukSira} • ` : ''}🐂 ${k.ad}
+                                            </div>
+                                            <div style="font-size:11px; font-weight:900; color:#000000; margin-top:2px;">
+                                                ${hisseBaslik}${posetSayisi > 1 ? ` • POŞET ${p}/${posetSayisi}` : ''}
+                                            </div>
                                         </div>
-                                        <div style="text-align:center; padding:3px 0;">
-                                            <div style="font-size:8px; font-weight:800; letter-spacing:0.5px;">ALICI / HİSSEDAR</div>
-                                            <div style="font-size:15.5px; font-weight:900; color:#000000; line-height:1.15; margin-top:1px; word-break:break-word;">${gorunenAd.toLocaleUpperCase('tr-TR')}</div>
-                                            ${tel ? `<div style="font-size:10px; font-weight:800; margin-top:2px;">Tel: ${tel}</div>` : ''}
+                                        <div style="text-align:center; padding:4px 0;">
+                                            <div style="font-size:22px; font-weight:900; color:#000000; line-height:1.1; word-break:break-word; letter-spacing:0.2px;">
+                                                ${gorunenAd.toLocaleUpperCase('tr-TR')}
+                                            </div>
+                                            ${tel ? `<div style="font-size:10.5px; font-weight:800; color:#000000; margin-top:3px;">Tel: ${tel}</div>` : ''}
                                         </div>
-                                        <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; border-top:1px dashed #000000; padding-top:3px; margin-top:4px; font-size:9px; font-weight:800;">
-                                            <span>${altNotlar || 'Afiyet & Bereket Olsun'}</span>
-                                            ${posetRozet}
+                                        <div style="text-align:center; border-top:1px dashed #000000; padding-top:3px; margin-top:4px; font-size:9px; font-weight:800; color:#000000;">
+                                            ${altNotlar || 'Afiyet & Bereket Olsun'}
                                         </div>
                                     </div>
                                 </div>
@@ -9700,9 +9736,9 @@
                                                 ${posetRozet}
                                             </div>
                                         </div>
-                                        <div style="border-top:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0; padding:7px 0; margin:4px 0;">
-                                            <div style="font-size:9.5px; font-weight:700; color:#64748b; letter-spacing:0.5px; text-transform:uppercase;">Alıcı / Hissedar</div>
-                                            <div style="font-size:18px; font-weight:900; color:#0f172a; letter-spacing:0.2px; line-height:1.2; margin-top:2px;">${gorunenAd.toLocaleUpperCase('tr-TR')}</div>
+                                        <div style="border-top:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0; padding:8px 0; margin:4px 0;">
+                                            <div style="font-size:13px; font-weight:900; color:#0f172a; margin-bottom:2px;">${k.kesim ? 'SIRA: ' + k.kesim + ' • ' : ''}🐂 ${k.ad}</div>
+                                            <div style="font-size:22px; font-weight:900; color:#0f172a; letter-spacing:0.2px; line-height:1.15; margin-top:2px;">${gorunenAd.toLocaleUpperCase('tr-TR')}</div>
                                             ${tel ? `<div style="font-size:11px; font-weight:700; color:#334155; margin-top:2px;">📱 ${tel}</div>` : ''}
                                         </div>
                                         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:5px; font-size:10px; font-weight:700; color:#475569;">
