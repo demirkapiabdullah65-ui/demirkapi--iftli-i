@@ -2052,6 +2052,15 @@
                 grid-template-columns: 1fr 1fr !important;
                 gap: 8px !important;
             }
+            body.kurban-etiket-yazdir-modu #kurb-etiket-alani.etiket-58mm {
+                width: 58mm !important;
+                max-width: 58mm !important;
+                padding: 1.5mm !important;
+            }
+            body.kurban-etiket-yazdir-modu #kurb-etiket-alani.etiket-58mm #kurb-etiket-grid {
+                grid-template-columns: 1fr !important;
+                gap: 6px !important;
+            }
             #fis-alani, #fis-alani * {
                 visibility: visible !important;
                 color: #000000 !important;
@@ -3026,7 +3035,7 @@
                     <select id="ke-hayvan-sec" onchange="kurbEtiketCiz()"></select>
                 </div>
                 <div class="form-group" style="margin-bottom:0;">
-                    <label>Kişi Başı Poşet / Koli Sayısı</label>
+                    <label>Kişi Başı Poşet / Koli</label>
                     <select id="ke-poset-sayi" onchange="kurbEtiketCiz()">
                         <option value="1">1 Etiket / Hisse</option>
                         <option value="2">2 Etiket / Hisse (Poşet 1-2)</option>
@@ -3036,11 +3045,17 @@
                 </div>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-                <label style="margin:0; font-size:12px; display:flex; align-items:center; gap:6px; cursor:pointer; color:#cbd5e1;">
-                    <input type="checkbox" id="ke-sadece-dolu" checked onchange="kurbEtiketCiz()" style="width:auto;"> Sadece ismi yazılmış hissedarları göster
-                </label>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <select id="ke-boyut" onchange="kurbEtiketCiz()" style="width:auto; padding:6px 10px; font-size:12px; font-weight:700;">
+                        <option value="58mm" selected>🧻 58mm Termal Yazıcı</option>
+                        <option value="a4">📄 A4 Sayfa (2 Sütun)</option>
+                    </select>
+                    <label style="margin:0; font-size:11.5px; display:flex; align-items:center; gap:5px; cursor:pointer; color:#cbd5e1;">
+                        <input type="checkbox" id="ke-sadece-dolu" checked onchange="kurbEtiketCiz()" style="width:auto;"> Sadece dolu hisseler
+                    </label>
+                </div>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                    <button type="button" class="btn-secondary" style="background:#059669; color:#fff; font-weight:700;" onclick="kurbEtiketYazdir()">🖨️ A4 Etiket Yazdır</button>
+                    <button type="button" id="ke-yazdir-btn" class="btn-secondary" style="background:#059669; color:#fff; font-weight:700;" onclick="kurbEtiketYazdir()">🖨️ 58mm Yazdır</button>
                     <button type="button" class="btn-secondary" style="background:#1d4ed8; color:#fff; font-weight:700;" onclick="kurbEtiketPdfIndir()">📄 PDF İndir</button>
                 </div>
             </div>
@@ -9577,15 +9592,37 @@
             document.getElementById('kurb-etiket-modal').classList.remove('hidden');
         }
 
+        let sonToplamEtiketSayisi = 0;
+
         function kurbEtiketCiz() {
             let alan = document.getElementById('kurb-etiket-alani');
             if (!alan) return;
             let secim = document.getElementById('ke-hayvan-sec')?.value || '__TUMU__';
             let posetSayisi = Math.max(1, Number(document.getElementById('ke-poset-sayi')?.value || 1));
             let sadeceDolu = document.getElementById('ke-sadece-dolu')?.checked !== false;
+            let boyut = document.getElementById('ke-boyut')?.value || '58mm';
+            let termal58Mi = boyut === '58mm';
+
+            let yazdirBtn = document.getElementById('ke-yazdir-btn');
+            if (yazdirBtn) yazdirBtn.innerText = termal58Mi ? '🖨️ 58mm Yazdır' : '🖨️ A4 Etiket Yazdır';
+
+            if (termal58Mi) {
+                alan.classList.add('etiket-58mm');
+                alan.style.width = '58mm';
+                alan.style.maxWidth = '58mm';
+                alan.style.margin = '0 auto';
+                alan.style.padding = '6px';
+            } else {
+                alan.classList.remove('etiket-58mm');
+                alan.style.width = '100%';
+                alan.style.maxWidth = '100%';
+                alan.style.margin = '0';
+                alan.style.padding = '12px';
+            }
+
             let ayar = veritabani.ayarlar || varsayilanAyarlar();
             let isletme = (ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ').toLocaleUpperCase('tr-TR');
-            let logoHtml = ayar.logo ? `<img src="${ayar.logo}" style="height:16px; width:auto; max-width:34px; object-fit:contain; border-radius:3px; background:#fff; padding:1px;" alt="Logo">` : '🐂';
+            let logoHtml = ayar.logo ? `<img src="${ayar.logo}" style="height:${termal58Mi ? '13px' : '16px'}; width:auto; max-width:30px; object-fit:contain; border-radius:2px; background:#fff; padding:1px;" alt="Logo">` : '🐂';
 
             let tumListe = veritabani.kurbanliklar || [];
             let liste = secim === '__TUMU__' ? tumListe : tumListe.filter(k => k.id === secim);
@@ -9597,7 +9634,7 @@
                 let hisseler = diziyeCevir(k.hisseler);
                 let toplamHisse = Number(k.hisseSayisi || hisseler.length || 1);
                 let tamMi = k.tip === 'tam' || toplamHisse === 1;
-                let siraYazi = k.kesim ? `SIRA: ${k.kesim}` : 'KURBAN PAYI';
+                let siraYazi = k.kesim ? `SIRA: ${k.kesim}` : 'KURBAN';
 
                 hisseler.forEach((h, idx) => {
                     let ad = (h.ad || '').trim();
@@ -9609,60 +9646,100 @@
 
                     for (let p = 1; p <= posetSayisi; p++) {
                         toplamEtiket++;
-                        let posetRozet = posetSayisi > 1 ? `<span style="background:#1e293b; color:#ffffff; padding:2px 7px; border-radius:5px; font-size:10px; font-weight:800;">POŞET ${p}/${posetSayisi}</span>` : '';
+                        let posetRozet = posetSayisi > 1
+                            ? `<span style="background:#000000; color:#ffffff; padding:1px 5px; border-radius:3px; font-size:${termal58Mi ? '9.5px' : '10px'}; font-weight:900;">POŞET ${p}/${posetSayisi}</span>`
+                            : '';
                         let altNotlar = [
                             h.vekalet ? '✔ Vekalet Alındı' : '',
-                            k.kilo ? `⚖️ ${k.kilo}` : '',
-                            k.not ? `📝 ${k.not}` : ''
+                            k.kilo ? `${k.kilo}` : '',
+                            k.not ? `${k.not}` : ''
                         ].filter(Boolean).join(' • ');
 
-                        etiketlerHtml += `
-                            <div style="border:1.5px dashed #64748b; border-radius:10px; overflow:hidden; background:#ffffff; page-break-inside:avoid; break-inside:avoid; box-shadow:0 2px 6px rgba(15,23,42,0.06);">
-                                <div style="background:#0f172a; color:#ffffff; padding:6px 10px; display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                                    <div style="display:flex; align-items:center; gap:6px; font-size:10.5px; font-weight:800; letter-spacing:0.3px;">
-                                        ${logoHtml}
-                                        <span>${isletme}</span>
+                        if (termal58Mi) {
+                            // 58mm Termal Yazıcı için yüksek kontrastlı siyah-beyaz kompakt etiket
+                            etiketlerHtml += `
+                                <div style="border:2px solid #000000; border-radius:4px; overflow:hidden; background:#ffffff; color:#000000; page-break-inside:avoid; break-inside:avoid;">
+                                    <div style="background:#000000; color:#ffffff; padding:4px 6px; display:flex; justify-content:space-between; align-items:center; gap:4px;">
+                                        <span style="font-size:9px; font-weight:900; letter-spacing:0.2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${isletme}</span>
+                                        <span style="background:#ffffff; color:#000000; padding:1px 5px; border-radius:3px; font-size:9px; font-weight:900; white-space:nowrap;">${siraYazi}</span>
                                     </div>
-                                    <span style="background:#10b981; color:#052e16; padding:2px 7px; border-radius:999px; font-size:9.5px; font-weight:900; white-space:nowrap;">${siraYazi}</span>
-                                </div>
-                                <div style="padding:10px 12px;">
-                                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:7px;">
-                                        <span style="background:#f1f5f9; border:1px solid #cbd5e1; color:#0f172a; padding:2px 8px; border-radius:6px; font-size:11px; font-weight:800;">🏷️ ${k.ad}</span>
-                                        <div style="display:flex; gap:4px; align-items:center;">
-                                            <span style="background:${tamMi ? '#dbeafe' : '#fef3c7'}; border:1px solid ${tamMi ? '#93c5fd' : '#fcd34d'}; color:#0f172a; padding:2px 8px; border-radius:6px; font-size:10.5px; font-weight:900;">${hisseBaslik}</span>
+                                    <div style="padding:6px 7px;">
+                                        <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; flex-wrap:wrap; font-size:10px; font-weight:900; border-bottom:1px solid #000000; padding-bottom:3px; margin-bottom:4px;">
+                                            <span>🐂 ${k.ad}</span>
+                                            <span>${hisseBaslik}</span>
+                                        </div>
+                                        <div style="text-align:center; padding:3px 0;">
+                                            <div style="font-size:8px; font-weight:800; letter-spacing:0.5px;">ALICI / HİSSEDAR</div>
+                                            <div style="font-size:15.5px; font-weight:900; color:#000000; line-height:1.15; margin-top:1px; word-break:break-word;">${gorunenAd.toLocaleUpperCase('tr-TR')}</div>
+                                            ${tel ? `<div style="font-size:10px; font-weight:800; margin-top:2px;">Tel: ${tel}</div>` : ''}
+                                        </div>
+                                        <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; border-top:1px dashed #000000; padding-top:3px; margin-top:4px; font-size:9px; font-weight:800;">
+                                            <span>${altNotlar || 'Afiyet & Bereket Olsun'}</span>
                                             ${posetRozet}
                                         </div>
                                     </div>
-                                    <div style="border-top:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0; padding:7px 0; margin:4px 0;">
-                                        <div style="font-size:9.5px; font-weight:700; color:#64748b; letter-spacing:0.5px; text-transform:uppercase;">Alıcı / Hissedar</div>
-                                        <div style="font-size:18px; font-weight:900; color:#0f172a; letter-spacing:0.2px; line-height:1.2; margin-top:2px;">${gorunenAd.toLocaleUpperCase('tr-TR')}</div>
-                                        ${tel ? `<div style="font-size:11px; font-weight:700; color:#334155; margin-top:2px;">📱 ${tel}</div>` : ''}
+                                </div>
+                                <div style="text-align:center; font-size:9px; font-weight:800; color:#000000; letter-spacing:1px; padding:2px 0;">✂ - - - - - - - - - - - -</div>
+                            `;
+                        } else {
+                            // A4 Sayfa düzeni
+                            etiketlerHtml += `
+                                <div style="border:1.5px dashed #64748b; border-radius:10px; overflow:hidden; background:#ffffff; page-break-inside:avoid; break-inside:avoid; box-shadow:0 2px 6px rgba(15,23,42,0.06);">
+                                    <div style="background:#0f172a; color:#ffffff; padding:6px 10px; display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                                        <div style="display:flex; align-items:center; gap:6px; font-size:10.5px; font-weight:800; letter-spacing:0.3px;">
+                                            ${logoHtml}
+                                            <span>${isletme}</span>
+                                        </div>
+                                        <span style="background:#10b981; color:#052e16; padding:2px 7px; border-radius:999px; font-size:9.5px; font-weight:900; white-space:nowrap;">${siraYazi}</span>
                                     </div>
-                                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:5px; font-size:10px; font-weight:700; color:#475569;">
-                                        <span>${altNotlar || 'Hayırlı Bayramlar • Afiyet Olsun'}</span>
-                                        <span style="color:#94a3b8;">✂️</span>
+                                    <div style="padding:10px 12px;">
+                                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:7px;">
+                                            <span style="background:#f1f5f9; border:1px solid #cbd5e1; color:#0f172a; padding:2px 8px; border-radius:6px; font-size:11px; font-weight:800;">🏷️ ${k.ad}</span>
+                                            <div style="display:flex; gap:4px; align-items:center;">
+                                                <span style="background:${tamMi ? '#dbeafe' : '#fef3c7'}; border:1px solid ${tamMi ? '#93c5fd' : '#fcd34d'}; color:#0f172a; padding:2px 8px; border-radius:6px; font-size:10.5px; font-weight:900;">${hisseBaslik}</span>
+                                                ${posetRozet}
+                                            </div>
+                                        </div>
+                                        <div style="border-top:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0; padding:7px 0; margin:4px 0;">
+                                            <div style="font-size:9.5px; font-weight:700; color:#64748b; letter-spacing:0.5px; text-transform:uppercase;">Alıcı / Hissedar</div>
+                                            <div style="font-size:18px; font-weight:900; color:#0f172a; letter-spacing:0.2px; line-height:1.2; margin-top:2px;">${gorunenAd.toLocaleUpperCase('tr-TR')}</div>
+                                            ${tel ? `<div style="font-size:11px; font-weight:700; color:#334155; margin-top:2px;">📱 ${tel}</div>` : ''}
+                                        </div>
+                                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:5px; font-size:10px; font-weight:700; color:#475569;">
+                                            <span>${altNotlar || 'Hayırlı Bayramlar • Afiyet Olsun'}</span>
+                                            <span style="color:#94a3b8;">✂️</span>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                        `;
+                            `;
+                        }
                     }
                 });
             });
 
+            sonToplamEtiketSayisi = toplamEtiket;
             if (toplamEtiket === 0) {
-                alan.innerHTML = '<div style="padding:20px; text-align:center; color:#475569; font-size:13px;">Yazdırılacak hissedar etiketi bulunamadı.</div>';
+                alan.innerHTML = '<div style="padding:16px; text-align:center; color:#475569; font-size:12px;">Yazdırılacak hissedar etiketi bulunamadı.</div>';
                 return;
             }
 
-            alan.innerHTML = `
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:9px; padding-bottom:5px; border-bottom:1.5px solid #cbd5e1; font-size:11px; color:#334155;">
-                    <b>${ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ'} — Et Poşeti / Koli Etiketleri</b>
-                    <span style="font-weight:700;">Toplam ${toplamEtiket} Etiket</span>
-                </div>
-                <div id="kurb-etiket-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(235px, 1fr)); gap:10px;">
-                    ${etiketlerHtml}
-                </div>
-            `;
+            if (termal58Mi) {
+                alan.innerHTML = `
+                    <div id="kurb-etiket-grid" style="display:grid; grid-template-columns:1fr; gap:4px;">
+                        ${etiketlerHtml}
+                    </div>
+                `;
+            } else {
+                alan.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:9px; padding-bottom:5px; border-bottom:1.5px solid #cbd5e1; font-size:11px; color:#334155;">
+                        <b>${ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ'} — Et Poşeti / Koli Etiketleri</b>
+                        <span style="font-weight:700;">Toplam ${toplamEtiket} Etiket</span>
+                    </div>
+                    <div id="kurb-etiket-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(235px, 1fr)); gap:10px;">
+                        ${etiketlerHtml}
+                    </div>
+                `;
+            }
         }
 
         function kurbEtiketYazdir() {
@@ -9674,13 +9751,25 @@
         function kurbEtiketPdfIndir() {
             let el = document.getElementById('kurb-etiket-alani');
             if (!el || typeof html2pdf === 'undefined') return kurbEtiketYazdir();
-            html2pdf().set({
-                margin: 6,
-                filename: 'Kurban_Poset_Etiketleri.pdf',
-                image: { type: 'jpeg', quality: 0.96 },
-                html2canvas: { scale: 2 },
-                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-            }).from(el).save();
+            let boyut = document.getElementById('ke-boyut')?.value || '58mm';
+            if (boyut === '58mm') {
+                let yukseklik = Math.max(85, sonToplamEtiketSayisi * 46);
+                html2pdf().set({
+                    margin: 1,
+                    filename: 'Kurban_Poset_Etiketleri_58mm.pdf',
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2 },
+                    jsPDF: { unit: 'mm', format: [58, yukseklik], orientation: 'portrait' }
+                }).from(el).save();
+            } else {
+                html2pdf().set({
+                    margin: 6,
+                    filename: 'Kurban_Poset_Etiketleri_A4.pdf',
+                    image: { type: 'jpeg', quality: 0.96 },
+                    html2canvas: { scale: 2 },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                }).from(el).save();
+            }
         }
 
         function kurbanA4OnizleAc(mod = 'fiyatli', tekId = null) {
