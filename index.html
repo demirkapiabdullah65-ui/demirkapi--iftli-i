@@ -793,6 +793,69 @@
         body.personel-modu .yonetici-ozel {
             display: none !important;
         }
+        body.personel-modu.yetki-silme-gizli .btn-danger:not([onclick*="classList.add('hidden')"]):not([onclick*="Kapat"]) {
+            display: none !important;
+        }
+        body.personel-modu.yetki-maliyet-gizli .maliyet-alani,
+        body.personel-modu.yetki-maliyet-gizli .kar-alani {
+            display: none !important;
+        }
+        body.personel-modu.yetki-bakiye-gizli .bakiye-alani {
+            display: none !important;
+        }
+        body.personel-modu .yetki-disi {
+            display: none !important;
+        }
+        .termal-makbuz-kagit {
+            background: #ffffff;
+            color: #000000;
+            font-family: 'Courier New', monospace, Arial, sans-serif;
+            border: 1px dashed #64748b;
+            border-radius: 6px;
+            padding: 12px 10px;
+            margin: 0 auto;
+            text-align: left;
+            line-height: 1.4;
+            box-sizing: border-box;
+        }
+        .termal-makbuz-kagit.boyut-58 {
+            width: 58mm;
+            max-width: 100%;
+            font-size: 11px;
+        }
+        .termal-makbuz-kagit.boyut-80 {
+            width: 80mm;
+            max-width: 100%;
+            font-size: 12.5px;
+        }
+        .tm-baslik {
+            text-align: center;
+            border-bottom: 1.5px dashed #000;
+            padding-bottom: 6px;
+            margin-bottom: 7px;
+        }
+        .tm-satir {
+            display: flex;
+            justify-content: space-between;
+            gap: 6px;
+            padding: 2px 0;
+        }
+        .tm-kutu {
+            border: 1.5px solid #000;
+            border-radius: 4px;
+            padding: 5px 6px;
+            margin: 7px 0;
+            text-align: center;
+            font-weight: 800;
+        }
+        .tm-imza {
+            margin-top: 14px;
+            border-top: 1px dashed #000;
+            padding-top: 5px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+        }
         body:not(.sektor-tarim) .tarim-ozel {
             display: none !important;
         }
@@ -2092,6 +2155,65 @@
             body.kurban-etiket-yazdir-modu #kurb-etiket-alani.etiket-58mm #kurb-etiket-grid {
                 grid-template-columns: 1fr !important;
                 gap: 5px !important;
+            }
+            body.termal-makbuz-yazdir-modu {
+                margin: 0 !important;
+                padding: 0 !important;
+                height: auto !important;
+                min-height: 0 !important;
+                background: #ffffff !important;
+            }
+            body.termal-makbuz-yazdir-modu > *:not(#termal-makbuz-modal) {
+                display: none !important;
+            }
+            body.termal-makbuz-yazdir-modu #termal-makbuz-modal {
+                position: static !important;
+                display: block !important;
+                visibility: visible !important;
+                background: #ffffff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                width: auto !important;
+                height: auto !important;
+                overflow: visible !important;
+            }
+            body.termal-makbuz-yazdir-modu #termal-makbuz-modal .belge-modal-icerik {
+                position: static !important;
+                max-width: none !important;
+                max-height: none !important;
+                width: auto !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                border: none !important;
+                background: transparent !important;
+                box-shadow: none !important;
+                overflow: visible !important;
+            }
+            body.termal-makbuz-yazdir-modu #termal-makbuz-modal .belge-modal-icerik > *:not(#termal-makbuz-alani) {
+                display: none !important;
+            }
+            body.termal-makbuz-yazdir-modu #termal-makbuz-alani,
+            body.termal-makbuz-yazdir-modu #termal-makbuz-alani * {
+                visibility: visible !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                color: #000000 !important;
+            }
+            body.termal-makbuz-yazdir-modu #termal-makbuz-alani {
+                position: static !important;
+                border: none !important;
+                border-radius: 0 !important;
+                margin: 0 !important;
+                padding: 2mm !important;
+                box-shadow: none !important;
+            }
+            body.termal-makbuz-yazdir-modu.termal-makbuz-58 #termal-makbuz-alani {
+                width: 58mm !important;
+                max-width: 58mm !important;
+            }
+            body.termal-makbuz-yazdir-modu.termal-makbuz-80 #termal-makbuz-alani {
+                width: 80mm !important;
+                max-width: 80mm !important;
             }
             html:has(body.fis-yazdir-58), body.fis-yazdir-58 {
                 width: 58mm !important;
@@ -3440,6 +3562,66 @@
         </div>
     </div>
 
+    <!-- TERMAL MAKBUZ / EMANET TESLİMAT FİŞİ MODALI (58mm / 80mm) -->
+    <div id="termal-makbuz-modal" class="belge-modal-overlay hidden" onclick="this.classList.add('hidden')">
+        <div class="belge-modal-icerik" style="max-width:420px; text-align:left;" onclick="event.stopPropagation()">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+                <b id="tm-modal-baslik" style="font-size:15px; color:#6ee7b7;">🧾 Termal Fiş / Makbuz</b>
+                <button type="button" class="btn-danger" onclick="document.getElementById('termal-makbuz-modal').classList.add('hidden')">Kapat ✖</button>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px;">
+                <label style="font-size:12px; color:#cbd5e1; white-space:nowrap;">Kağıt Genişliği:</label>
+                <select id="tm-boyut-secici" onchange="termalMakbuzBoyutDegistir()" style="flex:1; padding:7px 9px; font-size:12.5px;">
+                    <option value="58">58mm Termal Fiş</option>
+                    <option value="80">80mm Termal Fiş</option>
+                </select>
+            </div>
+            <div style="background:#1e293b; border-radius:8px; padding:12px; max-height:55vh; overflow-y:auto; margin-bottom:12px;">
+                <div id="termal-makbuz-alani" class="termal-makbuz-kagit boyut-58"></div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn-green" style="flex:1; margin-top:0;" onclick="termalMakbuzYazdir()">🖨️ Yazdır</button>
+                <button type="button" class="btn-secondary" style="flex:1; background:#065f46; color:#fff; border-color:#10b981;" onclick="termalMakbuzWhatsApp()">📲 WhatsApp At</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ÇALIŞAN YETKİ TİKLERİ MODALI -->
+    <div id="calisan-yetki-modal" class="belge-modal-overlay hidden" onclick="this.classList.add('hidden')">
+        <div class="belge-modal-icerik" style="max-width:540px; text-align:left;" onclick="event.stopPropagation()">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+                <b style="font-size:15px; color:#fbbf24;">🔐 Çalışan Yetki Tikleri</b>
+                <button type="button" class="btn-danger" onclick="document.getElementById('calisan-yetki-modal').classList.add('hidden')">Kapat ✖</button>
+            </div>
+            <div style="font-size:12px; color:#94a3b8; margin-bottom:10px;">
+                Personel / çalışan modundayken hangi ekranların ve butonların görüneceğini işaretleyin. Yönetici modunda her şey açıktır.
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+                <button type="button" class="btn-secondary" style="flex:1; font-size:11.5px;" onclick="calisanYetkiHazirSec('satis-emanet')">📦 Sadece Satış + Emanet</button>
+                <button type="button" class="btn-secondary" style="flex:1; font-size:11.5px;" onclick="calisanYetkiHazirSec('kasiyer')">💰 Kasiyer</button>
+                <button type="button" class="btn-secondary" style="flex:1; font-size:11.5px;" onclick="calisanYetkiHazirSec('tumu')">☑️ Tümünü Aç</button>
+            </div>
+            <div style="font-size:12px; font-weight:700; color:#fde68a; margin-bottom:6px;">🛡️ Ek Güvenlik Kısıtlamaları</div>
+            <div style="display:grid; grid-template-columns:1fr; gap:6px; margin-bottom:12px; background:#0d121d; padding:10px; border-radius:8px; border:1px solid rgba(251,191,36,0.3);">
+                <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; color:#e2e8f0; cursor:pointer;">
+                    <input type="checkbox" id="cy-maliyet-gizle" style="width:18px; height:18px; accent-color:#f59e0b;">
+                    <span>Maliyet, kâr ve kasa toplamlarını gizle</span>
+                </label>
+                <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; color:#e2e8f0; cursor:pointer;">
+                    <input type="checkbox" id="cy-silme-gizle" style="width:18px; height:18px; accent-color:#f59e0b;">
+                    <span>Silme butonlarını gizle</span>
+                </label>
+                <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; color:#e2e8f0; cursor:pointer;">
+                    <input type="checkbox" id="cy-bakiye-gizle" style="width:18px; height:18px; accent-color:#f59e0b;">
+                    <span>Müşteri bakiye / borç toplamlarını gizle</span>
+                </label>
+            </div>
+            <div style="font-size:12px; font-weight:700; color:#6ee7b7; margin-bottom:6px;">📋 İzin Verilen Ekranlar</div>
+            <div id="calisan-yetki-ekran-listesi" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:6px; max-height:42vh; overflow-y:auto; margin-bottom:12px;"></div>
+            <button type="button" class="btn-green" style="margin-top:0;" onclick="calisanYetkileriniKaydet()">✅ Yetkileri Kaydet</button>
+        </div>
+    </div>
+
     <!-- SATICI LİSANS SÜRESİ DOLDU / KİLİT EKRANI -->
     <div id="lisans-kilidi-overlay" class="belge-modal-overlay hidden" style="z-index: 9999; background: rgba(5, 8, 15, 0.96);">
         <div class="belge-modal-icerik" style="max-width: 440px; border-color: rgba(248, 113, 113, 0.55); padding: 22px;">
@@ -4101,6 +4283,10 @@
                                 <button type="button" class="btn-secondary" style="width:100%;" onclick="modulDuzenleModalAc()">🎛️ Kullanmadığım Modülleri Gizle / Düzenle</button>
                             </div>
                             <div class="form-group">
+                                <label>🔐 Çalışan Yetki Tikleri</label>
+                                <button type="button" class="btn-secondary" style="width:100%; border-color:rgba(251,191,36,0.45); color:#fde68a;" onclick="calisanYetkiModalAc()">🔐 Çalışan Ekran &amp; Buton Yetkilerini Ayarla</button>
+                            </div>
+                            <div class="form-group">
                                 <label>📍 Hava Durumu Konumu</label>
                                 <select id="ayr-sehir">
                                     <option value="40.7569,30.3783,Sakarya">Sakarya</option>
@@ -4757,6 +4943,7 @@
                         </div>
                         <div class="form-group"><label>Not / Açıklama</label><input type="text" id="t-aciklama" placeholder="Nakit / Havale / İade açıklaması..."></div>
                         <button class="btn-green" onclick="talepGonder('Tahsilat', {tarih: document.getElementById('t-tarih').value, islemTipi: document.getElementById('t-islem-tipi').value, musteri: document.getElementById('t-musteri').value.trim(), tutar: document.getElementById('t-tutar').value, kanal: document.getElementById('t-kanal').value, aciklama: document.getElementById('t-aciklama').value})">Onaya Gönder 🔔</button>
+                        <button type="button" class="btn-secondary" style="width:100%; margin-top:8px; border-color:rgba(16,185,129,0.5); color:#6ee7b7; font-weight:700;" onclick="tahsilatEkrandanMakbuzAc()">🧾 Anında Tahsilat Makbuzu (58mm / 80mm)</button>
                     </div>
                 </div>
 
@@ -5941,10 +6128,10 @@
             document.getElementById('app-apple-icon').href = icon192;
 
             const startUrl = window.location.href.startsWith('http') ? window.location.href : './index.html';
-            const tamAd = String(isletmeAdi || 'Cari Takip').trim();
+            const tamAd = 'Demirkapı Cari Takip';
             const manifestObj = {
                 name: tamAd,
-                short_name: tamAd.slice(0, 18),
+                short_name: tamAd,
                 description: 'Satış, stok, borç takibi, teklif ve cari hesap yönetim uygulaması.',
                 start_url: startUrl,
                 display: 'standalone',
@@ -6205,6 +6392,7 @@
                 fisBoyut: 'termal-58',
                 uykuSuresiSn: 180,
                 gizliModuller: [],
+                calisanYetkileri: null,
                 yoneticiPin: '1234',
                 yoneticiTel: '',
                 ntfyKanal: VARSAYILAN_NTFY_KANAL,
@@ -7146,10 +7334,12 @@
                     banner.classList.remove('hidden');
                 }
                 if (rolBtn) rolBtn.innerText = aktifAlt ? `👤 ${aktifAlt.ad}` : '👤 Personel';
+                if (typeof calisanYetkileriniUygula === 'function') calisanYetkileriniUygula(true);
             } else {
                 document.body.classList.remove('personel-modu');
                 banner?.classList.add('hidden');
                 if (rolBtn) rolBtn.innerText = '👤 Yönetici';
+                if (typeof calisanYetkileriniUygula === 'function') calisanYetkileriniUygula(false);
             }
         }
 
@@ -7617,7 +7807,7 @@
             let ayar = veritabani.ayarlar || varsayilanAyarlar();
             let baslik = ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ';
             document.getElementById('header-isletme-adi').innerText = baslik;
-            document.title = baslik;
+            document.title = 'Demirkapı Cari Takip';
             if (ayar.temaRenk) {
                 temaRenginiUygula(ayar.temaRenk);
             }
@@ -7669,6 +7859,7 @@
                 fisBoyut: fisBoyut,
                 uykuSuresiSn: uykuSuresiSn,
                 gizliModuller: diziyeCevir(veritabani.ayarlar && veritabani.ayarlar.gizliModuller),
+                calisanYetkileri: (veritabani.ayarlar && veritabani.ayarlar.calisanYetkileri) || null,
                 yoneticiPin: yoneticiPin,
                 yoneticiTel: yoneticiTel,
                 ntfyKanal: ntfyKanal,
@@ -8678,6 +8869,9 @@
         }
 
         function openScreen(screenName) {
+            if (typeof calisanEkranYetkisiVarMi === 'function' && !calisanEkranYetkisiVarMi(screenName)) {
+                return alert('⛔ Bu ekrana erişim yetkiniz kapalı. Yönetici Ayarlar > Çalışan Yetki Tikleri bölümünden açabilir.');
+            }
             hideAllScreens();
             document.getElementById('screen-' + screenName).classList.remove('hidden');
             ustSekmeAktifGuncelle(screenName);
@@ -13489,8 +13683,9 @@ Bugün kaç adet teslim edildi?`, String(kalan));
 
             verileriKaydet();
             ekranlariYenile();
-            alert(`✅ ${teslimAdet} adet ${kayit.urun} teslim edildi!
-Kalan emanet: ${yeniKalan} adet.`);
+            if (confirm(`✅ ${teslimAdet} adet ${kayit.urun} teslim edildi!\nKalan emanet: ${yeniKalan} adet.\n\n58mm/80mm Emanet Teslimat Fişi yazdırmak ister misiniz?`)) {
+                emanetTeslimatFisiAc(kayit.id, teslimAdet, teslimNot, simdi);
+            }
         }
 
         function emanetWhatsAppPaylas(emanetId) {
@@ -13750,6 +13945,7 @@ Kalan emanet: ${yeniKalan} adet.`);
                             ${teslimatGecmisiHtml ? `<div style="background:#0b101b; border:1px solid var(--border-subtle); border-radius:7px; padding:6px 8px; margin-bottom:8px;">${teslimatGecmisiHtml}</div>` : ''}
                             <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
                                 ${!tamamlandiMi ? `<button type="button" class="btn-green" style="margin-top:0; width:auto; flex:1; padding:7px 10px; font-size:12px;" onclick="emanetTeslimEt('${e.id}')">🚚 Parça Teslim Et</button>` : ''}
+                                <button type="button" class="btn-secondary" style="padding:7px 10px; font-size:12px; border-color:rgba(148,163,184,0.4);" onclick="emanetTeslimatFisiAc('${e.id}')">🖨️ Fiş</button>
                                 <button type="button" class="btn-secondary" style="background:#065f46; color:#fff; padding:7px 10px; font-size:12px;" onclick="emanetWhatsAppPaylas('${e.id}')">📲 WP</button>
                                 <button type="button" class="btn-danger yonetici-ozel" style="padding:7px 10px; font-size:12px;" onclick="emanetSil('${e.id}')">🗑️</button>
                             </div>
@@ -17367,6 +17563,305 @@ Kalan emanet: ${yeniKalan} adet.`);
         function satisTumSonFiyatlariGuncelle() {
             document.querySelectorAll('#urunler-konteynir .urun-satir').forEach(s => satisSatirSonFiyatGuncelle(s));
         }
-</script>
+
+        /* --- TERMAL MAKBUZ & EMANET TESLİMAT FİŞİ (58mm / 80mm) --- */
+        let aktifTermalMakbuzVerisi = null;
+
+        function termalHtmlEsc(v) {
+            return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function termalParaFmt(n) {
+            return Number(n || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+        }
+
+        function termalMakbuzGoster(veri) {
+            aktifTermalMakbuzVerisi = veri;
+            const modal = document.getElementById('termal-makbuz-modal');
+            const baslik = document.getElementById('tm-modal-baslik');
+            const secici = document.getElementById('tm-boyut-secici');
+            if (!modal || !secici) return;
+            if (baslik) baslik.textContent = veri.modalBaslik || '🧾 Termal Fiş / Makbuz';
+            const ayarBoyut = (veritabani.ayarlar && veritabani.ayarlar.fisBoyut) === 'termal-80' ? '80' : '58';
+            secici.value = ayarBoyut;
+            termalMakbuzRender();
+            modal.classList.remove('hidden');
+        }
+
+        function termalMakbuzBoyutDegistir() {
+            termalMakbuzRender();
+        }
+
+        function termalMakbuzRender() {
+            const alan = document.getElementById('termal-makbuz-alani');
+            const boyut = document.getElementById('tm-boyut-secici')?.value === '80' ? '80' : '58';
+            if (!alan || !aktifTermalMakbuzVerisi) return;
+            alan.classList.remove('boyut-58', 'boyut-80');
+            alan.classList.add('boyut-' + boyut);
+            alan.innerHTML = aktifTermalMakbuzVerisi.html;
+        }
+
+        function termalMakbuzYazdir() {
+            const boyut = document.getElementById('tm-boyut-secici')?.value === '80' ? '80' : '58';
+            let eski = document.getElementById('dinamik-fis-page-style');
+            if (eski) eski.remove();
+            let stil = document.createElement('style');
+            stil.id = 'dinamik-fis-page-style';
+            stil.textContent = `@media print { @page { size: ${boyut}mm auto; margin: 0; } }`;
+            document.head.appendChild(stil);
+
+            document.body.classList.add('termal-makbuz-yazdir-modu', 'termal-makbuz-' + boyut);
+            window.print();
+            setTimeout(() => {
+                document.body.classList.remove('termal-makbuz-yazdir-modu', 'termal-makbuz-58', 'termal-makbuz-80');
+                let s = document.getElementById('dinamik-fis-page-style');
+                if (s) s.remove();
+            }, 600);
+        }
+
+        function termalMakbuzWhatsApp() {
+            if (!aktifTermalMakbuzVerisi || !aktifTermalMakbuzVerisi.waMesaj) return;
+            window.open(`https://wa.me/?text=${encodeURIComponent(aktifTermalMakbuzVerisi.waMesaj)}`, '_blank');
+        }
+
+        function emanetTeslimatFisiAc(emanetId, teslimAdetParam = null, teslimNotParam = '', teslimTarihParam = '') {
+            let kayit = (veritabani.emanetler || []).find(e => e.id === emanetId);
+            if (!kayit) return;
+            let ayar = veritabani.ayarlar || varsayilanAyarlar();
+            let isletme = ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ';
+            let toplam = Number(kayit.toplamAdet || 0);
+            let teslimEdilenToplam = Number(kayit.teslimEdilen || 0);
+            let kalan = Math.max(0, Number((toplam - teslimEdilenToplam).toFixed(2)));
+            let sonTeslim = (kayit.teslimatlar || [])[0] || null;
+            let gosterilenAdet = teslimAdetParam !== null ? Number(teslimAdetParam) : (sonTeslim ? Number(sonTeslim.adet || 0) : teslimEdilenToplam);
+            let gosterilenNot = teslimNotParam || (sonTeslim ? (sonTeslim.not || '') : (kayit.not || ''));
+            let hamTarih = teslimTarihParam || (sonTeslim ? sonTeslim.tarih : new Date().toISOString().slice(0, 16));
+            let tarihFmt = String(hamTarih || '').replace('T', ' ');
+
+            let html = `
+                <div class="tm-baslik">
+                    <div style="font-weight:900; font-size:1.15em;">${termalHtmlEsc(isletme)}</div>
+                    <div style="font-size:0.85em; font-weight:700; margin-top:2px;">EMANET TESLİMAT FİŞİ</div>
+                    <div style="font-size:0.8em; margin-top:2px;">${termalHtmlEsc(tarihFmt)}</div>
+                </div>
+                <div class="tm-satir"><span>Müşteri:</span><b>${termalHtmlEsc(kayit.musteri)}</b></div>
+                <div class="tm-satir"><span>Ürün:</span><b>${termalHtmlEsc(kayit.urun)}</b></div>
+                <div class="tm-satir"><span>Toplam Emanet:</span><span>${toplam} Adet</span></div>
+                <div class="tm-kutu">
+                    <div style="font-size:0.85em;">TESLİM EDİLEN</div>
+                    <div style="font-size:1.35em;">${gosterilenAdet} Adet</div>
+                </div>
+                <div class="tm-satir" style="border-top:1px dashed #000; padding-top:4px;"><span>Bugüne Kadar Alınan:</span><b>${teslimEdilenToplam} Adet</b></div>
+                <div class="tm-satir" style="font-size:1.08em;"><span><b>KALAN EMANET:</b></span><b>${kalan} Adet</b></div>
+                ${gosterilenNot ? `<div style="margin-top:5px; font-size:0.88em; border-top:1px dashed #000; padding-top:4px;"><b>Not:</b> ${termalHtmlEsc(gosterilenNot)}</div>` : ''}
+                <div class="tm-imza">
+                    <span>Teslim Eden</span>
+                    <span>Teslim Alan</span>
+                </div>
+                <div style="text-align:center; font-size:0.78em; margin-top:8px;">Bizi tercih ettiğiniz için teşekkür ederiz.</div>
+            `;
+
+            let waMesaj = `📦 *${isletme} - EMANET TESLİMAT FİŞİ*\n📅 *Tarih:* ${tarihFmt}\n👤 *Müşteri:* ${kayit.musteri}\n🌾 *Ürün:* ${kayit.urun}\n🚚 *Teslim Edilen:* *${gosterilenAdet} Adet*\n📊 *Toplam Alınan:* ${teslimEdilenToplam} / ${toplam} Adet\n⏳ *Kalan Emanet:* *${kalan} Adet*${gosterilenNot ? `\n📝 *Not:* ${gosterilenNot}` : ''}`;
+
+            termalMakbuzGoster({
+                modalBaslik: '🧻 Emanet Teslimat Fişi (58mm / 80mm)',
+                html,
+                waMesaj
+            });
+        }
+
+        function tahsilatEkrandanMakbuzAc() {
+            let musteri = document.getElementById('t-musteri')?.value.trim();
+            let tutar = Number(document.getElementById('t-tutar')?.value || 0);
+            let kanal = document.getElementById('t-kanal')?.value || 'Nakit (Kasa)';
+            let tip = document.getElementById('t-islem-tipi')?.value || 'Tahsilat';
+            let tarih = document.getElementById('t-tarih')?.value || new Date().toISOString().slice(0, 16);
+            let aciklama = document.getElementById('t-aciklama')?.value.trim() || '';
+
+            if (!musteri) return alert('Lütfen makbuz için müşteri adını seçin veya yazın.');
+            if (!Number.isFinite(tutar) || tutar <= 0) return alert('Lütfen geçerli bir tutar girin.');
+
+            let oncekiBorc = Number((veritabani.borclar || {})[musteri] || 0);
+            let kalanBorc = tip === 'Ödeme Yapıldı' ? oncekiBorc + tutar : oncekiBorc - tutar;
+
+            anindaTahsilatMakbuzuAc({
+                musteri,
+                tutar,
+                kanal,
+                tip,
+                tarih,
+                aciklama,
+                oncekiBorc,
+                kalanBorc
+            });
+        }
+
+        function anindaTahsilatMakbuzuAc(v) {
+            let ayar = veritabani.ayarlar || varsayilanAyarlar();
+            let isletme = ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ';
+            let tarihFmt = String(v.tarih || new Date().toISOString().slice(0, 16)).replace('T', ' ');
+            let baslik = v.tip === 'Ödeme Yapıldı' ? 'ÖDEME MAKBUZU' : (v.tip === 'İade / İskonto' ? 'İADE / İSKONTO MAKBUZU' : 'TAHSİLAT MAKBUZU');
+            let odemeKisa = String(v.kanal || 'Nakit').replace(' (Kasa)', '').replace(' (Banka)', '');
+
+            let html = `
+                <div class="tm-baslik">
+                    <div style="font-weight:900; font-size:1.15em;">${termalHtmlEsc(isletme)}</div>
+                    <div style="font-size:0.88em; font-weight:700; margin-top:2px;">${baslik}</div>
+                    <div style="font-size:0.8em; margin-top:2px;">${termalHtmlEsc(tarihFmt)}</div>
+                </div>
+                <div class="tm-satir"><span>Müşteri:</span><b>${termalHtmlEsc(v.musteri)}</b></div>
+                <div class="tm-satir"><span>Ödeme Şekli:</span><b>${termalHtmlEsc(odemeKisa)}</b></div>
+                <div class="tm-kutu">
+                    <div style="font-size:0.85em;">${v.tip === 'Ödeme Yapıldı' ? 'ÖDENEN TUTAR' : 'ALINAN TUTAR'}</div>
+                    <div style="font-size:1.35em;">${termalParaFmt(v.tutar)}</div>
+                </div>
+                <div class="tm-satir"><span>Önceki Borç:</span><span>${termalParaFmt(v.oncekiBorc)}</span></div>
+                <div class="tm-satir" style="border-top:1px dashed #000; padding-top:4px; font-size:1.08em;"><span><b>KALAN BORÇ:</b></span><b>${termalParaFmt(v.kalanBorc)}</b></div>
+                ${v.aciklama ? `<div style="margin-top:5px; font-size:0.88em; border-top:1px dashed #000; padding-top:4px;"><b>Not:</b> ${termalHtmlEsc(v.aciklama)}</div>` : ''}
+                <div class="tm-imza">
+                    <span>Tahsil Eden</span>
+                    <span>Ödeyen</span>
+                </div>
+                <div style="text-align:center; font-size:0.78em; margin-top:8px;">Ödemeniz için teşekkür ederiz.</div>
+            `;
+
+            let waMesaj = `🧾 *${isletme} - ${baslik}*\n📅 *Tarih:* ${tarihFmt}\n👤 *Müşteri:* ${v.musteri}\n💵 *Alınan:* *${termalParaFmt(v.tutar)}*\n💳 *Ödeme Şekli:* ${odemeKisa}\n📉 *Önceki Borç:* ${termalParaFmt(v.oncekiBorc)}\n📌 *Kalan Borç:* *${termalParaFmt(v.kalanBorc)}*${v.aciklama ? `\n📝 *Not:* ${v.aciklama}` : ''}`;
+
+            termalMakbuzGoster({
+                modalBaslik: '🧾 Anında Tahsilat Makbuzu (58mm / 80mm)',
+                html,
+                waMesaj
+            });
+        }
+
+        /* --- ÇALIŞAN YETKİ TİKLERİ --- */
+        const CALISAN_EKRAN_KATALOG = [
+            { key: 'satis', ad: '🛒 Yeni Satış' },
+            { key: 'hizli-satis', ad: '⚡ Hızlı Satış' },
+            { key: 'tahsilat', ad: '💰 Tahsilat Al' },
+            { key: 'emanet', ad: '📦 Emanet / Parça Teslimat' },
+            { key: 'borc', ad: '📒 Borç Takibi / Cariler' },
+            { key: 'stok', ad: '📦 Stok & Fiyat Kataloğu' },
+            { key: 'kurban', ad: '🐂 Kurbanlık & Hisse' },
+            { key: 'ozemyem', ad: '🌾 Özlem Yem' },
+            { key: 'ceksenet', ad: '🧾 Çek & Senet' },
+            { key: 'gecmis', ad: '🧾 İşlem Geçmişi' },
+            { key: 'gider', ad: '💸 Gider & Araç Masrafı' },
+            { key: 'raporlar', ad: '📊 Raporlar & Kasa' },
+            { key: 'onay', ad: '🔔 Onay Bekleyenler' },
+            { key: 'musteriler', ad: '📍 Müşteri Konum' },
+            { key: 'fatura', ad: '🧾 Fatura Kes' },
+            { key: 'alislar', ad: '🚚 Alış & Tedarikçi' },
+            { key: 'nakliye', ad: '🚚 Nakliye' },
+            { key: 'silaj', ad: '🌽 Silajlar' },
+            { key: 'tarla', ad: '🚜 Tarlalar' },
+            { key: 'suru', ad: '🐄 Sürü Takibi' }
+        ];
+
+        function calisanYetkiVarsayilan() {
+            return {
+                ekranlar: ['satis', 'hizli-satis', 'emanet', 'tahsilat', 'borc', 'stok', 'kurban'],
+                maliyetGizle: true,
+                silmeGizle: true,
+                bakiyeGizle: false
+            };
+        }
+
+        function calisanYetkiGetir() {
+            let kayitli = veritabani.ayarlar && veritabani.ayarlar.calisanYetkileri;
+            if (!kayitli || !Array.isArray(kayitli.ekranlar)) return calisanYetkiVarsayilan();
+            return {
+                ekranlar: kayitli.ekranlar,
+                maliyetGizle: kayitli.maliyetGizle !== false,
+                silmeGizle: kayitli.silmeGizle !== false,
+                bakiyeGizle: kayitli.bakiyeGizle === true
+            };
+        }
+
+        function calisanYetkiModalAc() {
+            let y = calisanYetkiGetir();
+            let list = document.getElementById('calisan-yetki-ekran-listesi');
+            if (!list) return;
+            document.getElementById('cy-maliyet-gizle').checked = y.maliyetGizle;
+            document.getElementById('cy-silme-gizle').checked = y.silmeGizle;
+            document.getElementById('cy-bakiye-gizle').checked = y.bakiyeGizle;
+            list.innerHTML = CALISAN_EKRAN_KATALOG.map(item => `
+                <label style="display:flex; align-items:center; gap:8px; background:#0d121d; border:1px solid var(--border-subtle); border-radius:8px; padding:8px 10px; font-size:12.5px; color:#e2e8f0; cursor:pointer;">
+                    <input type="checkbox" class="cy-ekran-cb" value="${item.key}" ${y.ekranlar.includes(item.key) ? 'checked' : ''} style="width:18px; height:18px; accent-color:#10b981;">
+                    <span>${item.ad}</span>
+                </label>
+            `).join('');
+            document.getElementById('calisan-yetki-modal')?.classList.remove('hidden');
+        }
+
+        function calisanYetkiHazirSec(tip) {
+            let secili = [];
+            if (tip === 'satis-emanet') {
+                secili = ['satis', 'hizli-satis', 'emanet'];
+                document.getElementById('cy-maliyet-gizle').checked = true;
+                document.getElementById('cy-silme-gizle').checked = true;
+                document.getElementById('cy-bakiye-gizle').checked = true;
+            } else if (tip === 'kasiyer') {
+                secili = ['satis', 'hizli-satis', 'tahsilat', 'emanet', 'borc'];
+                document.getElementById('cy-maliyet-gizle').checked = true;
+                document.getElementById('cy-silme-gizle').checked = true;
+                document.getElementById('cy-bakiye-gizle').checked = false;
+            } else {
+                secili = CALISAN_EKRAN_KATALOG.map(i => i.key);
+                document.getElementById('cy-maliyet-gizle').checked = false;
+                document.getElementById('cy-silme-gizle').checked = false;
+                document.getElementById('cy-bakiye-gizle').checked = false;
+            }
+            document.querySelectorAll('.cy-ekran-cb').forEach(cb => {
+                cb.checked = secili.includes(cb.value);
+            });
+        }
+
+        function calisanYetkileriniKaydet() {
+            let ekranlar = Array.from(document.querySelectorAll('.cy-ekran-cb:checked')).map(cb => cb.value);
+            if (!veritabani.ayarlar) veritabani.ayarlar = varsayilanAyarlar();
+            veritabani.ayarlar.calisanYetkileri = {
+                ekranlar,
+                maliyetGizle: document.getElementById('cy-maliyet-gizle').checked,
+                silmeGizle: document.getElementById('cy-silme-gizle').checked,
+                bakiyeGizle: document.getElementById('cy-bakiye-gizle').checked
+            };
+            verileriKaydet('Çalışan Yetkileri');
+            personelModunuUygula();
+            document.getElementById('calisan-yetki-modal')?.classList.add('hidden');
+            alert('✅ Çalışan yetki tikleri kaydedildi!');
+        }
+
+        function calisanEkranYetkisiVarMi(screenName) {
+            if (!document.body.classList.contains('personel-modu')) return true;
+            if (!screenName || screenName === 'home' || screenName === 'fis') return true;
+            let y = calisanYetkiGetir();
+            let raporGrubu = ['finans', 'gunluk', 'aylik', 'raporlar'];
+            if (raporGrubu.includes(screenName)) return y.ekranlar.includes('raporlar');
+            let bilinen = CALISAN_EKRAN_KATALOG.some(i => i.key === screenName);
+            if (!bilinen) return true;
+            return y.ekranlar.includes(screenName);
+        }
+
+        function calisanYetkileriniUygula(aktifMi) {
+            let y = calisanYetkiGetir();
+            document.body.classList.toggle('yetki-maliyet-gizli', aktifMi && y.maliyetGizle);
+            document.body.classList.toggle('yetki-silme-gizli', aktifMi && y.silmeGizle);
+            document.body.classList.toggle('yetki-bakiye-gizli', aktifMi && y.bakiyeGizle);
+
+            document.querySelectorAll('.menu-card, .rail-btn').forEach(el => {
+                let oc = el.getAttribute('onclick') || '';
+                let m = oc.match(/openScreen\('([^']+)'\)/);
+                if (!m) return;
+                let ekran = m[1];
+                if (!aktifMi) {
+                    el.classList.remove('yetki-disi');
+                } else {
+                    el.classList.toggle('yetki-disi', !calisanEkranYetkisiVarMi(ekran));
+                }
+            });
+        }
+
+    </script>
 </body>
 </html>
