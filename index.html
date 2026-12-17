@@ -10516,64 +10516,77 @@
             });
 
             if (hocaModu || fiyatliTekSayfa) {
-                // MODERN A4 KURBAN KESİM & FİYAT LİSTESİ (Tam=SİYAH, Hisseli=KIRMIZI)
+                // EXECUTIVE MODERN A4 KURBAN KESİM & FİYAT LİSTESİ (Tam=SİYAH, Hisseli=KIRMIZI)
                 const firmaAdi = String(ayar.isletmeAdi || 'DEMİRKAPI BESİCİLİK').toLocaleUpperCase('tr-TR');
                 const firmaTel = ayar.tel || ayar.yoneticiTel || '05372125465';
                 const bugun = new Date().toLocaleDateString('tr-TR');
                 const genelKalan = Math.max(0, genelToplam - genelOdenen);
 
                 let html = `
-                    <div style="font-family:'Segoe UI', Inter, Arial, sans-serif; color:#0f172a; -webkit-print-color-adjust:exact; print-color-adjust:exact;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 15px; border-radius:10px; background:linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color:#ffffff; margin-bottom:10px; box-sizing:border-box; width:100%; -webkit-print-color-adjust:exact; print-color-adjust:exact;">
-                            <div style="display:flex; align-items:center; gap:13px; min-width:0;">
-                                ${ayar.logo ? `<div style="background:#ffffff; padding:4px 7px; border-radius:8px; display:flex; align-items:center; flex-shrink:0;"><img src="${ayar.logo}" style="height:56px; width:auto; max-width:110px; object-fit:contain;" alt="Logo"></div>` : ''}
+                    <div style="font-family:'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif; color:#0f172a; width:100%; box-sizing:border-box; border:1.5px solid #cbd5e1; border-radius:12px; overflow:hidden; background:#ffffff; -webkit-print-color-adjust:exact; print-color-adjust:exact;">
+                        <!-- ÜST ÇİFT RENKLİ ŞERİT -->
+                        <div style="display:flex; height:7px; width:100%; -webkit-print-color-adjust:exact; print-color-adjust:exact;">
+                            <div style="flex:3; background:#0f172a;"></div>
+                            <div style="flex:1; background:#059669;"></div>
+                            <div style="flex:0.7; background:#b91c1c;"></div>
+                        </div>
+
+                        <!-- MODERN BAŞLIK / LOGO ALANI -->
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:14px; padding:14px 18px 12px 18px; border-bottom:1.5px solid #e2e8f0; background:linear-gradient(180deg, #f8fafc 0%, #ffffff 100%); box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact;">
+                            <div style="display:flex; align-items:center; gap:14px; min-width:0;">
+                                ${ayar.logo ? `<div style="background:#ffffff; border:1.5px solid #e2e8f0; padding:4px 7px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0;"><img src="${ayar.logo}" style="height:62px; width:auto; max-width:118px; object-fit:contain;" alt="Logo"></div>` : ''}
                                 <div style="min-width:0;">
-                                    <div style="font-size:21px; font-weight:900; letter-spacing:0.5px; line-height:1.12;">${firmaAdi}</div>
-                                    <div style="font-size:11px; font-weight:600; color:#cbd5e1; margin-top:3px; letter-spacing:0.3px;">${fiyatliTekSayfa ? 'KURBANLIK KESİM &amp; FİYAT LİSTESİ' : 'KURBANLIK KESİM &amp; HİSSEDAR LİSTESİ (FİYATSIZ)'}</div>
+                                    <div style="font-size:23px; font-weight:900; color:#0f172a; letter-spacing:0.4px; line-height:1.1;">${firmaAdi}</div>
+                                    <div style="display:inline-flex; align-items:center; gap:6px; margin-top:5px;">
+                                        <span style="display:inline-block; width:18px; height:3px; border-radius:99px; background:${fiyatliTekSayfa ? '#059669' : '#b91c1c'};"></span>
+                                        <span style="font-size:10.5px; font-weight:800; color:${fiyatliTekSayfa ? '#047857' : '#991b1b'}; letter-spacing:0.6px;">${fiyatliTekSayfa ? 'KURBANLIK KESİM &amp; FİYAT LİSTESİ' : 'KURBANLIK KESİM &amp; HİSSEDAR LİSTESİ'}</span>
+                                    </div>
                                 </div>
                             </div>
-                            <div style="text-align:right; flex-shrink:0;">
-                                <div style="display:inline-block; background:#10b981; color:#052e16; font-weight:900; font-size:12.5px; padding:4px 11px; border-radius:999px; letter-spacing:0.4px; white-space:nowrap;">📞 ${firmaTel}</div>
-                                <div style="font-size:9.5px; color:#cbd5e1; margin-top:4px; white-space:nowrap;">${bugun} • <b>${liste.length}</b> Hayvan (${tamHayvanlar.length} Tam • ${hisseliHayvanlar.length} Hisseli)</div>
+                            <div style="text-align:right; flex-shrink:0; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:10px; padding:7px 12px;">
+                                <div style="font-size:13px; font-weight:900; color:#0f172a; letter-spacing:0.3px; white-space:nowrap;">📞 ${firmaTel}</div>
+                                <div style="font-size:9.5px; font-weight:700; color:#475569; margin-top:2px; white-space:nowrap;">${bugun} • ${liste.length} Hayvan</div>
+                                <div style="font-size:9px; color:#64748b; margin-top:1px; white-space:nowrap;">${tamHayvanlar.length} Tam &nbsp;|&nbsp; <b style="color:#991b1b;">${hisseliHayvanlar.length} Hisseli</b></div>
                             </div>
                         </div>
 
+                        <div style="padding:12px 16px 14px 16px; box-sizing:border-box;">
                         ${fiyatliTekSayfa ? `
-                        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:7px; margin-bottom:10px; -webkit-print-color-adjust:exact; print-color-adjust:exact;">
-                            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:6px 8px; text-align:center;">
-                                <div style="font-size:8.5px; font-weight:800; color:#64748b; letter-spacing:0.4px;">TOPLAM HAYVAN</div>
-                                <div style="font-size:14px; font-weight:900; color:#0f172a; margin-top:1px;">${liste.length} Adet</div>
-                            </div>
-                            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:6px 8px; text-align:center;">
-                                <div style="font-size:8.5px; font-weight:800; color:#64748b; letter-spacing:0.4px;">TOPLAM TUTAR</div>
-                                <div style="font-size:14px; font-weight:900; color:#0f172a; margin-top:1px; font-variant-numeric:tabular-nums;">${genelToplam.toLocaleString('tr-TR')} ₺</div>
-                            </div>
-                            <div style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:8px; padding:6px 8px; text-align:center;">
-                                <div style="font-size:8.5px; font-weight:800; color:#047857; letter-spacing:0.4px;">ALINAN ÖDEME</div>
-                                <div style="font-size:14px; font-weight:900; color:#065f46; margin-top:1px; font-variant-numeric:tabular-nums;">${genelOdenen.toLocaleString('tr-TR')} ₺</div>
-                            </div>
-                            <div style="background:#fef2f2; border:1px solid #fecaca; border-radius:8px; padding:6px 8px; text-align:center;">
-                                <div style="font-size:8.5px; font-weight:800; color:#b91c1c; letter-spacing:0.4px;">KALAN ALACAK</div>
-                                <div style="font-size:14px; font-weight:900; color:#991b1b; margin-top:1px; font-variant-numeric:tabular-nums;">${genelKalan.toLocaleString('tr-TR')} ₺</div>
-                            </div>
-                        </div>` : ''}
+                            <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:11px; -webkit-print-color-adjust:exact; print-color-adjust:exact;">
+                                <div style="background:#f8fafc; border:1px solid #cbd5e1; border-top:3px solid #334155; border-radius:8px; padding:6px 8px; text-align:center;">
+                                    <div style="font-size:8.5px; font-weight:800; color:#64748b; letter-spacing:0.4px;">TOPLAM HAYVAN</div>
+                                    <div style="font-size:13.5px; font-weight:900; color:#0f172a; margin-top:2px;">${liste.length} Adet</div>
+                                </div>
+                                <div style="background:#f8fafc; border:1px solid #cbd5e1; border-top:3px solid #0f172a; border-radius:8px; padding:6px 8px; text-align:center;">
+                                    <div style="font-size:8.5px; font-weight:800; color:#64748b; letter-spacing:0.4px;">TOPLAM TUTAR</div>
+                                    <div style="font-size:13.5px; font-weight:900; color:#0f172a; margin-top:2px; font-variant-numeric:tabular-nums;">${genelToplam.toLocaleString('tr-TR')} ₺</div>
+                                </div>
+                                <div style="background:#ecfdf5; border:1px solid #a7f3d0; border-top:3px solid #059669; border-radius:8px; padding:6px 8px; text-align:center;">
+                                    <div style="font-size:8.5px; font-weight:800; color:#047857; letter-spacing:0.4px;">ALINAN ÖDEME</div>
+                                    <div style="font-size:13.5px; font-weight:900; color:#065f46; margin-top:2px; font-variant-numeric:tabular-nums;">${genelOdenen.toLocaleString('tr-TR')} ₺</div>
+                                </div>
+                                <div style="background:#fef2f2; border:1px solid #fecaca; border-top:3px solid #dc2626; border-radius:8px; padding:6px 8px; text-align:center;">
+                                    <div style="font-size:8.5px; font-weight:800; color:#b91c1c; letter-spacing:0.4px;">KALAN ALACAK</div>
+                                    <div style="font-size:13.5px; font-weight:900; color:#991b1b; margin-top:2px; font-variant-numeric:tabular-nums;">${genelKalan.toLocaleString('tr-TR')} ₺</div>
+                                </div>
+                            </div>` : ''}
 
-                        <div style="border:1px solid #cbd5e1; border-radius:10px; overflow:hidden; -webkit-print-color-adjust:exact; print-color-adjust:exact;">
-                            <table style="width:100%; border-collapse:collapse; font-size:11.5px; line-height:1.3;">
-                                <thead>
-                                    <tr style="background:#f1f5f9; border-bottom:1.5px solid #cbd5e1; -webkit-print-color-adjust:exact; print-color-adjust:exact;">
-                                        <th style="padding:7px 5px; width:44px; text-align:center; font-size:9.5px; font-weight:800; color:#475569; letter-spacing:0.4px;">NO</th>
-                                        <th style="padding:7px 9px; text-align:left; font-size:9.5px; font-weight:800; color:#475569; letter-spacing:0.4px;">ALICI / HİSSEDARLAR</th>
-                                        ${fiyatliTekSayfa ? `
-                                        <th style="padding:7px 7px; width:86px; text-align:right; font-size:9.5px; font-weight:800; color:#475569; letter-spacing:0.4px;">FİYAT</th>
-                                        <th style="padding:7px 7px; width:82px; text-align:right; font-size:9.5px; font-weight:800; color:#047857; letter-spacing:0.4px;">ALINAN</th>
-                                        <th style="padding:7px 8px; width:82px; text-align:right; font-size:9.5px; font-weight:800; color:#b91c1c; letter-spacing:0.4px;">KALAN</th>
-                                        ` : `
-                                        <th style="padding:7px 8px; width:74px; text-align:center; font-size:9.5px; font-weight:800; color:#475569; letter-spacing:0.4px;">DURUM</th>
-                                        `}
-                                    </tr>
-                                </thead>
-                                <tbody>
+                            <div style="border:1px solid #cbd5e1; border-radius:9px; overflow:hidden; -webkit-print-color-adjust:exact; print-color-adjust:exact;">
+                                <table style="width:100%; border-collapse:collapse; table-layout:fixed; font-size:11.5px; line-height:1.28;">
+                                    <thead>
+                                        <tr style="background:#0f172a; color:#ffffff; -webkit-print-color-adjust:exact; print-color-adjust:exact;">
+                                            <th style="padding:7px 4px; width:46px; text-align:center; font-size:9.5px; font-weight:800; letter-spacing:0.5px;">NO</th>
+                                            <th style="padding:7px 9px; text-align:left; font-size:9.5px; font-weight:800; letter-spacing:0.5px;">ALICI / HİSSEDARLAR</th>
+                                            ${fiyatliTekSayfa ? `
+                                            <th style="padding:7px 6px; width:82px; text-align:right; font-size:9.5px; font-weight:800; letter-spacing:0.4px;">FİYAT</th>
+                                            <th style="padding:7px 6px; width:78px; text-align:right; font-size:9.5px; font-weight:800; color:#6ee7b7; letter-spacing:0.4px;">ALINAN</th>
+                                            <th style="padding:7px 8px; width:82px; text-align:right; font-size:9.5px; font-weight:800; color:#fca5a5; letter-spacing:0.4px;">KALAN</th>
+                                            ` : `
+                                            <th style="padding:7px 8px; width:78px; text-align:center; font-size:9.5px; font-weight:800; letter-spacing:0.5px;">DURUM</th>
+                                            `}
+                                        </tr>
+                                    </thead>
+                                    <tbody>
                 `;
 
                 liste.forEach((k, idx) => {
@@ -10583,10 +10596,10 @@
                     let hisseMi = !tamMi || doluIsimler.length > 1;
                     let toplamHisse = Number(k.hisseSayisi || hisseler.length || 7);
                     let siraNo = k.kesim ? String(k.kesim).trim() : String(idx + 1);
-                    let satirBg = hisseMi ? (idx % 2 === 0 ? '#fff5f5' : '#ffffff') : (idx % 2 === 0 ? '#f8fafc' : '#ffffff');
-                    let solCizgi = hisseMi ? '3.5px solid #dc2626' : '3.5px solid #334155';
+                    let satirBg = hisseMi ? (idx % 2 === 0 ? '#fef2f2' : '#ffffff') : (idx % 2 === 0 ? '#f8fafc' : '#ffffff');
+                    let solCizgi = hisseMi ? '4px solid #dc2626' : '4px solid #334155';
                     let noStil = hisseMi
-                        ? 'background:#fee2e2; color:#991b1b; border:1px solid #fca5a5;'
+                        ? 'background:#fee2e2; color:#991b1b; border:1px solid #f87171;'
                         : 'background:#e2e8f0; color:#0f172a; border:1px solid #cbd5e1;';
 
                     let isimHtml = '';
@@ -10594,29 +10607,29 @@
                         let ad = doluIsimler[0] || String(k.ad || 'İSİM GİRİLMEDİ').toLocaleUpperCase('tr-TR');
                         isimHtml = `
                             <span style="color:#0f172a; font-weight:900; font-size:12px;">${ad}</span>
-                            <span style="display:inline-block; margin-left:6px; padding:1px 6px; border-radius:999px; font-size:8.5px; font-weight:800; background:#e2e8f0; color:#334155; vertical-align:middle;">TAM</span>
+                            <span style="display:inline-block; margin-left:6px; padding:1px 6px; border-radius:999px; font-size:8px; font-weight:800; background:#e2e8f0; color:#334155; vertical-align:middle;">TAM</span>
                         `;
                     } else if (doluIsimler.length === 0) {
                         isimHtml = `
-                            <span style="color:#b91c1c; font-weight:900; font-size:11.5px;">${String(k.ad || 'HİSSELİ').toLocaleUpperCase('tr-TR')}</span>
-                            <span style="display:inline-block; margin-left:6px; padding:1px 6px; border-radius:999px; font-size:8.5px; font-weight:800; background:#fee2e2; color:#991b1b; vertical-align:middle;">0/${toplamHisse} HİSSE</span>
+                            <span style="color:#991b1b; font-weight:900; font-size:11.5px;">${String(k.ad || 'HİSSELİ').toLocaleUpperCase('tr-TR')}</span>
+                            <span style="display:inline-block; margin-left:6px; padding:1px 6px; border-radius:999px; font-size:8px; font-weight:800; background:#fee2e2; color:#991b1b; vertical-align:middle;">0/${toplamHisse} HİSSE</span>
                         `;
                     } else if (doluIsimler.length === 1) {
                         let bosSayi = Math.max(0, toplamHisse - 1);
                         isimHtml = `
-                            <span style="color:#b91c1c; font-weight:900; font-size:12px;">${doluIsimler[0]}</span>
-                            <span style="display:inline-block; margin-left:6px; padding:1px 6px; border-radius:999px; font-size:8.5px; font-weight:800; background:#fee2e2; color:#991b1b; vertical-align:middle;">${toplamHisse} HİSSE${bosSayi > 0 ? ' • ' + bosSayi + ' BOŞ' : ''}</span>
+                            <span style="color:#991b1b; font-weight:900; font-size:12px;">${doluIsimler[0]}</span>
+                            <span style="display:inline-block; margin-left:6px; padding:1px 6px; border-radius:999px; font-size:8px; font-weight:800; background:#fee2e2; color:#991b1b; vertical-align:middle;">${toplamHisse} HİSSE${bosSayi > 0 ? ' • ' + bosSayi + ' BOŞ' : ''}</span>
                         `;
                     } else {
                         let ilk = doluIsimler[0];
                         let digerleri = doluIsimler.slice(1).join(' • ');
                         let bosSayi = Math.max(0, toplamHisse - doluIsimler.length);
                         isimHtml = `
-                            <div>
-                                <span style="color:#b91c1c; font-weight:900; font-size:12px;">${ilk}</span>
-                                <span style="display:inline-block; margin-left:5px; padding:1px 6px; border-radius:999px; font-size:8.5px; font-weight:800; background:#fee2e2; color:#991b1b; vertical-align:middle;">${doluIsimler.length}/${toplamHisse} HİSSE${bosSayi > 0 ? ' • ' + bosSayi + ' BOŞ' : ''}</span>
+                            <div style="word-break:break-word;">
+                                <span style="color:#991b1b; font-weight:900; font-size:12px;">${ilk}</span>
+                                <span style="display:inline-block; margin-left:5px; padding:1px 6px; border-radius:999px; font-size:8px; font-weight:800; background:#fee2e2; color:#991b1b; vertical-align:middle;">${doluIsimler.length}/${toplamHisse} HİSSE${bosSayi > 0 ? ' • ' + bosSayi + ' BOŞ' : ''}</span>
                             </div>
-                            <div style="color:#991b1b; font-weight:700; font-size:9.8px; margin-top:1px; line-height:1.25;">(${digerleri})</div>
+                            <div style="color:#b91c1c; font-weight:700; font-size:9.5px; margin-top:2px; line-height:1.25; word-break:break-word;">(${digerleri})</div>
                         `;
                     }
 
@@ -10631,13 +10644,13 @@
                             </td>
                             <td style="padding:6px 9px; vertical-align:middle;">${isimHtml}</td>
                             ${fiyatliTekSayfa ? `
-                            <td style="padding:6px 7px; text-align:right; white-space:nowrap; font-weight:800; font-size:11px; color:#0f172a; font-variant-numeric:tabular-nums; vertical-align:middle;">${fiyat.toLocaleString('tr-TR')} ₺</td>
-                            <td style="padding:6px 7px; text-align:right; white-space:nowrap; font-weight:800; font-size:11px; color:#047857; font-variant-numeric:tabular-nums; vertical-align:middle;">${odenen.toLocaleString('tr-TR')} ₺</td>
+                            <td style="padding:6px 6px; text-align:right; white-space:nowrap; font-weight:800; font-size:10.5px; color:#0f172a; font-variant-numeric:tabular-nums; vertical-align:middle;">${fiyat.toLocaleString('tr-TR')} ₺</td>
+                            <td style="padding:6px 6px; text-align:right; white-space:nowrap; font-weight:800; font-size:10.5px; color:#047857; font-variant-numeric:tabular-nums; vertical-align:middle;">${odenen.toLocaleString('tr-TR')} ₺</td>
                             <td style="padding:6px 8px; text-align:right; white-space:nowrap; vertical-align:middle;">
-                                <span style="display:inline-block; padding:2px 6px; border-radius:6px; font-weight:900; font-size:10.5px; font-variant-numeric:tabular-nums; ${kalan > 0 ? 'background:#fee2e2; color:#991b1b;' : 'background:#dcfce7; color:#166534;'}">${kalan.toLocaleString('tr-TR')} ₺</span>
+                                <span style="display:inline-block; padding:2px 6px; border-radius:6px; font-weight:900; font-size:10px; font-variant-numeric:tabular-nums; ${kalan > 0 ? 'background:#fee2e2; color:#991b1b;' : 'background:#dcfce7; color:#166534;'}">${kalan.toLocaleString('tr-TR')} ₺</span>
                             </td>
                             ` : `
-                            <td style="padding:6px 8px; text-align:center; vertical-align:middle; font-size:10.5px; color:#64748b; font-weight:700; white-space:nowrap;">☐ Kesildi</td>
+                            <td style="padding:6px 8px; text-align:center; vertical-align:middle; font-size:10.5px; color:#475569; font-weight:700; white-space:nowrap;">☐ Kesildi</td>
                             `}
                         </tr>
                     `;
@@ -10646,21 +10659,27 @@
                 if (fiyatliTekSayfa) {
                     html += `
                         <tr style="background:#0f172a; color:#ffffff; font-weight:900; -webkit-print-color-adjust:exact; print-color-adjust:exact;">
-                            <td colspan="2" style="padding:8px 10px; font-size:11px; letter-spacing:0.3px;">GENEL TOPLAM (${liste.length} Hayvan • ${tamHayvanlar.length} Tam • ${hisseliHayvanlar.length} Hisseli)</td>
-                            <td style="padding:8px 7px; text-align:right; white-space:nowrap; font-size:11.5px; font-variant-numeric:tabular-nums;">${genelToplam.toLocaleString('tr-TR')} ₺</td>
-                            <td style="padding:8px 7px; text-align:right; white-space:nowrap; font-size:11.5px; color:#6ee7b7; font-variant-numeric:tabular-nums;">${genelOdenen.toLocaleString('tr-TR')} ₺</td>
-                            <td style="padding:8px 8px; text-align:right; white-space:nowrap; font-size:11.5px; color:#fca5a5; font-variant-numeric:tabular-nums;">${genelKalan.toLocaleString('tr-TR')} ₺</td>
+                            <td colspan="2" style="padding:8px 10px; font-size:10.5px; letter-spacing:0.3px;">GENEL TOPLAM (${liste.length} Hayvan)</td>
+                            <td style="padding:8px 6px; text-align:right; white-space:nowrap; font-size:10.5px; font-variant-numeric:tabular-nums;">${genelToplam.toLocaleString('tr-TR')} ₺</td>
+                            <td style="padding:8px 6px; text-align:right; white-space:nowrap; font-size:10.5px; color:#6ee7b7; font-variant-numeric:tabular-nums;">${genelOdenen.toLocaleString('tr-TR')} ₺</td>
+                            <td style="padding:8px 8px; text-align:right; white-space:nowrap; font-size:10.5px; color:#fca5a5; font-variant-numeric:tabular-nums;">${genelKalan.toLocaleString('tr-TR')} ₺</td>
                         </tr>
                     `;
                 }
 
                 html += `
-                                </tbody>
-                            </table>
-                        </div>
-                        <div style="margin-top:8px; padding:5px 8px; border-radius:7px; background:#f8fafc; border:1px solid #e2e8f0; font-size:9.5px; color:#475569; display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                            <span><b style="color:#0f172a;">■ Siyah:</b> Tek / Tam Hayvan &nbsp;&nbsp; <b style="color:#b91c1c;">■ Kırmızı:</b> Hisseli Hayvan</span>
-                            <span>${hocaModu ? 'Hoca Kesim Listesi • ' : ''}${bugun}</span>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- ALT BİLGİ / LEJANT -->
+                            <div style="margin-top:10px; padding:7px 10px; border-radius:8px; background:#f8fafc; border:1px solid #e2e8f0; font-size:9.5px; color:#475569; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                                <div style="display:flex; align-items:center; gap:12px;">
+                                    <span><b style="color:#0f172a;">■ Siyah:</b> Tek / Tam Hayvan</span>
+                                    <span><b style="color:#b91c1c;">■ Kırmızı:</b> Hisseli Hayvan</span>
+                                </div>
+                                <div style="font-weight:700; color:#334155; white-space:nowrap;">${hocaModu ? 'Hoca Kesim Listesi • ' : ''}${bugun}</div>
+                            </div>
                         </div>
                     </div>
                 `;
@@ -10779,20 +10798,49 @@
         }
 
         function kurbanA4Yazdir() {
-            let eski = document.getElementById('dinamik-fis-page-style');
+            const alan = document.getElementById('kurban-a4-alani');
+            if (!alan) return;
+            let eski = document.getElementById('kurban-a4-print-iframe');
             if (eski) eski.remove();
-            let stil = document.createElement('style');
-            stil.id = 'dinamik-fis-page-style';
-            stil.textContent = '@media print { @page { size: A4 portrait; margin: 8mm 7mm; } }';
-            document.head.appendChild(stil);
 
-            document.body.classList.add('kurban-yazdir-modu');
-            window.print();
-            setTimeout(() => {
-                document.body.classList.remove('kurban-yazdir-modu');
-                let s = document.getElementById('dinamik-fis-page-style');
-                if (s) s.remove();
-            }, 600);
+            const iframe = document.createElement('iframe');
+            iframe.id = 'kurban-a4-print-iframe';
+            iframe.style.position = 'fixed';
+            iframe.style.right = '0';
+            iframe.style.bottom = '0';
+            iframe.style.width = '0';
+            iframe.style.height = '0';
+            iframe.style.border = '0';
+            document.body.appendChild(iframe);
+
+            const doc = iframe.contentWindow.document;
+            doc.open();
+            doc.write(`<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>${aktifKurbanA4Mod === 'hoca' ? 'Kurban Hoca Listesi' : 'Kurban Fiyat Listesi'}</title><style>
+                @page { size: A4 portrait; margin: 10mm; }
+                * { box-sizing: border-box !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+                html, body { margin: 0 !important; padding: 0 !important; width: 100% !important; background: #ffffff !important; }
+                .a4-sayfa { width: 100% !important; max-width: 190mm !important; margin: 0 auto !important; }
+                tr { page-break-inside: avoid !important; }
+            </style></head><body><div class="a4-sayfa">${alan.innerHTML}</div></body></html>`);
+            doc.close();
+
+            const yazdirBaslat = () => {
+                iframe.contentWindow.focus();
+                iframe.contentWindow.print();
+                setTimeout(() => { iframe.remove(); }, 1000);
+            };
+            const imgs = iframe.contentWindow.document.images;
+            if (imgs && imgs.length > 0) {
+                let yuklendi = 0;
+                const kontrol = () => { if (++yuklendi >= imgs.length) setTimeout(yazdirBaslat, 80); };
+                for (let i = 0; i < imgs.length; i++) {
+                    if (imgs[i].complete) kontrol();
+                    else { imgs[i].onload = kontrol; imgs[i].onerror = kontrol; }
+                }
+                setTimeout(() => { if (yuklendi < imgs.length) yazdirBaslat(); }, 1200);
+            } else {
+                setTimeout(yazdirBaslat, 120);
+            }
         }
 
         function kurbanA4PdfIndir() {
