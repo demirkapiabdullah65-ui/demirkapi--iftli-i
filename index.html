@@ -2117,17 +2117,28 @@
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
+            html:has(body.kurban-yazdir-modu),
+            body.kurban-yazdir-modu {
+                width: 100% !important;
+                max-width: 100% !important;
+                box-sizing: border-box !important;
+            }
             body.kurban-yazdir-modu #kurban-a4-alani {
                 position: static !important;
                 width: 100% !important;
+                max-width: 100% !important;
+                box-sizing: border-box !important;
                 max-height: none !important;
                 overflow: visible !important;
                 border: none !important;
                 border-radius: 0 !important;
-                padding: 0 !important;
-                margin: 0 !important;
+                padding: 2mm 3mm !important;
+                margin: 0 auto !important;
                 box-shadow: none !important;
                 background: #ffffff !important;
+            }
+            body.kurban-yazdir-modu #kurban-a4-alani * {
+                box-sizing: border-box !important;
             }
             body.kurban-yazdir-modu #kurban-a4-alani td,
             body.kurban-yazdir-modu #kurban-a4-alani th {
@@ -10513,17 +10524,17 @@
 
                 let html = `
                     <div style="font-family:'Segoe UI', Inter, Arial, sans-serif; color:#0f172a; -webkit-print-color-adjust:exact; print-color-adjust:exact;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 14px; border-radius:10px; background:linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color:#ffffff; margin-bottom:10px; -webkit-print-color-adjust:exact; print-color-adjust:exact;">
-                            <div style="display:flex; align-items:center; gap:11px;">
-                                ${ayar.logo ? `<div style="background:#ffffff; padding:3px 6px; border-radius:7px; display:flex; align-items:center;"><img src="${ayar.logo}" style="height:36px; width:auto; max-width:80px; object-fit:contain;" alt="Logo"></div>` : ''}
-                                <div>
-                                    <div style="font-size:18px; font-weight:900; letter-spacing:0.6px; line-height:1.1;">${firmaAdi}</div>
-                                    <div style="font-size:10.5px; font-weight:600; color:#cbd5e1; margin-top:2px; letter-spacing:0.3px;">${fiyatliTekSayfa ? 'KURBANLIK KESİM &amp; FİYAT LİSTESİ' : 'KURBANLIK KESİM &amp; HİSSEDAR LİSTESİ (FİYATSIZ)'}</div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 15px; border-radius:10px; background:linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color:#ffffff; margin-bottom:10px; box-sizing:border-box; width:100%; -webkit-print-color-adjust:exact; print-color-adjust:exact;">
+                            <div style="display:flex; align-items:center; gap:13px; min-width:0;">
+                                ${ayar.logo ? `<div style="background:#ffffff; padding:4px 7px; border-radius:8px; display:flex; align-items:center; flex-shrink:0;"><img src="${ayar.logo}" style="height:56px; width:auto; max-width:110px; object-fit:contain;" alt="Logo"></div>` : ''}
+                                <div style="min-width:0;">
+                                    <div style="font-size:21px; font-weight:900; letter-spacing:0.5px; line-height:1.12;">${firmaAdi}</div>
+                                    <div style="font-size:11px; font-weight:600; color:#cbd5e1; margin-top:3px; letter-spacing:0.3px;">${fiyatliTekSayfa ? 'KURBANLIK KESİM &amp; FİYAT LİSTESİ' : 'KURBANLIK KESİM &amp; HİSSEDAR LİSTESİ (FİYATSIZ)'}</div>
                                 </div>
                             </div>
-                            <div style="text-align:right;">
-                                <div style="display:inline-block; background:#10b981; color:#052e16; font-weight:900; font-size:12px; padding:3px 10px; border-radius:999px; letter-spacing:0.4px;">📞 ${firmaTel}</div>
-                                <div style="font-size:9.5px; color:#cbd5e1; margin-top:4px;">${bugun} • <b>${liste.length}</b> Hayvan (${tamHayvanlar.length} Tam • ${hisseliHayvanlar.length} Hisseli)</div>
+                            <div style="text-align:right; flex-shrink:0;">
+                                <div style="display:inline-block; background:#10b981; color:#052e16; font-weight:900; font-size:12.5px; padding:4px 11px; border-radius:999px; letter-spacing:0.4px; white-space:nowrap;">📞 ${firmaTel}</div>
+                                <div style="font-size:9.5px; color:#cbd5e1; margin-top:4px; white-space:nowrap;">${bugun} • <b>${liste.length}</b> Hayvan (${tamHayvanlar.length} Tam • ${hisseliHayvanlar.length} Hisseli)</div>
                             </div>
                         </div>
 
@@ -10772,7 +10783,7 @@
             if (eski) eski.remove();
             let stil = document.createElement('style');
             stil.id = 'dinamik-fis-page-style';
-            stil.textContent = '@media print { @page { size: A4 portrait; margin: 6mm; } }';
+            stil.textContent = '@media print { @page { size: A4 portrait; margin: 8mm 7mm; } }';
             document.head.appendChild(stil);
 
             document.body.classList.add('kurban-yazdir-modu');
