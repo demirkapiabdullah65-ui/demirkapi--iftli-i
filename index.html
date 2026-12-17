@@ -4188,7 +4188,7 @@
                         <div class="gecmis-filtre-grid">
                             <div class="form-group">
                                 <label>Müşteri (Varsayılan: Perakende Peşin)</label>
-                                <input type="text" id="hs-musteri" list="musteri-listesi-datalist" value="Perakende Peşin">
+                                <input type="text" id="hs-musteri" list="musteri-listesi-datalist" value="Perakende Peşin" oninput="hizliSepetiCiz()">
                             </div>
                             <div class="form-group">
                                 <label>Ödeme Kanalı</label>
@@ -4209,6 +4209,22 @@
 
                         <div id="hs-genel-toplam" style="background:var(--accent-tint); border:1px solid var(--accent-border); padding:11px; border-radius:9px; margin-bottom:12px; font-weight:800; color:var(--accent-text); text-align:right; font-size:15px;">
                             Toplam: 0.00 ₺
+                        </div>
+
+                        <div id="hs-para-ustu-kutusu" style="background:rgba(15,23,42,0.82); border:1px solid rgba(56,189,248,0.35); border-radius:11px; padding:10px 12px; margin-bottom:12px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:7px;">
+                                <span style="font-size:12px; font-weight:800; color:#7dd3fc;">💵 Para Üstü Hesaplayıcı</span>
+                                <span id="hs-para-ustu-goster" style="font-size:14px; font-weight:900; color:#94a3b8; font-variant-numeric:tabular-nums;">Para Üstü: —</span>
+                            </div>
+                            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                                <input type="number" step="0.01" id="hs-verilen-nakit" placeholder="Verilen para (örn: 2000)" oninput="hizliParaUstuHesapla()" style="flex:1; min-width:140px; padding:8px 10px; font-size:13.5px; font-weight:800;">
+                                <button type="button" class="pos-quick-chip" onclick="hizliBanknotSec('tam')">Tam</button>
+                                <button type="button" class="pos-quick-chip" onclick="hizliBanknotSec(500)">500₺</button>
+                                <button type="button" class="pos-quick-chip" onclick="hizliBanknotSec(1000)">1.000₺</button>
+                                <button type="button" class="pos-quick-chip" onclick="hizliBanknotSec(2000)">2.000₺</button>
+                                <button type="button" class="pos-quick-chip" onclick="hizliBanknotSec(5000)">5.000₺</button>
+                                <button type="button" class="pos-quick-chip" onclick="hizliBanknotSec(0)" style="color:#fca5a5;">Sil</button>
+                            </div>
                         </div>
 
                         <div class="gecmis-filtre-grid">
@@ -6566,6 +6582,7 @@
 
         function satisMusteriDegisti(deger) {
             cariKrediLimitUyariKontrol(deger);
+            if (typeof satisTumSonFiyatlariGuncelle === 'function') satisTumSonFiyatlariGuncelle();
             let borcRozet = document.getElementById('s-musteri-borc-rozet');
             if (borcRozet) {
                 let mAd = String(deger || '').trim();
@@ -8045,7 +8062,7 @@
                     <select class="urun-select" onchange="urunSecildi(this)" style="border-radius:10px; font-weight:600;">${secenekler}</select>
                 </div>
                 <div class="form-group" style="margin-bottom:8px;">
-                    <input type="text" class="urun-yeni-input" value="${varsayilanUrun && !stokUrunleri.includes(varsayilanUrun) ? varsayilanUrun : ''}" placeholder="Veya yeni ürün adı yazın (opsiyonel)..." oninput="satisCanliOzetGuncelle()" style="border-radius:10px; font-size:12.5px;">
+                    <input type="text" class="urun-yeni-input" value="${varsayilanUrun && !stokUrunleri.includes(varsayilanUrun) ? varsayilanUrun : ''}" placeholder="Veya yeni ürün adı yazın (opsiyonel)..." oninput="satisCanliOzetGuncelle(); satisSatirSonFiyatGuncelle(this.closest('.urun-satir'));" style="border-radius:10px; font-size:12.5px;">
                 </div>
                 <div style="display:grid; grid-template-columns: 1.15fr 1fr; gap:8px;">
                     <div class="form-group" style="margin-bottom:0;">
@@ -8061,8 +8078,10 @@
                         <input type="number" step="0.01" class="urun-fiyat" value="${initFiyat}" placeholder="0.00" oninput="satisCanliOzetGuncelle()" style="font-weight:700;">
                     </div>
                 </div>
+                <div class="urun-son-fiyat-bilgi" style="margin-top:6px;"></div>
             `;
             konteynir.appendChild(div);
+            satisSatirSonFiyatGuncelle(div);
             satisCanliOzetGuncelle();
         }
 
@@ -8086,6 +8105,7 @@
                     satir.querySelector('.urun-fiyat').value = satisFiyati;
                 }
             }
+            satisSatirSonFiyatGuncelle(satir);
             satisCanliOzetGuncelle();
         }
 
@@ -12725,6 +12745,7 @@
                     }).join('');
                 }
             }
+            if (document.getElementById('hs-verilen-nakit')) document.getElementById('hs-verilen-nakit').value = '';
             hizliSepetiCiz();
         }
 
@@ -12756,7 +12777,58 @@
         function hizliSepetToplamHesapla() {
             let toplam = hizliSepet.reduce((acc, item) => acc + (Number(item.adet || 0) * Number(item.fiyat || 0)), 0);
             let el = document.getElementById('hs-genel-toplam');
-            if (el) el.innerText = `Toplam: ${toplam.toFixed(2)} ₺`;
+            if (el) el.innerText = `Toplam: ${toplam.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ₺`;
+            hizliParaUstuHesapla();
+        }
+
+        function hizliBanknotSec(deger) {
+            let inp = document.getElementById('hs-verilen-nakit');
+            if (!inp) return;
+            if (deger === 'tam') {
+                let toplam = hizliSepet.reduce((acc, item) => acc + (Number(item.adet || 0) * Number(item.fiyat || 0)), 0);
+                inp.value = toplam > 0 ? Number(toplam.toFixed(2)) : '';
+            } else if (deger === 0) {
+                inp.value = '';
+            } else {
+                inp.value = deger;
+            }
+            hizliParaUstuHesapla();
+        }
+
+        function hizliParaUstuHesapla() {
+            let goster = document.getElementById('hs-para-ustu-goster');
+            let kutu = document.getElementById('hs-para-ustu-kutusu');
+            if (!goster) return;
+            let toplam = hizliSepet.reduce((acc, item) => acc + (Number(item.adet || 0) * Number(item.fiyat || 0)), 0);
+            let hamVal = document.getElementById('hs-verilen-nakit')?.value || '';
+            if (hamVal === '' || toplam <= 0) {
+                goster.innerText = 'Para Üstü: —';
+                goster.style.color = '#94a3b8';
+                if (kutu) kutu.style.borderColor = 'rgba(56,189,248,0.35)';
+                return;
+            }
+            let verilen = Number(hamVal || 0);
+            let fark = Number((verilen - toplam).toFixed(2));
+            let fmt = (v) => Math.abs(v).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+            if (fark > 0.009) {
+                goster.innerText = `Para Üstü: ${fmt(fark)}`;
+                goster.style.color = '#6ee7b7';
+                if (kutu) kutu.style.borderColor = 'rgba(16,185,129,0.6)';
+            } else if (fark < -0.009) {
+                goster.innerText = `Eksik: ${fmt(fark)}`;
+                goster.style.color = '#fca5a5';
+                if (kutu) kutu.style.borderColor = 'rgba(248,113,113,0.6)';
+            } else {
+                goster.innerText = '✅ Tam Tutar Verildi';
+                goster.style.color = '#6ee7b7';
+                if (kutu) kutu.style.borderColor = 'rgba(16,185,129,0.6)';
+            }
+        }
+
+        function hizliSonFiyatUygula(idx, fiyat) {
+            if (!hizliSepet[idx]) return;
+            hizliSepet[idx].fiyat = Number(fiyat || 0);
+            hizliSepetiCiz();
         }
 
         function hizliSepetiCiz() {
@@ -12767,7 +12839,18 @@
                 hizliSepetToplamHesapla();
                 return;
             }
-            div.innerHTML = hizliSepet.map((item, idx) => `
+            let hsMusteri = (document.getElementById('hs-musteri')?.value || '').trim();
+            div.innerHTML = hizliSepet.map((item, idx) => {
+                let son = (hsMusteri && hsMusteri.toLocaleLowerCase('tr-TR') !== 'perakende peşin')
+                    ? musteriSonSatisFiyatiBul(hsMusteri, item.urun)
+                    : null;
+                let sonHtml = son
+                    ? `<div style="margin-top:4px; display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:11px; color:#fde68a;">
+                        <span>💡 Son satış: <b>${son.fiyat.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ₺</b> (${son.sureMetni})</span>
+                        ${Math.abs(Number(item.fiyat) - son.fiyat) > 0.01 ? `<button type="button" class="pos-quick-chip" style="padding:2px 7px; font-size:10.5px;" onclick="hizliSonFiyatUygula(${idx}, ${son.fiyat})">Uygula</button>` : ''}
+                    </div>`
+                    : '';
+                return `
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 0; border-bottom:1px solid var(--border-subtle);">
                     <div style="flex:1;">
                         <b style="font-size:13px; color:#f8fafc;">${item.urun}</b>
@@ -12777,13 +12860,15 @@
                             <input type="number" step="0.01" value="${item.fiyat}" oninput="hizliSepetDegerGuncelle(${idx}, 'fiyat', this.value)" style="width:80px; padding:4px 6px; font-size:12px;">
                             <span style="font-size:11px; color:#94a3b8;">₺</span>
                         </div>
+                        ${sonHtml}
                     </div>
                     <div style="display:flex; gap:4px;">
                         <button type="button" class="btn-secondary" onclick="hizliSepetAdetDegistir(${idx}, -1)">-</button>
                         <button type="button" class="btn-secondary" onclick="hizliSepetAdetDegistir(${idx}, 1)">+</button>
                     </div>
                 </div>
-            `).join('');
+            `;
+            }).join('');
             hizliSepetToplamHesapla();
         }
 
@@ -17206,6 +17291,82 @@ Kalan emanet: ${yeniKalan} adet.`);
                 }
             });
         })();
+
+        /* =========================================================
+           MÜŞTERİYE EN SON KAÇTAN VERDİK? (SATIŞ FİYAT GEÇMİŞİ)
+           ========================================================= */
+        function musteriSonSatisFiyatiBul(musteriAdi, urunAdi) {
+            let mNorm = String(musteriAdi || '').trim().toLocaleLowerCase('tr-TR');
+            let uNorm = String(urunAdi || '').trim().toLocaleLowerCase('tr-TR');
+            if (!mNorm || !uNorm) return null;
+
+            let islemler = veritabani.islemler || [];
+            let enYeni = null;
+            for (let i = 0; i < islemler.length; i++) {
+                let isl = islemler[i];
+                if (!isl || isl.tip !== 'Satış') continue;
+                let islM = String(isl.musteri || '').trim().toLocaleLowerCase('tr-TR');
+                if (islM !== mNorm) continue;
+
+                let fiyat = Number(isl.fiyat || 0);
+                if (fiyat <= 0) continue;
+
+                let hamUrun = String(isl.urun || '').replace(/\s*\(Emanet\)\s*/gi, '').trim().toLocaleLowerCase('tr-TR');
+                if (hamUrun !== uNorm) continue;
+
+                if (!enYeni || String(isl.tarih || '') > String(enYeni.tarih || '')) {
+                    enYeni = { fiyat, tarih: String(isl.tarih || '') };
+                }
+            }
+            if (!enYeni) return null;
+
+            let sureMetni = '';
+            let iso = enYeni.tarih.split('T')[0];
+            if (iso) {
+                let gecenMs = Date.now() - new Date(iso + 'T00:00:00').getTime();
+                let gun = Math.floor(gecenMs / 86400000);
+                if (gun <= 0) sureMetni = 'bugün';
+                else if (gun === 1) sureMetni = 'dün';
+                else sureMetni = `${gun} gün önce`;
+            }
+            return { fiyat: enYeni.fiyat, tarih: enYeni.tarih, sureMetni };
+        }
+
+        function satisSatirSonFiyatGuncelle(satir) {
+            if (!satir) return;
+            let kutu = satir.querySelector('.urun-son-fiyat-bilgi');
+            if (!kutu) return;
+            let musteri = (document.getElementById('s-musteri')?.value || '').trim();
+            let urun = (satir.querySelector('.urun-yeni-input')?.value || '').trim() || (satir.querySelector('.urun-select')?.value || '').trim();
+            if (!musteri || !urun) {
+                kutu.innerHTML = '';
+                return;
+            }
+            let son = musteriSonSatisFiyatiBul(musteri, urun);
+            if (!son) {
+                kutu.innerHTML = '';
+                return;
+            }
+            let fmt = son.fiyat.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+            kutu.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; background:rgba(245,158,11,0.12); border:1px solid rgba(251,191,36,0.35); border-radius:8px; padding:5px 9px; font-size:11.5px; color:#fde68a;">
+                    <span>💡 Son satış: <b>${fmt}</b>${son.sureMetni ? ` (${son.sureMetni})` : ''}</span>
+                    <button type="button" class="pos-quick-chip" style="padding:2px 8px; font-size:11px; border-color:rgba(251,191,36,0.55); color:#fde68a;" onclick="satisSonFiyatUygula('${satir.id}', ${son.fiyat})">Bu Fiyatı Uygula</button>
+                </div>
+            `;
+        }
+
+        function satisSonFiyatUygula(satirId, fiyat) {
+            let satir = document.getElementById(satirId);
+            if (!satir) return;
+            let inp = satir.querySelector('.urun-fiyat');
+            if (inp) inp.value = Number(fiyat || 0);
+            satisCanliOzetGuncelle();
+        }
+
+        function satisTumSonFiyatlariGuncelle() {
+            document.querySelectorAll('#urunler-konteynir .urun-satir').forEach(s => satisSatirSonFiyatGuncelle(s));
+        }
 </script>
 </body>
 </html>
