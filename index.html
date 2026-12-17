@@ -2781,6 +2781,73 @@
            MASAÜSTÜ / GENİŞ BİLGİSAYAR EKRANI DÜZENİ (>= 960px)
            ========================================================= */
         .rail-label { display: none; }
+        .rail-kbd {
+            display: none;
+            margin-left: auto;
+            font-size: 10px;
+            font-weight: 800;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            padding: 2px 6px;
+            border-radius: 5px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.32);
+            color: #94a3b8;
+            letter-spacing: 0.3px;
+            flex-shrink: 0;
+        }
+        @media (min-width: 960px) {
+            .rail-kbd { display: inline-block; }
+            .rail-btn.active .rail-kbd {
+                background: rgba(16, 185, 129, 0.22);
+                border-color: rgba(16, 185, 129, 0.5);
+                color: #6ee7b7;
+            }
+        }
+        #kisayol-toast {
+            position: fixed;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%) translateY(12px);
+            background: rgba(15, 23, 42, 0.94);
+            border: 1px solid rgba(16, 185, 129, 0.55);
+            color: #f8fafc;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 700;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+            z-index: 9700;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.18s ease, transform 0.18s ease;
+        }
+        #kisayol-toast.goster {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        .kisayol-satir {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: 9px;
+            background: #0d121d;
+            border: 1px solid var(--border-subtle);
+            font-size: 13px;
+            color: #e2e8f0;
+        }
+        .kisayol-satir kbd {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 11.5px;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: #1e293b;
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            color: #6ee7b7;
+            white-space: nowrap;
+        }
 
         @media (min-width: 960px) {
             body {
@@ -3328,6 +3395,32 @@
         </div>
     </div>
 
+    <!-- KLAVYE KISAYOLLARI REHBER MODALI -->
+    <div id="kisayol-yardim-modal" class="belge-modal-overlay hidden" onclick="this.classList.add('hidden')">
+        <div class="belge-modal-icerik" style="text-align:left; max-width:440px;" onclick="event.stopPropagation()">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <b style="font-size:15px; color:#6ee7b7;">⌨️ Bilgisayar Klavye Kısayolları</b>
+                <button type="button" class="btn-danger" onclick="document.getElementById('kisayol-yardim-modal').classList.add('hidden')">Kapat ✖</button>
+            </div>
+            <div style="font-size:12px; color:#94a3b8; margin-bottom:10px;">
+                Kasada fareye dokunmadan tek tuşla ekranlar arasında hızlıca geçiş yapabilirsiniz:
+            </div>
+            <div style="display:grid; gap:6px;">
+                <div class="kisayol-satir"><span>🛒 Yeni Satış</span><kbd>F2</kbd></div>
+                <div class="kisayol-satir"><span>⚡ Hızlı Satış</span><kbd>F3</kbd></div>
+                <div class="kisayol-satir"><span>📒 Borçlar &amp; Cariler</span><kbd>F4</kbd></div>
+                <div class="kisayol-satir"><span>📦 Emanet Teslimat</span><kbd>F6</kbd></div>
+                <div class="kisayol-satir"><span>🐂 Kurbanlık &amp; Hisse</span><kbd>F7</kbd></div>
+                <div class="kisayol-satir"><span>🌾 Özlem Yem</span><kbd>F8</kbd></div>
+                <div class="kisayol-satir"><span>📈 Raporlar &amp; Kasa</span><kbd>F9</kbd></div>
+                <div class="kisayol-satir"><span>🏷️ Stok &amp; Fiyat</span><kbd>F10</kbd></div>
+                <div class="kisayol-satir"><span>⊞ Pencere Kapat / Ana Menü</span><kbd>ESC</kbd></div>
+                <div class="kisayol-satir"><span>⌨️ Bu Listeyi Aç / Kapat</span><kbd>?</kbd></div>
+            </div>
+        </div>
+    </div>
+    <div id="kisayol-toast" aria-live="polite"></div>
+
     <!-- ANA MENÜ MODÜL GİZLE / GÖSTER MODALI -->
     <div id="modul-duzenle-modal" class="belge-modal-overlay hidden" onclick="this.classList.add('hidden')">
         <div class="belge-modal-icerik" style="text-align:left; max-width:520px;" onclick="event.stopPropagation()">
@@ -3562,20 +3655,21 @@
         <div class="workspace-layout">
             <!-- Masaüstü Yan Menü / Hızlı Erişim -->
             <aside class="left-icon-rail" aria-label="Hızlı Menü">
-                <button type="button" class="rail-btn active" title="Dashboard" onclick="goHome()"><span class="rail-icon">⊞</span><span class="rail-label">Dashboard</span></button>
-                <button type="button" class="rail-btn" title="Yeni Satış" onclick="openScreen('satis')"><span class="rail-icon">🛒</span><span class="rail-label">Yeni Satış</span></button>
-                <button type="button" class="rail-btn" title="Hızlı Satış" onclick="openScreen('hizli-satis')"><span class="rail-icon">⚡</span><span class="rail-label">Hızlı Satış</span></button>
-                <button type="button" class="rail-btn" title="Borçlar / Cariler" onclick="openScreen('borc')"><span class="rail-icon">📒</span><span class="rail-label">Borçlar &amp; Cariler</span></button>
-                <button type="button" class="rail-btn" title="Emanet Teslimat" onclick="openScreen('emanet')"><span class="rail-icon">📦</span><span class="rail-label">Emanet Teslimat</span></button>
-                <button type="button" class="rail-btn" title="Kurbanlık & Hisse" onclick="openScreen('kurban')"><span class="rail-icon">🐂</span><span class="rail-label">Kurbanlık &amp; Hisse</span></button>
-                <button type="button" class="rail-btn" title="Özlem Yem" onclick="openScreen('ozemyem')"><span class="rail-icon">🌾</span><span class="rail-label">Özlem Yem</span></button>
-                <button type="button" class="rail-btn" title="Stok & Fiyat" onclick="openScreen('stok')"><span class="rail-icon">🏷️</span><span class="rail-label">Stok &amp; Fiyat</span></button>
+                <button type="button" class="rail-btn active" title="Dashboard (ESC)" onclick="goHome()"><span class="rail-icon">⊞</span><span class="rail-label">Dashboard</span><kbd class="rail-kbd">ESC</kbd></button>
+                <button type="button" class="rail-btn" title="Yeni Satış (F2)" onclick="openScreen('satis')"><span class="rail-icon">🛒</span><span class="rail-label">Yeni Satış</span><kbd class="rail-kbd">F2</kbd></button>
+                <button type="button" class="rail-btn" title="Hızlı Satış (F3)" onclick="openScreen('hizli-satis')"><span class="rail-icon">⚡</span><span class="rail-label">Hızlı Satış</span><kbd class="rail-kbd">F3</kbd></button>
+                <button type="button" class="rail-btn" title="Borçlar / Cariler (F4)" onclick="openScreen('borc')"><span class="rail-icon">📒</span><span class="rail-label">Borçlar &amp; Cariler</span><kbd class="rail-kbd">F4</kbd></button>
+                <button type="button" class="rail-btn" title="Emanet Teslimat (F6)" onclick="openScreen('emanet')"><span class="rail-icon">📦</span><span class="rail-label">Emanet Teslimat</span><kbd class="rail-kbd">F6</kbd></button>
+                <button type="button" class="rail-btn" title="Kurbanlık & Hisse (F7)" onclick="openScreen('kurban')"><span class="rail-icon">🐂</span><span class="rail-label">Kurbanlık &amp; Hisse</span><kbd class="rail-kbd">F7</kbd></button>
+                <button type="button" class="rail-btn" title="Özlem Yem (F8)" onclick="openScreen('ozemyem')"><span class="rail-icon">🌾</span><span class="rail-label">Özlem Yem</span><kbd class="rail-kbd">F8</kbd></button>
+                <button type="button" class="rail-btn" title="Stok & Fiyat (F10)" onclick="openScreen('stok')"><span class="rail-icon">🏷️</span><span class="rail-label">Stok &amp; Fiyat</span><kbd class="rail-kbd">F10</kbd></button>
                 <button type="button" class="rail-btn" title="Onay Bekleyenler" onclick="openScreen('onay')"><span class="rail-icon">⏳</span><span class="rail-label">Onay Bekleyenler</span></button>
                 <button type="button" class="rail-btn" title="Müşteri Konumları & Kartlar" onclick="openScreen('musteriler')"><span class="rail-icon">📍</span><span class="rail-label">Müşteri Konumları</span></button>
                 <button type="button" class="rail-btn" title="Müşteri Borç & Sipariş Portalı" onclick="openScreen('siparis-portali')"><span class="rail-icon">🔗</span><span class="rail-label">Müşteri Portalı</span></button>
                 <button type="button" class="rail-btn" title="Çek / Senet" onclick="openScreen('cek-senet')"><span class="rail-icon">🧾</span><span class="rail-label">Çek / Senet</span></button>
-                <button type="button" class="rail-btn yonetici-ozel" title="Finans & Gün Sonu WP" onclick="openScreen('finans')"><span class="rail-icon">📈</span><span class="rail-label">Finans &amp; Gün Sonu</span></button>
+                <button type="button" class="rail-btn yonetici-ozel" title="Raporlar & Kasa (F9)" onclick="openScreen('finans')"><span class="rail-icon">📈</span><span class="rail-label">Raporlar &amp; Kasa</span><kbd class="rail-kbd">F9</kbd></button>
                 <button type="button" class="rail-btn" title="Ayarlar" onclick="openScreen('ayarlar')"><span class="rail-icon">⚙️</span><span class="rail-label">Ayarlar</span></button>
+                <button type="button" class="rail-btn" title="Klavye Kısayolları (?)" onclick="kisayolModalAc()" style="margin-top:auto; border-top:1px solid rgba(148,163,184,0.14); border-radius:0 0 10px 10px; padding-top:10px;"><span class="rail-icon">⌨️</span><span class="rail-label">Kısayollar</span><kbd class="rail-kbd">?</kbd></button>
             </aside>
 
             <div class="container">
@@ -17035,6 +17129,83 @@ Kalan emanet: ${yeniKalan} adet.`);
             modulGorunurlukleriniUygula();
             document.getElementById('modul-duzenle-modal').classList.add('hidden');
         }
+
+        /* =========================================================
+           BİLGİSAYAR KLAVYE KISAYOLLARI (F2, F3, F4, F6-F10, ESC)
+           ========================================================= */
+        let kisayolToastTimer = null;
+
+        function kisayolToastGoster(mesaj) {
+            let el = document.getElementById('kisayol-toast');
+            if (!el) return;
+            el.innerText = mesaj;
+            el.classList.add('goster');
+            if (kisayolToastTimer) clearTimeout(kisayolToastTimer);
+            kisayolToastTimer = setTimeout(() => el.classList.remove('goster'), 1400);
+        }
+
+        function kisayolModalAc() {
+            let m = document.getElementById('kisayol-yardim-modal');
+            if (m) m.classList.toggle('hidden');
+        }
+
+        function acikModalKapat() {
+            if (typeof uykuAktifMi !== 'undefined' && uykuAktifMi) {
+                if (typeof uykuModundanCik === 'function') uykuModundanCik();
+                return true;
+            }
+            let acikModallar = Array.from(document.querySelectorAll('.belge-modal-overlay:not(.hidden)'));
+            let kapatilabilir = acikModallar.filter(m => m.id !== 'lisans-kilidi-overlay');
+            if (kapatilabilir.length > 0) {
+                kapatilabilir[kapatilabilir.length - 1].classList.add('hidden');
+                return true;
+            }
+            return false;
+        }
+
+        (function klavyeKisayollariniBaslat() {
+            const KISAYOL_HARITASI = {
+                'F2': { ekran: 'satis', etiket: '🛒 F2 • Yeni Satış' },
+                'F3': { ekran: 'hizli-satis', etiket: '⚡ F3 • Hızlı Satış' },
+                'F4': { ekran: 'borc', etiket: '📒 F4 • Borçlar & Cariler' },
+                'F6': { ekran: 'emanet', etiket: '📦 F6 • Emanet Teslimat' },
+                'F7': { ekran: 'kurban', etiket: '🐂 F7 • Kurbanlık & Hisse' },
+                'F8': { ekran: 'ozemyem', etiket: '🌾 F8 • Özlem Yem' },
+                'F9': { ekran: 'finans', etiket: '📈 F9 • Raporlar & Kasa' },
+                'F10': { ekran: 'stok', etiket: '🏷️ F10 • Stok & Fiyat' }
+            };
+
+            document.addEventListener('keydown', (e) => {
+                let appShell = document.getElementById('app-shell');
+                if (!appShell || appShell.classList.contains('hidden')) return;
+                if (e.ctrlKey || e.altKey || e.metaKey) return;
+
+                if (e.key === 'Escape') {
+                    e.preventDefault();
+                    if (!acikModalKapat()) {
+                        goHome();
+                        kisayolToastGoster('⊞ ESC • Ana Menü');
+                    }
+                    return;
+                }
+
+                let hedef = KISAYOL_HARITASI[e.key];
+                if (hedef) {
+                    e.preventDefault();
+                    acikModalKapat();
+                    openScreen(hedef.ekran);
+                    kisayolToastGoster(hedef.etiket);
+                    return;
+                }
+
+                let aktifTag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+                let yaziAlaniMi = aktifTag === 'input' || aktifTag === 'textarea' || aktifTag === 'select' || (document.activeElement && document.activeElement.isContentEditable);
+                if (!yaziAlaniMi && e.key === '?') {
+                    e.preventDefault();
+                    kisayolModalAc();
+                }
+            });
+        })();
 </script>
 </body>
 </html>
