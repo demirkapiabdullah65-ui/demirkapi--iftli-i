@@ -17678,6 +17678,7 @@ Bugün kaç adet teslim edildi?`, String(kalan));
                     netKasa: typeof hesaplaNetKasaNakit === 'function' ? hesaplaNetKasaNakit() : 0,
                     bugunkuIslemSayisi: bugunIslemler.length,
                     bugunkuIslemler: bugunIslemler.slice(0, 20).map(is => ({ tip: is.tip, musteri: is.musteri, tutar: is.tutar, kanal: is.kanal || is.odemeTipi, urun: is.urun })),
+                    sonIslemler: (veritabani.islemler || []).slice(0, 15).map(is => ({ tarih: is.tarih || is.isoTarih, tip: is.tip, musteri: is.musteri, tutar: is.tutar, kanal: is.kanal || is.odemeTipi, urun: is.urun })),
                     borcluMusteriler: borclular,
                     aktifEmanetler,
                     kurbanSayisi: kurbanListe.length,
@@ -17686,16 +17687,19 @@ Bugün kaç adet teslim edildi?`, String(kalan));
                 };
                 let sistemTalimati = `Sen Türkiye'de Demirkapı Tarım/Besicilik muhasebe uygulamasının akıllı asistanısın. Kısa, net, sıcak ve profesyonel Türkçe yanıt ver. Eğer kullanıcı bir işlem (Satış, Tahsilat, Fatura, Gider) kaydetmek istiyorsa SADECE JSON döndür: {"aksiyon":{"tip":"Tahsilat|Satış|Fatura|Gider","musteri":"...","tutar":0,"urun":"...","adet":1,"fiyat":0,"kdvOran":20,"kanal":"Nakit (Kasa)|Havale / EFT (Banka)|Kredi Kartı / POS|Vadeli / Açık Hesap","tur":"..."}}. Bilgi sorusu veya analiz soruyorsa normal Türkçe cevap ver (aşağıdaki güncel işletme verilerini kullan).\nGüncel işletme verileri: ${JSON.stringify(ozetVeri)}`;
 
-                const modeller = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+                const denemeModeller = ['gemini-3.8-flash', 'gemini-2.5-flash'];
+                let cachedModel = localStorage.getItem('demirkapi_gemini_model');
+                if (cachedModel && !denemeModeller.includes(cachedModel)) denemeModeller.unshift(cachedModel);
                 let resp = null;
                 let sonHata = '';
-                for (let m of modeller) {
+                let kullanilanModel = '';
+                for (let m of denemeModeller) {
                     resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: sistemTalimati + '\n\nKullanıcı: ' + kullaniciMetni }] }] })
                     });
-                    if (resp.ok) break;
+                    if (resp.ok) { kullanilanModel = m; break; }
                     try {
                         let errData = await resp.json();
                         sonHata = errData?.error?.message || `HTTP ${resp.status}`;
@@ -17704,6 +17708,27 @@ Bugün kaç adet teslim edildi?`, String(kalan));
                     }
                     if (resp.status !== 404 && resp.status !== 400) break;
                 }
+                if ((!resp || !resp.ok) && resp && (resp.status === 404 || resp.status === 400)) {
+                    // API'den aktif çalışan ilk flash modelini otomatik bul
+                    let listResp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+                    if (listResp.ok) {
+                        let listData = await listResp.json();
+                        let adaylar = (listData.models || [])
+                            .filter(x => (x.supportedGenerationMethods || []).includes('generateContent') && /flash/i.test(x.name || '') && !/tts|image|audio|lite/i.test(x.name || ''))
+                            .map(x => String(x.name).replace(/^models\//, ''))
+                            .reverse();
+                        if (adaylar.length > 0) {
+                            let secilen = adaylar[0];
+                            resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${secilen}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: sistemTalimati + '\n\nKullanıcı: ' + kullaniciMetni }] }] })
+                            });
+                            if (resp.ok) kullanilanModel = secilen;
+                        }
+                    }
+                }
+                if (kullanilanModel) localStorage.setItem('demirkapi_gemini_model', kullanilanModel);
                 if (!resp || !resp.ok) {
                     asistanMesajEkle('bot', `⚠️ Gemini API yanıt vermedi: <span style="color:#fca5a5;">${termalHtmlEsc(sonHata || 'Bilinmeyen hata')}</span><br><small style="color:#94a3b8;">Ayarlar → Banka &amp; Bağlantılar bölümünden API anahtarını kontrol edebilirsin.</small>`);
                     asistanDurumYaz('🟢 Dinlemeye ve yazmaya hazır');
