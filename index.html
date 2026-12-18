@@ -4284,51 +4284,158 @@
                 <!-- İŞLETME AYARLARI & WHITE-LABEL TEMA ÖZELLEŞTİRME -->
                 <div id="screen-ayarlar" class="hidden">
                     <button class="btn-back" onclick="goHome()">⬅️ Ana Menüye Dön</button>
-                    <div class="section-title">⚙️ İşletme, White-Label Tema &amp; 58mm Yazıcı Ayarları</div>
-                    <div class="card">
-                        <!-- WHITE-LABEL TEK TUŞLA TEMA & RENK ÖZELLEŞTİRME -->
-                        <div class="logo-ayar-kutusu" style="border-color: rgba(139, 92, 246, 0.45); margin-bottom:12px;">
-                            <label>✨ Gerçek Yapay Zeka (Google Gemini API Anahtarı - Opsiyonel)</label>
-                            <div style="font-size:11.5px; color:#94a3b8; margin-bottom:8px;">İstersen ücretsiz Gemini API anahtarını girerek AI Asistanı tam yapay zekaya bağlayabilirsin (boş bırakırsan yerleşik akıllı motor çalışır).</div>
-                            <div style="display:flex; gap:8px; align-items:center;">
-                                <input type="password" id="ayr-gemini-key" placeholder="AIzaSy... (Sadece bu cihazda saklanır)" value="" onchange="localStorage.setItem('demirkapi_gemini_key', this.value.trim()); uygulamaToast('✨ Gemini API anahtarı kaydedildi!');">
-                                <button type="button" class="btn-secondary" style="white-space:nowrap; padding:10px 12px;" onclick="let el=document.getElementById('ayr-gemini-key'); if(el){ localStorage.setItem('demirkapi_gemini_key', el.value.trim()); uygulamaToast('✨ Kaydedildi!'); }">Kaydet</button>
-                            </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+                        <div>
+                            <div class="section-title" style="margin-bottom:2px;">⚙️ Ayarlar</div>
+                            <div style="font-size:12px; color:#94a3b8;">İşletme, görünüm, yazıcı, çalışan yetkileri ve bağlantılar</div>
                         </div>
-                        <div class="logo-ayar-kutusu" style="border-color: var(--accent-border);">
-                            <label style="margin-bottom:4px;">🎨 Tek Tuşla Kurumsal Tema &amp; Renk Özelleştirme (White-Label)</label>
-                            <div style="font-size:11.5px; color:#94a3b8; margin-bottom:8px;">Uygulamayı başka bir bayiye veya çiftliğe kurarken kurumsal rengini tek tuşla değiştirebilirsiniz.</div>
-                            <div class="theme-preset-grid" id="tema-preset-listesi">
-                                <button type="button" class="theme-preset-btn active" data-renk="#10b981" onclick="temaRengiSec('#10b981', true)"><span class="theme-dot" style="background:#10b981;"></span>Zümrüt Yeşili</button>
-                                <button type="button" class="theme-preset-btn" data-renk="#2563eb" onclick="temaRengiSec('#2563eb', true)"><span class="theme-dot" style="background:#2563eb;"></span>Kurumsal Mavi</button>
-                                <button type="button" class="theme-preset-btn" data-renk="#f59e0b" onclick="temaRengiSec('#f59e0b', true)"><span class="theme-dot" style="background:#f59e0b;"></span>Hasat Altını</button>
-                                <button type="button" class="theme-preset-btn" data-renk="#ea580c" onclick="temaRengiSec('#ea580c', true)"><span class="theme-dot" style="background:#ea580c;"></span>Tarım Turuncusu</button>
-                                <button type="button" class="theme-preset-btn" data-renk="#0891b2" onclick="temaRengiSec('#0891b2', true)"><span class="theme-dot" style="background:#0891b2;"></span>Turkuaz / Su</button>
-                                <button type="button" class="theme-preset-btn" data-renk="#e11d48" onclick="temaRengiSec('#e11d48', true)"><span class="theme-dot" style="background:#e11d48;"></span>Kırmızı / Bordo</button>
-                            </div>
-                            <div style="display:flex; align-items:center; gap:10px; margin-top:10px;">
-                                <label for="ayr-tema-renk" style="margin:0; font-size:11.5px; white-space:nowrap;">Özel Kurumsal Renk:</label>
-                                <input type="color" id="ayr-tema-renk" value="#10b981" oninput="temaRengiSec(this.value, false)" style="max-width:72px;">
-                                <span id="ayr-tema-kod-etiket" style="font-size:11.5px; color:#94a3b8; font-family:monospace;">#10B981</span>
-                            </div>
-                        </div>
+                        <button type="button" class="btn-green" style="width:auto; margin-top:0; padding:10px 18px; font-size:13px;" onclick="isletmeAyarlariniKaydet()">✅ Ayarları Kaydet</button>
+                    </div>
 
-                        <div class="logo-ayar-kutusu">
-                            <label style="margin-bottom:6px;">🖼️ Firma / Çiftlik Logosu (Termal Yazıcı İçin Otomatik Netleştirilir)</label>
-                            <input type="file" id="ayr-logo-dosya" accept="image/png,image/jpeg,image/webp" onchange="logoDosyasiSecildi(event)" style="padding:8px; cursor:pointer;">
-                            <div style="font-size:11px; color:#94a3b8; margin-top:5px;">PNG veya JPG seçebilirsiniz. Yüklenen logo termal yazıcıda net çıkması için otomatik yüksek kontrastlı siyah-beyaza çevrilir.</div>
-                            <div id="ayr-logo-onizleme-kutu" class="logo-onizleme-cerceve hidden">
-                                <img id="ayr-logo-onizleme-img" src="" alt="Firma Logosu">
-                                <div style="flex:1; font-size:12px; color:#cbd5e1;">Aktif Firma Logosu (Termal Baskıya Hazır)</div>
-                                <button type="button" class="btn-danger" onclick="logoyuKaldir()">🗑️ Logoyu Kaldır</button>
-                            </div>
-                        </div>
+                    <!-- MODERN SEKMELİ AYAR MENÜSÜ -->
+                    <style>
+                        .ayar-tabs {
+                            display: grid;
+                            grid-template-columns: repeat(4, minmax(0, 1fr));
+                            gap: 8px;
+                            margin-bottom: 14px;
+                            background: rgba(15, 23, 42, 0.72);
+                            border: 1px solid var(--border-subtle);
+                            border-radius: 12px;
+                            padding: 6px;
+                        }
+                        .ayar-tab-btn {
+                            background: transparent;
+                            color: #94a3b8;
+                            border: 1px solid transparent;
+                            border-radius: 9px;
+                            padding: 10px 8px;
+                            font-size: 12.5px;
+                            font-weight: 700;
+                            cursor: pointer;
+                            transition: all 0.18s ease;
+                            white-space: nowrap;
+                            text-align: center;
+                        }
+                        .ayar-tab-btn:hover {
+                            color: #f8fafc;
+                            background: rgba(148, 163, 184, 0.1);
+                        }
+                        .ayar-tab-btn.active {
+                            color: #f8fafc;
+                            background: var(--accent-soft, rgba(16, 185, 129, 0.18));
+                            border-color: var(--accent-border, rgba(16, 185, 129, 0.45));
+                            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+                        }
+                        .ayar-grid-2 {
+                            display: grid;
+                            grid-template-columns: repeat(2, minmax(0, 1fr));
+                            gap: 12px;
+                        }
+                        .ayar-kart {
+                            background: rgba(15, 23, 42, 0.55);
+                            border: 1px solid var(--border-subtle);
+                            border-radius: 14px;
+                            padding: 16px;
+                            margin-bottom: 12px;
+                        }
+                        .ayar-kart-baslik {
+                            font-size: 14px;
+                            font-weight: 800;
+                            color: #f8fafc;
+                            margin-bottom: 4px;
+                            display: flex;
+                            align-items: center;
+                            justify-content: space-between;
+                            gap: 8px;
+                            flex-wrap: wrap;
+                        }
+                        .ayar-kart-alt {
+                            font-size: 11.5px;
+                            color: #94a3b8;
+                            margin-bottom: 12px;
+                            line-height: 1.45;
+                        }
+                        .ayar-hizli-arac {
+                            display: flex;
+                            align-items: center;
+                            justify-content: space-between;
+                            gap: 10px;
+                            background: #0d121d;
+                            border: 1px solid rgba(148, 163, 184, 0.2);
+                            border-radius: 11px;
+                            padding: 12px 14px;
+                            cursor: pointer;
+                            text-align: left;
+                            width: 100%;
+                            color: #f8fafc;
+                            transition: border-color 0.15s ease, transform 0.12s ease;
+                        }
+                        .ayar-hizli-arac:hover {
+                            border-color: var(--accent-border, rgba(16, 185, 129, 0.5));
+                            transform: translateY(-1px);
+                        }
+                        @media (max-width: 720px) {
+                            .ayar-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+                            .ayar-grid-2 { grid-template-columns: 1fr; }
+                        }
+                    </style>
 
-                        <div class="logo-ayar-kutusu" style="border-color: rgba(168, 85, 247, 0.45);">
-                            <label style="margin-bottom:4px;">🏢 İşletme Sektör Modu (Her İşe Uyarlama)</label>
-                            <div style="font-size:11.5px; color:#94a3b8; margin-bottom:8px;">Müşterinin sektörünü seçin; ilgili modüller ve birimler otomatik uyum sağlar.</div>
-                            <div class="gecmis-filtre-grid">
+                    <div class="ayar-tabs">
+                        <button type="button" class="ayar-tab-btn active" data-tab="genel" onclick="ayarSekmeSec('genel')">🏢 Genel</button>
+                        <button type="button" class="ayar-tab-btn" data-tab="gorunum" onclick="ayarSekmeSec('gorunum')">🎨 Görünüm &amp; Yazıcı</button>
+                        <button type="button" class="ayar-tab-btn" data-tab="ekip" onclick="ayarSekmeSec('ekip')">👥 Ekip &amp; Araçlar</button>
+                        <button type="button" class="ayar-tab-btn" data-tab="baglanti" onclick="ayarSekmeSec('baglanti')">🏦 Banka &amp; Bağlantılar</button>
+                    </div>
+
+                    <!-- SEKME 1: GENEL & İŞLETME -->
+                    <div id="ayar-tab-genel" class="ayar-tab-icerik">
+                        <div class="ayar-kart">
+                            <div class="ayar-kart-baslik">🏢 İşletme Bilgileri</div>
+                            <div class="ayar-kart-alt">Fişlerde, A4 çıktılarda ve WhatsApp mesajlarında görünecek temel bilgiler.</div>
+                            <div class="ayar-grid-2">
                                 <div class="form-group" style="margin-bottom:0;">
+                                    <label>İşletme / Firma Adı</label>
+                                    <input type="text" id="ayr-isletme-adi" placeholder="Örn: Demirkapı Çiftliği">
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label>📲 Yönetici WhatsApp Numarası</label>
+                                    <input type="tel" id="ayr-yonetici-tel" placeholder="Örn: 05XX XXX XX XX">
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label>📍 Hava Durumu Konumu</label>
+                                    <select id="ayr-sehir">
+                                        <option value="40.7569,30.3783,Sakarya">Sakarya</option>
+                                        <option value="41.0082,28.9784,İstanbul">İstanbul</option>
+                                        <option value="39.9334,32.8597,Ankara">Ankara</option>
+                                        <option value="38.4237,27.1428,İzmir">İzmir</option>
+                                        <option value="40.1885,29.0610,Bursa">Bursa</option>
+                                        <option value="37.8746,32.4932,Konya">Konya</option>
+                                    </select>
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label>Fiş Alt Notu / Yetkili Bilgisi</label>
+                                    <textarea id="ayr-fis-notu" rows="1" placeholder="Örn: Yem • Slaj • Küspe • Nakliye"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="ayar-grid-2">
+                            <div class="ayar-kart" style="margin-bottom:0;">
+                                <div class="ayar-kart-baslik">🖼️ Firma Logosu</div>
+                                <div class="ayar-kart-alt">A4 listelerde ve termal fişlerde otomatik netleşir.</div>
+                                <input type="file" id="ayr-logo-dosya" accept="image/png,image/jpeg,image/webp" onchange="logoDosyasiSecildi(event)" style="padding:8px; cursor:pointer; width:100%;">
+                                <div id="ayr-logo-onizleme-kutu" class="logo-onizleme-cerceve hidden" style="margin-top:10px;">
+                                    <img id="ayr-logo-onizleme-img" src="" alt="Firma Logosu">
+                                    <div style="flex:1; font-size:12px; color:#cbd5e1;">Aktif Logo</div>
+                                    <button type="button" class="btn-danger" onclick="logoyuKaldir()">🗑️ Kaldır</button>
+                                </div>
+                            </div>
+
+                            <div class="ayar-kart" style="margin-bottom:0;">
+                                <div class="ayar-kart-baslik">🌾 Sektör &amp; Birim</div>
+                                <div class="ayar-kart-alt">İlgili modüller ve varsayılan ürün birimi buna göre ayarlanır.</div>
+                                <div class="form-group" style="margin-bottom:10px;">
                                     <label>Sektör Seçimi</label>
                                     <select id="ayr-sektor-modu" onchange="sektorModuSecildi()">
                                         <option value="genel">🏪 Genel Ticaret / Toptan &amp; Perakende</option>
@@ -4351,101 +4458,95 @@
                                 </div>
                             </div>
                         </div>
+                    </div>
 
-                        <div class="gecmis-filtre-grid">
-                            <div class="form-group">
-                                <label>İşletme / Firma Adı</label>
-                                <input type="text" id="ayr-isletme-adi" placeholder="Örn: Demirkapı Çiftliği">
+                    <!-- SEKME 2: GÖRÜNÜM & YAZICI -->
+                    <div id="ayar-tab-gorunum" class="ayar-tab-icerik hidden">
+                        <div class="ayar-kart">
+                            <div class="ayar-kart-baslik">🎨 Tema Rengi (White-Label)</div>
+                            <div class="ayar-kart-alt">Uygulamanın vurgu rengini tek dokunuşla değiştirin.</div>
+                            <div class="theme-preset-grid" id="tema-preset-listesi">
+                                <button type="button" class="theme-preset-btn active" data-renk="#10b981" onclick="temaRengiSec('#10b981', true)"><span class="theme-dot" style="background:#10b981;"></span>Zümrüt Yeşili</button>
+                                <button type="button" class="theme-preset-btn" data-renk="#2563eb" onclick="temaRengiSec('#2563eb', true)"><span class="theme-dot" style="background:#2563eb;"></span>Kurumsal Mavi</button>
+                                <button type="button" class="theme-preset-btn" data-renk="#f59e0b" onclick="temaRengiSec('#f59e0b', true)"><span class="theme-dot" style="background:#f59e0b;"></span>Hasat Altını</button>
+                                <button type="button" class="theme-preset-btn" data-renk="#ea580c" onclick="temaRengiSec('#ea580c', true)"><span class="theme-dot" style="background:#ea580c;"></span>Tarım Turuncusu</button>
+                                <button type="button" class="theme-preset-btn" data-renk="#0891b2" onclick="temaRengiSec('#0891b2', true)"><span class="theme-dot" style="background:#0891b2;"></span>Turkuaz / Su</button>
+                                <button type="button" class="theme-preset-btn" data-renk="#e11d48" onclick="temaRengiSec('#e11d48', true)"><span class="theme-dot" style="background:#e11d48;"></span>Kırmızı / Bordo</button>
                             </div>
-                            <div class="form-group">
-                                <label>📲 Yönetici WhatsApp Numarası (Gün Sonu Özeti İçin)</label>
-                                <input type="tel" id="ayr-yonetici-tel" placeholder="Örn: 05XX XXX XX XX">
+                            <div style="display:flex; align-items:center; gap:10px; margin-top:12px;">
+                                <label for="ayr-tema-renk" style="margin:0; font-size:12px; white-space:nowrap;">Özel Renk:</label>
+                                <input type="color" id="ayr-tema-renk" value="#10b981" oninput="temaRengiSec(this.value, false)" style="max-width:72px;">
+                                <span id="ayr-tema-kod-etiket" style="font-size:12px; color:#94a3b8; font-family:monospace;">#10B981</span>
                             </div>
                         </div>
 
-                        <div class="logo-ayar-kutusu" style="border-color: var(--accent-border);">
-                            <label>🔔 ntfy.sh Anlık Sipariş Bildirim Kanalı</label>
-                            <div style="font-size:11.5px; color:#94a3b8; margin-bottom:8px;">Müşteri portalından sipariş geldiğinde telefonunuzdaki ntfy uygulamasına anında bildirim gönderir.</div>
-                            <div style="display:flex; gap:8px; align-items:center;">
-                                <input type="text" id="ayr-ntfy-kanal" placeholder="demirkapi_siparis_2026_x9" value="demirkapi_siparis_2026_x9">
-                                <button type="button" class="btn-secondary" style="white-space:nowrap; padding:10px 12px;" onclick="ntfyTestBildirimiGonder()">🔔 Test At</button>
-                            </div>
-                        </div>
-
-                        <div class="form-group">
-                            <label>Fiş Üst / İBAN / Yetkili Bilgisi</label>
-                            <textarea id="ayr-fis-notu" rows="2" placeholder="Örn: Yem • Slaj • Küspe • Nakliye"></textarea>
-                        </div>
-
-                        <div class="logo-ayar-kutusu" style="border-color: rgba(59, 130, 246, 0.45);">
-                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-                                <label style="margin:0;">🏦 Banka &amp; IBAN Kartları (Tek Tuşla WP &amp; Müşteri Portalı)</label>
-                                <button type="button" class="btn-secondary" style="background:#065f46; color:#fff;" onclick="ibanKartiWhatsAppPaylas()">📲 IBAN Kartını WP At</button>
-                            </div>
-                            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:8px;">
-                                <input type="text" id="ayr-yeni-banka" placeholder="Banka (Örn: Ziraat Bankası)">
-                                <input type="text" id="ayr-yeni-hesap-sahibi" placeholder="Hesap Sahibi (Ad Soyad / Firma)">
-                            </div>
-                            <div style="display:flex; gap:8px; margin-bottom:8px;">
-                                <input type="text" id="ayr-yeni-iban" placeholder="TR00 0000 0000 0000 0000 0000 00" style="font-family:monospace;">
-                                <button type="button" class="btn-secondary" style="white-space:nowrap;" onclick="ibanEkle()">➕ IBAN Ekle</button>
-                            </div>
-                            <div id="ayr-iban-listesi"></div>
-                        </div>
-                        <div class="gecmis-filtre-grid">
-                            <div class="form-group">
-                                <label>🧾 Yazıcı / Fiş Kağıt Tipi</label>
+                        <div class="ayar-grid-2">
+                            <div class="ayar-kart" style="margin-bottom:0;">
+                                <div class="ayar-kart-baslik">🧾 Yazıcı &amp; Fiş Boyutu</div>
+                                <div class="ayar-kart-alt">Varsayılan termal fiş veya A4 yazdırma genişliği.</div>
                                 <select id="ayr-fis-boyut">
                                     <option value="termal-58" selected>58mm Termal El Yazıcısı (Aktif)</option>
                                     <option value="termal-80">80mm Termal POS Yazıcı</option>
                                     <option value="a4">Standart A4 / PDF</option>
                                 </select>
                             </div>
-                            <div class="form-group">
-                                <label>😴 Bilgisayar Uyku Modu (Ekran Koruyucu)</label>
+                            <div class="ayar-kart" style="margin-bottom:0;">
+                                <div class="ayar-kart-baslik">😴 Bilgisayar Uyku Modu</div>
+                                <div class="ayar-kart-alt">Hareketsiz kalınca büyük logolu ekran koruyucu açılır.</div>
                                 <div style="display:flex; gap:6px; align-items:center;">
                                     <select id="ayr-uyku-suresi" style="flex:1;">
-                                        <option value="60">1 Dakika Hareketsizlik</option>
+                                        <option value="60">1 Dakika</option>
                                         <option value="180" selected>3 Dakika (Varsayılan)</option>
-                                        <option value="300">5 Dakika Hareketsizlik</option>
-                                        <option value="600">10 Dakika Hareketsizlik</option>
+                                        <option value="300">5 Dakika</option>
+                                        <option value="600">10 Dakika</option>
                                         <option value="0">Kapalı</option>
                                     </select>
-                                    <button type="button" class="btn-secondary" style="white-space:nowrap; padding:9px 11px; font-size:12px;" onclick="uykuModunaGec(true)">😴 Test Et</button>
+                                    <button type="button" class="btn-secondary" style="white-space:nowrap; padding:9px 12px; font-size:12px;" onclick="uykuModunaGec(true)">Test Et</button>
                                 </div>
-                            </div>
-                            <div class="form-group">
-                                <label>🎛️ Ana Menü Modül Gizle / Göster</label>
-                                <button type="button" class="btn-secondary" style="width:100%;" onclick="modulDuzenleModalAc()">🎛️ Kullanmadığım Modülleri Gizle / Düzenle</button>
-                            </div>
-                            <div class="form-group">
-                                <label>🔐 Çalışan Yetki Tikleri</label>
-                                <button type="button" class="btn-secondary" style="width:100%; border-color:rgba(251,191,36,0.45); color:#fde68a;" onclick="calisanYetkiModalAc()">🔐 Çalışan Ekran &amp; Buton Yetkilerini Ayarla</button>
-                            </div>
-                            <div class="form-group">
-                                <label>🗑️ Çöp Kutusu &amp; Kasa Sayımı</label>
-                                <div style="display:flex; gap:6px;">
-                                    <button type="button" class="btn-secondary" style="flex:1; font-size:12px;" onclick="copKutusuModalAc()">🗑️ Çöp Kutusu</button>
-                                    <button type="button" class="btn-secondary" style="flex:1; font-size:12px; border-color:rgba(251,191,36,0.45); color:#fde68a;" onclick="kasaSayimModalAc()">💵 Kasa Sayımı</button>
-                                </div>
-                            </div>
-                            <div class="form-group">
-                                <label>📍 Hava Durumu Konumu</label>
-                                <select id="ayr-sehir">
-                                    <option value="40.7569,30.3783,Sakarya">Sakarya</option>
-                                    <option value="41.0082,28.9784,İstanbul">İstanbul</option>
-                                    <option value="39.9334,32.8597,Ankara">Ankara</option>
-                                    <option value="38.4237,27.1428,İzmir">İzmir</option>
-                                    <option value="40.1885,29.0610,Bursa">Bursa</option>
-                                    <option value="37.8746,32.4932,Konya">Konya</option>
-                                </select>
                             </div>
                         </div>
 
-                        <div class="logo-ayar-kutusu" style="border-color: rgba(251, 191, 36, 0.4);">
-                            <label>👥 PIN'li Alt Kullanıcı Rolleri (Kasiyer, Depocu, Şoför)</label>
-                            <div style="font-size:11.5px; color:#94a3b8; margin-bottom:8px;">Çalışanlara ayrı PIN tanımlayıp yetkilerini kısıtlayabilirsiniz. Yapılan her işlem Denetim Günlüğü'ne kendi adıyla yazılır.</div>
-                            <div class="gecmis-filtre-grid" style="margin-bottom:10px;">
+                        <div class="ayar-kart" style="margin-top:12px; margin-bottom:0;">
+                            <div class="ayar-kart-baslik">🎛️ Ana Menü Sadeleştirme</div>
+                            <div class="ayar-kart-alt">Kullanmadığınız ekranları gizleyerek ana menüyü ferah tutun (verileriniz silinmez).</div>
+                            <button type="button" class="btn-secondary" style="width:100%;" onclick="modulDuzenleModalAc()">🎛️ Kullanmadığım Modülleri Gizle / Düzenle</button>
+                        </div>
+                    </div>
+
+                    <!-- SEKME 3: EKİP & ARAÇLAR -->
+                    <div id="ayar-tab-ekip" class="ayar-tab-icerik hidden">
+                        <div class="ayar-kart">
+                            <div class="ayar-kart-baslik">⚡ Hızlı Yönetim Araçları</div>
+                            <div class="ayar-kart-alt">Günlük kontrol, geri yükleme ve çalışan yetkileri tek yerde.</div>
+                            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:8px;">
+                                <button type="button" class="ayar-hizli-arac" onclick="calisanYetkiModalAc()">
+                                    <div>
+                                        <div style="font-size:13px; font-weight:800; color:#fde68a;">🔐 Çalışan Yetki Tikleri</div>
+                                        <div style="font-size:11px; color:#94a3b8; margin-top:2px;">Ekran, maliyet ve silme yetkisi</div>
+                                    </div>
+                                    <span style="color:#64748b;">›</span>
+                                </button>
+                                <button type="button" class="ayar-hizli-arac" onclick="kasaSayimModalAc()">
+                                    <div>
+                                        <div style="font-size:13px; font-weight:800; color:#6ee7b7;">💵 Kasa Sayım Tutanağı</div>
+                                        <div style="font-size:11px; color:#94a3b8; margin-top:2px;">Banknot say &amp; açık/fazla gör</div>
+                                    </div>
+                                    <span style="color:#64748b;">›</span>
+                                </button>
+                                <button type="button" class="ayar-hizli-arac" onclick="copKutusuModalAc()">
+                                    <div>
+                                        <div style="font-size:13px; font-weight:800; color:#fca5a5;">🗑️ Çöp Kutusu</div>
+                                        <div style="font-size:11px; color:#94a3b8; margin-top:2px;">Silinen kayıtları geri yükle</div>
+                                    </div>
+                                    <span style="color:#64748b;">›</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="ayar-kart" style="margin-bottom:0; border-color: rgba(251, 191, 36, 0.35);">
+                            <div class="ayar-kart-baslik">👥 PIN'li Alt Kullanıcılar &amp; Yönetici Kilidi</div>
+                            <div class="ayar-kart-alt">Çalışanlara ayrı PIN verin; her işlem Denetim Günlüğü'ne kendi adıyla yazılır.</div>
+                            <div class="ayar-grid-2" style="margin-bottom:12px;">
                                 <div class="form-group" style="margin-bottom:0;">
                                     <label>Yönetici PIN (4 Hane)</label>
                                     <input type="password" id="ayr-yonetici-pin" maxlength="6" placeholder="Örn: 1234">
@@ -4454,7 +4555,7 @@
                                     <button type="button" class="btn-secondary" style="width:100%; padding:10px; border-color:rgba(251,191,36,0.5); color:#fde68a;" onclick="altKullaniciPinGirisAc()">👤 PIN ile Kullanıcı Değiştir</button>
                                 </div>
                             </div>
-                            <div style="display:grid; grid-template-columns: 1.2fr 0.8fr 1fr auto; gap:6px; align-items:end; margin-bottom:8px;">
+                            <div style="display:grid; grid-template-columns: 1.2fr 0.8fr 1fr auto; gap:6px; align-items:end; margin-bottom:10px;">
                                 <input type="text" id="alt-kul-ad" placeholder="Adı (Örn: Ali)">
                                 <input type="password" id="alt-kul-pin" maxlength="6" placeholder="PIN">
                                 <select id="alt-kul-rol">
@@ -4466,15 +4567,55 @@
                             </div>
                             <div id="alt-kullanici-listesi"></div>
                         </div>
+                    </div>
 
-                        <div class="logo-ayar-kutusu" style="border-color: rgba(248, 113, 113, 0.45);">
-                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                                <label style="margin:0; color:#fca5a5;">🔑 Satıcı Lisansı &amp; Marka Koruma Paneli</label>
-                                <button type="button" class="btn-secondary" onclick="saticiPaneliAc()">🔐 Satıcı Panelini Aç</button>
+                    <!-- SEKME 4: BANKA & BAĞLANTILAR -->
+                    <div id="ayar-tab-baglanti" class="ayar-tab-icerik hidden">
+                        <div class="ayar-kart" style="border-color: rgba(59, 130, 246, 0.35);">
+                            <div class="ayar-kart-baslik">
+                                <span>🏦 Banka &amp; IBAN Kartları</span>
+                                <button type="button" class="btn-secondary" style="background:#065f46; color:#fff; padding:6px 10px; font-size:11.5px;" onclick="ibanKartiWhatsAppPaylas()">📲 IBAN Kartını WP At</button>
                             </div>
-                            <div style="font-size:11.5px; color:#94a3b8; margin-top:4px;">Uygulamayı sattığınız müşterilere lisans bitiş tarihi, destek imzası ve marka kilidi tanımlayabilirsiniz.</div>
-                            <div id="satici-lisans-panel" class="hidden" style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--border-strong);">
-                                <div class="gecmis-filtre-grid">
+                            <div class="ayar-kart-alt">Tek tuşla WhatsApp'a gönderebileceğiniz ve müşteri portalında görünecek hesaplar.</div>
+                            <div class="ayar-grid-2" style="margin-bottom:8px;">
+                                <input type="text" id="ayr-yeni-banka" placeholder="Banka (Örn: Ziraat Bankası)">
+                                <input type="text" id="ayr-yeni-hesap-sahibi" placeholder="Hesap Sahibi (Ad Soyad / Firma)">
+                            </div>
+                            <div style="display:flex; gap:8px; margin-bottom:10px;">
+                                <input type="text" id="ayr-yeni-iban" placeholder="TR00 0000 0000 0000 0000 0000 00" style="font-family:monospace;">
+                                <button type="button" class="btn-secondary" style="white-space:nowrap;" onclick="ibanEkle()">➕ Ekle</button>
+                            </div>
+                            <div id="ayr-iban-listesi"></div>
+                        </div>
+
+                        <div class="ayar-grid-2">
+                            <div class="ayar-kart" style="margin-bottom:0;">
+                                <div class="ayar-kart-baslik">🔔 Anlık Sipariş Bildirimi</div>
+                                <div class="ayar-kart-alt">ntfy.sh kanalından telefona sipariş bildirimi.</div>
+                                <div style="display:flex; gap:6px; align-items:center;">
+                                    <input type="text" id="ayr-ntfy-kanal" placeholder="demirkapi_siparis_2026_x9" value="demirkapi_siparis_2026_x9">
+                                    <button type="button" class="btn-secondary" style="white-space:nowrap; padding:10px 11px; font-size:12px;" onclick="ntfyTestBildirimiGonder()">Test</button>
+                                </div>
+                            </div>
+
+                            <div class="ayar-kart" style="margin-bottom:0;">
+                                <div class="ayar-kart-baslik">✨ Yapay Zeka (Opsiyonel)</div>
+                                <div class="ayar-kart-alt">Gemini API anahtarı sadece bu cihazda saklanır.</div>
+                                <div style="display:flex; gap:6px; align-items:center;">
+                                    <input type="password" id="ayr-gemini-key" placeholder="AIzaSy..." value="" onchange="localStorage.setItem('demirkapi_gemini_key', this.value.trim()); uygulamaToast('✨ Gemini API anahtarı kaydedildi!');">
+                                    <button type="button" class="btn-secondary" style="white-space:nowrap; padding:10px 11px; font-size:12px;" onclick="let el=document.getElementById('ayr-gemini-key'); if(el){ localStorage.setItem('demirkapi_gemini_key', el.value.trim()); uygulamaToast('✨ Kaydedildi!'); }">Kaydet</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="ayar-kart" style="margin-top:12px; margin-bottom:0; border-color: rgba(248, 113, 113, 0.35);">
+                            <div class="ayar-kart-baslik">
+                                <span style="color:#fca5a5;">🔑 Satıcı Lisansı &amp; Marka Koruma</span>
+                                <button type="button" class="btn-secondary" style="padding:6px 11px; font-size:12px;" onclick="saticiPaneliAc()">🔐 Satıcı Panelini Aç</button>
+                            </div>
+                            <div class="ayar-kart-alt" style="margin-bottom:0;">Lisans bitiş tarihi, destek imzası ve işletme adı kilidi ayarları.</div>
+                            <div id="satici-lisans-panel" class="hidden" style="margin-top:12px; padding-top:12px; border-top:1px dashed var(--border-strong);">
+                                <div class="ayar-grid-2">
                                     <div class="form-group">
                                         <label>Lisans Durumu</label>
                                         <select id="lic-durum">
@@ -4501,8 +4642,10 @@
                                 </div>
                             </div>
                         </div>
+                    </div>
 
-                        <button type="button" class="btn-green" onclick="isletmeAyarlariniKaydet()">Ayarları Kaydet ✅</button>
+                    <div style="margin-top:14px;">
+                        <button type="button" class="btn-green" onclick="isletmeAyarlariniKaydet()">✅ Ayarları Kaydet</button>
                     </div>
                 </div>
 
@@ -18453,6 +18596,16 @@ Bugün kaç adet teslim edildi?`, String(kalan));
                     </div>
                 `;
             }).join('');
+        }
+
+    
+        function ayarSekmeSec(tab) {
+            document.querySelectorAll('#screen-ayarlar .ayar-tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tab);
+            });
+            document.querySelectorAll('#screen-ayarlar .ayar-tab-icerik').forEach(panel => {
+                panel.classList.toggle('hidden', panel.id !== 'ayar-tab-' + tab);
+            });
         }
 
     </script>
