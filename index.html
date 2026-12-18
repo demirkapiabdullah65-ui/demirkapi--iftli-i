@@ -3677,6 +3677,87 @@
         </div>
     </div>
 
+    <!-- ÇÖP KUTUSU & SİLİNENLERİ GERİ GETİRME MODALI -->
+    <div id="cop-kutusu-modal" class="belge-modal-overlay hidden" onclick="this.classList.add('hidden')">
+        <div class="belge-modal-icerik" style="max-width:600px; text-align:left;" onclick="event.stopPropagation()">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+                <b style="font-size:15px; color:#fca5a5;">🗑️ Çöp Kutusu (Silinen Kayıtlar)</b>
+                <button type="button" class="btn-danger" onclick="document.getElementById('cop-kutusu-modal').classList.add('hidden')">Kapat ✖</button>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                <span id="cop-ozet-metin" style="font-size:12px; color:#94a3b8;">Silinen satış, tahsilat, emanet ve kurbanlık kayıtları burada saklanır.</span>
+                <button type="button" class="btn-secondary" style="font-size:11.5px; padding:6px 10px;" onclick="copKutusuEskileriTemizle()">🧹 30+ Gün Eskileri Sil</button>
+            </div>
+            <div id="cop-kutusu-liste" style="max-height:56vh; overflow-y:auto; display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+    </div>
+
+    <!-- GÜN SONU KASA SAYIM & AÇIK/FAZLA TUTANAĞI MODALI -->
+    <div id="kasa-sayim-modal" class="belge-modal-overlay hidden" onclick="this.classList.add('hidden')">
+        <div class="belge-modal-icerik" style="max-width:560px; text-align:left;" onclick="event.stopPropagation()">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+                <b style="font-size:15px; color:#fde68a;">💵 Gün Sonu Kasa Sayım Tutanağı</b>
+                <button type="button" class="btn-danger" onclick="document.getElementById('kasa-sayim-modal').classList.add('hidden')">Kapat ✖</button>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+                <div class="form-group" style="margin-bottom:0;">
+                    <label style="font-size:11.5px;">Sayım Tarihi</label>
+                    <input type="date" id="ks-tarih" onchange="kasaSayimHesapla()">
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label style="font-size:11.5px;">Açılış / Devir Kasa (₺)</label>
+                    <input type="number" step="0.01" id="ks-devir" value="0" oninput="kasaSayimHesapla()" placeholder="0">
+                </div>
+            </div>
+            <div id="ks-sistem-ozet" style="background:#0d121d; border:1px solid var(--border-subtle); border-radius:9px; padding:9px 11px; font-size:12px; color:#cbd5e1; margin-bottom:10px;"></div>
+            <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:6px; margin-bottom:10px;">
+                <div style="display:flex; align-items:center; gap:6px; background:#111827; padding:6px 8px; border-radius:7px; border:1px solid rgba(148,163,184,0.2);">
+                    <span style="min-width:52px; font-weight:800; color:#6ee7b7; font-size:12px;">200 ₺</span>
+                    <input type="number" min="0" id="ks-b200" placeholder="0" oninput="kasaSayimHesapla()" style="padding:5px 7px; font-size:13px;">
+                </div>
+                <div style="display:flex; align-items:center; gap:6px; background:#111827; padding:6px 8px; border-radius:7px; border:1px solid rgba(148,163,184,0.2);">
+                    <span style="min-width:52px; font-weight:800; color:#6ee7b7; font-size:12px;">100 ₺</span>
+                    <input type="number" min="0" id="ks-b100" placeholder="0" oninput="kasaSayimHesapla()" style="padding:5px 7px; font-size:13px;">
+                </div>
+                <div style="display:flex; align-items:center; gap:6px; background:#111827; padding:6px 8px; border-radius:7px; border:1px solid rgba(148,163,184,0.2);">
+                    <span style="min-width:52px; font-weight:800; color:#6ee7b7; font-size:12px;">50 ₺</span>
+                    <input type="number" min="0" id="ks-b50" placeholder="0" oninput="kasaSayimHesapla()" style="padding:5px 7px; font-size:13px;">
+                </div>
+                <div style="display:flex; align-items:center; gap:6px; background:#111827; padding:6px 8px; border-radius:7px; border:1px solid rgba(148,163,184,0.2);">
+                    <span style="min-width:52px; font-weight:800; color:#6ee7b7; font-size:12px;">20 ₺</span>
+                    <input type="number" min="0" id="ks-b20" placeholder="0" oninput="kasaSayimHesapla()" style="padding:5px 7px; font-size:13px;">
+                </div>
+                <div style="display:flex; align-items:center; gap:6px; background:#111827; padding:6px 8px; border-radius:7px; border:1px solid rgba(148,163,184,0.2);">
+                    <span style="min-width:52px; font-weight:800; color:#6ee7b7; font-size:12px;">10 ₺</span>
+                    <input type="number" min="0" id="ks-b10" placeholder="0" oninput="kasaSayimHesapla()" style="padding:5px 7px; font-size:13px;">
+                </div>
+                <div style="display:flex; align-items:center; gap:6px; background:#111827; padding:6px 8px; border-radius:7px; border:1px solid rgba(148,163,184,0.2);">
+                    <span style="min-width:52px; font-weight:800; color:#6ee7b7; font-size:12px;">5 ₺</span>
+                    <input type="number" min="0" id="ks-b5" placeholder="0" oninput="kasaSayimHesapla()" style="padding:5px 7px; font-size:13px;">
+                </div>
+                <div style="display:flex; align-items:center; gap:6px; background:#111827; padding:6px 8px; border-radius:7px; border:1px solid rgba(148,163,184,0.2);">
+                    <span style="min-width:52px; font-weight:800; color:#cbd5e1; font-size:12px;">1 ₺</span>
+                    <input type="number" min="0" id="ks-b1" placeholder="0" oninput="kasaSayimHesapla()" style="padding:5px 7px; font-size:13px;">
+                </div>
+                <div style="display:flex; align-items:center; gap:6px; background:#111827; padding:6px 8px; border-radius:7px; border:1px solid rgba(148,163,184,0.2);">
+                    <span style="min-width:52px; font-weight:800; color:#cbd5e1; font-size:11.5px;">Bozuk ₺</span>
+                    <input type="number" min="0" step="0.01" id="ks-bozuk" placeholder="0" oninput="kasaSayimHesapla()" style="padding:5px 7px; font-size:13px;">
+                </div>
+            </div>
+            <div id="ks-sonuc-kutusu" style="border-radius:10px; padding:10px 12px; text-align:center; margin-bottom:10px; font-weight:800;"></div>
+            <div class="form-group" style="margin-bottom:10px;">
+                <label style="font-size:11.5px;">Not / Açıklama (Opsiyonel)</label>
+                <input type="text" id="ks-not" placeholder="Örn: Akşam kapanış sayımı, eksik yok...">
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+                <button type="button" class="btn-green" style="flex:1; margin-top:0;" onclick="kasaSayimKaydet()">💾 Tutanağı Kaydet</button>
+                <button type="button" class="btn-secondary" style="flex:1;" onclick="kasaSayimFisiAc()">🖨️ Tutanak Fişi (58/80mm)</button>
+            </div>
+            <div style="font-size:12px; font-weight:700; color:#94a3b8; margin-bottom:6px;">📜 Geçmiş Kasa Sayım Tutanakları</div>
+            <div id="ks-gecmis-liste" style="max-height:24vh; overflow-y:auto; display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+    </div>
+
     <!-- SATICI LİSANS SÜRESİ DOLDU / KİLİT EKRANI -->
     <div id="lisans-kilidi-overlay" class="belge-modal-overlay hidden" style="z-index: 9999; background: rgba(5, 8, 15, 0.96);">
         <div class="belge-modal-icerik" style="max-width: 440px; border-color: rgba(248, 113, 113, 0.55); padding: 22px;">
@@ -4340,6 +4421,13 @@
                             <div class="form-group">
                                 <label>🔐 Çalışan Yetki Tikleri</label>
                                 <button type="button" class="btn-secondary" style="width:100%; border-color:rgba(251,191,36,0.45); color:#fde68a;" onclick="calisanYetkiModalAc()">🔐 Çalışan Ekran &amp; Buton Yetkilerini Ayarla</button>
+                            </div>
+                            <div class="form-group">
+                                <label>🗑️ Çöp Kutusu &amp; Kasa Sayımı</label>
+                                <div style="display:flex; gap:6px;">
+                                    <button type="button" class="btn-secondary" style="flex:1; font-size:12px;" onclick="copKutusuModalAc()">🗑️ Çöp Kutusu</button>
+                                    <button type="button" class="btn-secondary" style="flex:1; font-size:12px; border-color:rgba(251,191,36,0.45); color:#fde68a;" onclick="kasaSayimModalAc()">💵 Kasa Sayımı</button>
+                                </div>
                             </div>
                             <div class="form-group">
                                 <label>📍 Hava Durumu Konumu</label>
@@ -5204,6 +5292,7 @@
                         <button type="button" class="filtre-chip " onclick="openScreen('gunluk')">📅 Günlük Rapor</button>
                         <button type="button" class="filtre-chip " onclick="openScreen('aylik')">📊 Aylık Kâr / Ciro</button>
                         <button type="button" class="filtre-chip" onclick="gunSonuWhatsAppOzetiGonder()">📲 Gün Sonu WP Özeti</button>
+                        <button type="button" class="filtre-chip" style="border-color:rgba(251,191,36,0.55); color:#fde68a;" onclick="kasaSayimModalAc()">💵 Kasa Sayımı</button>
                     </div>
                     <div class="card" id="finans-ozet-alani"></div>
 
@@ -5576,6 +5665,7 @@
                         <button type="button" class="filtre-chip active" onclick="openScreen('gunluk')">📅 Günlük Rapor</button>
                         <button type="button" class="filtre-chip " onclick="openScreen('aylik')">📊 Aylık Kâr / Ciro</button>
                         <button type="button" class="filtre-chip" onclick="gunSonuWhatsAppOzetiGonder()">📲 Gün Sonu WP Özeti</button>
+                        <button type="button" class="filtre-chip" style="border-color:rgba(251,191,36,0.55); color:#fde68a;" onclick="kasaSayimModalAc()">💵 Kasa Sayımı</button>
                     </div>
                     <div class="card">
                         <div class="form-group"><label>Tarih Seçin</label><input type="date" id="rapor-tarih" onchange="gunlukRaporuGoster()"></div>
@@ -5593,6 +5683,7 @@
                         <button type="button" class="filtre-chip " onclick="openScreen('gunluk')">📅 Günlük Rapor</button>
                         <button type="button" class="filtre-chip active" onclick="openScreen('aylik')">📊 Aylık Kâr / Ciro</button>
                         <button type="button" class="filtre-chip" onclick="gunSonuWhatsAppOzetiGonder()">📲 Gün Sonu WP Özeti</button>
+                        <button type="button" class="filtre-chip" style="border-color:rgba(251,191,36,0.55); color:#fde68a;" onclick="kasaSayimModalAc()">💵 Kasa Sayımı</button>
                     </div>
                     <div class="card">
                         <div class="form-group"><label>Yıl ve Ay Seçin</label><input type="month" id="aylik-tarih" onchange="aylikRaporuGoster()"></div>
@@ -6473,6 +6564,8 @@
                 gunSonuKayitlari: [],
                 fisKayitlari: [],
                 emanetler: [],
+                copKutusu: [],
+                kasaSayimlari: [],
                 denetimGunlugu: [],
                 virmanlar: [],
                 teklifler: [],
@@ -6585,6 +6678,8 @@
             birlesik.gunSonuKayitlari = diziyeCevir(birlesik.gunSonuKayitlari);
             birlesik.fisKayitlari = diziyeCevir(birlesik.fisKayitlari);
             birlesik.emanetler = acikEmanetleriBirlestir(diziyeCevir(birlesik.emanetler)).liste;
+            birlesik.copKutusu = diziyeCevir(birlesik.copKutusu);
+            birlesik.kasaSayimlari = diziyeCevir(birlesik.kasaSayimlari);
             birlesik.denetimGunlugu = diziyeCevir(birlesik.denetimGunlugu);
             birlesik.virmanlar = diziyeCevir(birlesik.virmanlar);
             birlesik.bankaHareketleri = diziyeCevir(birlesik.bankaHareketleri);
@@ -9755,6 +9850,8 @@
 
         function kurbanSil(id) {
             if (!confirm('Bu kurbanlık kaydını silmek istediğinize emin misiniz?')) return;
+            let silinenK = (veritabani.kurbanliklar || []).find(k => k.id === id);
+            if (silinenK && typeof copKutusunaAt === 'function') copKutusunaAt('kurban', `Kurbanlık: ${silinenK.ad || 'Dana'}`, `Kesim Sırası: ${silinenK.kesim || '-'} • ${(silinenK.hisseler || []).filter(h => (h.ad || '').trim()).length} hissedar`, Number(silinenK.toplamFiyat || 0), silinenK);
             veritabani.kurbanliklar = (veritabani.kurbanliklar || []).filter(k => k.id !== id);
             verileriKaydet('Kurbanlık Silme');
             kurbanlariGoster();
@@ -13932,7 +14029,10 @@ Bugün kaç adet teslim edildi?`, String(kalan));
         function emanetSil(emanetId) {
             if (!confirm('Bu emanet kaydını silmek istediğinize emin misiniz? (Cari bakiye etkilenmez)')) return;
             let silinenEm = (veritabani.emanetler || []).find(e => e.id === emanetId);
-            if (silinenEm) denetimKaydiEkle('Silme', `Emanet: ${silinenEm.musteri}`, `${silinenEm.urun} (${silinenEm.teslimEdilen}/${silinenEm.toplamAdet})`, 'Silindi');
+            if (silinenEm) {
+                denetimKaydiEkle('Silme', `Emanet: ${silinenEm.musteri}`, `${silinenEm.urun} (${silinenEm.teslimEdilen}/${silinenEm.toplamAdet})`, 'Silindi');
+                if (typeof copKutusunaAt === 'function') copKutusunaAt('emanet', `Emanet: ${silinenEm.musteri}`, `${silinenEm.urun} (${silinenEm.teslimEdilen || 0}/${silinenEm.toplamAdet || 0} Adet)`, 0, silinenEm);
+            }
             veritabani.emanetler = (veritabani.emanetler || []).filter(e => e.id !== emanetId);
             verileriKaydet();
             ekranlariYenile();
@@ -15097,6 +15197,7 @@ Bugün kaç adet teslim edildi?`, String(kalan));
 
             denetimKaydiEkle('Silme', `İşlem: ${islem.musteri || '-'} (${islem.tip})`, `${Number(islem.tutar || 0).toFixed(2)} ₺ • ${islem.urun || islem.aciklama || '-'} • ${(islem.tarih || '').replace('T', ' ')}`, 'Silindi');
             sonSilinenYedek = { tur: 'islemler', kayitlar: [{ ...islem }] };
+            if (typeof copKutusunaAt === 'function') copKutusunaAt('islem', `${islem.tip || 'İşlem'}: ${islem.musteri || '-'}`, `${islem.urun || islem.aciklama || '-'} • ${(islem.tarih || '').replace('T', ' ')}`, Number(islem.tutar || 0), islem);
             veritabani.islemler.splice(index, 1);
             borclariIslemlerdenYenidenHesapla();
             verileriKaydet('İşlem Silme');
@@ -15118,7 +15219,11 @@ Bugün kaç adet teslim edildi?`, String(kalan));
 
             let yedekListe = [];
             seciliIndeksler.forEach(idx => {
-                if (veritabani.islemler[idx]) yedekListe.push({ ...veritabani.islemler[idx] });
+                let it = veritabani.islemler[idx];
+                if (it) {
+                    yedekListe.push({ ...it });
+                    if (typeof copKutusunaAt === 'function') copKutusunaAt('islem', `${it.tip || 'İşlem'}: ${it.musteri || '-'}`, `${it.urun || it.aciklama || '-'} • ${(it.tarih || '').replace('T', ' ')}`, Number(it.tutar || 0), it);
+                }
                 veritabani.islemler.splice(idx, 1);
             });
 
@@ -18081,6 +18186,273 @@ Bugün kaç adet teslim edildi?`, String(kalan));
                     el.classList.toggle('yetki-disi', !calisanEkranYetkisiVarMi(ekran));
                 }
             });
+        }
+
+    
+        /* --- ÇÖP KUTUSU & SİLİNENLERİ GERİ GETİRME --- */
+        function aktifKullaniciEtiketi() {
+            let alt = typeof aktifAltKullaniciGetir === 'function' ? aktifAltKullaniciGetir() : null;
+            if (alt && alt.ad) return alt.ad;
+            if (document.body.classList.contains('personel-modu')) return 'Personel';
+            return 'Yönetici';
+        }
+
+        function copKutusunaAt(tip, baslik, detay, tutar, veri) {
+            if (!Array.isArray(veritabani.copKutusu)) veritabani.copKutusu = [];
+            veritabani.copKutusu.unshift({
+                id: benzersizIdUret('cop'),
+                tip,
+                baslik: String(baslik || 'Kayıt'),
+                detay: String(detay || ''),
+                tutar: Number(tutar || 0),
+                silinmeTarihi: new Date().toISOString(),
+                silen: aktifKullaniciEtiketi(),
+                veri: JSON.parse(JSON.stringify(veri))
+            });
+        }
+
+        function copKutusuModalAc() {
+            copKutusuRender();
+            document.getElementById('cop-kutusu-modal')?.classList.remove('hidden');
+        }
+
+        function copKutusuRender() {
+            let listDiv = document.getElementById('cop-kutusu-liste');
+            let ozet = document.getElementById('cop-ozet-metin');
+            if (!listDiv) return;
+            let liste = diziyeCevir(veritabani.copKutusu);
+            if (ozet) ozet.innerHTML = `Toplam <b>${liste.length}</b> silinen kayıt saklanıyor.`;
+            if (liste.length === 0) {
+                listDiv.innerHTML = '<div style="text-align:center; padding:22px; color:#64748b; background:#0d121d; border-radius:10px;">Çöp kutusu boş.</div>';
+                return;
+            }
+            const ikonlar = { islem: '🧾', emanet: '📦', kurban: '🐂' };
+            listDiv.innerHTML = liste.map(item => {
+                let tarihStr = item.silinmeTarihi ? new Date(item.silinmeTarihi).toLocaleString('tr-TR') : '-';
+                return `
+                    <div style="background:#0d121d; border:1px solid rgba(148,163,184,0.22); border-radius:10px; padding:10px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                        <div style="min-width:0; flex:1;">
+                            <div style="font-size:13px; font-weight:800; color:#f8fafc;">${ikonlar[item.tip] || '📄'} ${termalHtmlEsc(item.baslik)}${item.tutar > 0 ? ` <span style="color:#6ee7b7;">• ${termalParaFmt(item.tutar)}</span>` : ''}</div>
+                            <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">${termalHtmlEsc(item.detay)}</div>
+                            <div style="font-size:10.5px; color:#64748b; margin-top:3px;">Silen: <b>${termalHtmlEsc(item.silen || 'Yönetici')}</b> • ${tarihStr}</div>
+                        </div>
+                        <div style="display:flex; gap:6px;">
+                            <button type="button" class="btn-green" style="margin-top:0; width:auto; padding:6px 10px; font-size:11.5px;" onclick="copKutusuGeriYukle('${item.id}')">♻️ Geri Yükle</button>
+                            <button type="button" class="btn-danger" style="padding:6px 9px; font-size:11.5px;" onclick="copKutusuKaliciSil('${item.id}')">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function copKutusuGeriYukle(copId) {
+            let liste = diziyeCevir(veritabani.copKutusu);
+            let idx = liste.findIndex(x => x.id === copId);
+            if (idx === -1) return;
+            let item = liste[idx];
+            let klon = JSON.parse(JSON.stringify(item.veri));
+
+            if (item.tip === 'islem') {
+                if (!Array.isArray(veritabani.islemler)) veritabani.islemler = [];
+                veritabani.islemler.unshift(klon);
+                if (typeof borclariIslemlerdenYenidenHesapla === 'function') borclariIslemlerdenYenidenHesapla();
+            } else if (item.tip === 'emanet') {
+                if (!Array.isArray(veritabani.emanetler)) veritabani.emanetler = [];
+                veritabani.emanetler.unshift(klon);
+            } else if (item.tip === 'kurban') {
+                if (!Array.isArray(veritabani.kurbanliklar)) veritabani.kurbanliklar = [];
+                veritabani.kurbanliklar.unshift(klon);
+            }
+
+            veritabani.copKutusu.splice(idx, 1);
+            verileriKaydet('Çöp Kutusundan Geri Yükleme');
+            ekranlariYenile();
+            copKutusuRender();
+            alert(`✅ "${item.baslik}" başarıyla geri yüklendi!`);
+        }
+
+        function copKutusuKaliciSil(copId) {
+            if (!confirm('Bu kaydı çöp kutusundan KALICI olarak silmek istediğinize emin misiniz?')) return;
+            veritabani.copKutusu = diziyeCevir(veritabani.copKutusu).filter(x => x.id !== copId);
+            verileriKaydet('Çöp Kutusu Kalıcı Silme');
+            copKutusuRender();
+        }
+
+        function copKutusuEskileriTemizle() {
+            let sinir = Date.now() - 30 * 24 * 60 * 60 * 1000;
+            let eski = diziyeCevir(veritabani.copKutusu);
+            let kalan = eski.filter(x => new Date(x.silinmeTarihi || 0).getTime() >= sinir);
+            let silinenSayi = eski.length - kalan.length;
+            if (silinenSayi === 0) return alert('30 günden eski silinecek kayıt bulunmuyor.');
+            if (!confirm(`30 günden eski ${silinenSayi} kayıt kalıcı olarak silinecek. Onaylıyor musunuz?`)) return;
+            veritabani.copKutusu = kalan;
+            verileriKaydet('Çöp Kutusu Temizliği');
+            copKutusuRender();
+        }
+
+        /* --- GÜN SONU KASA SAYIM & AÇIK/FAZLA TUTANAĞI --- */
+        let sonKasaSayimOzet = null;
+
+        function kasaSayimModalAc() {
+            let bugun = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+            let tarihEl = document.getElementById('ks-tarih');
+            if (tarihEl && !tarihEl.value) tarihEl.value = bugun;
+            kasaSayimHesapla();
+            kasaSayimGecmisRender();
+            document.getElementById('kasa-sayim-modal')?.classList.remove('hidden');
+        }
+
+        function kasaSayimSistemNakitBul(isoTarih) {
+            let giris = 0;
+            (veritabani.islemler || []).forEach(is => {
+                let isTarih = String(is.isoTarih || is.tarih || '').slice(0, 10);
+                if (isTarih !== isoTarih) return;
+                let kanal = String(is.kanal || is.odemeTipi || '').toLocaleLowerCase('tr-TR');
+                let tip = String(is.tip || '').toLocaleLowerCase('tr-TR');
+                let tutar = Number(is.tutar || 0);
+                if ((tip.includes('tahsilat') || tip.includes('satış') || tip.includes('satis')) && kanal.includes('nakit')) {
+                    giris += tutar;
+                }
+            });
+            let cikis = 0;
+            (veritabani.giderler || []).forEach(g => {
+                let gTarih = String(g.isoTarih || g.tarih || '').slice(0, 10);
+                if (gTarih !== isoTarih) return;
+                cikis += Number(g.tutar || 0);
+            });
+            return { giris, cikis, net: giris - cikis };
+        }
+
+        function kasaSayimHesapla() {
+            let tarih = document.getElementById('ks-tarih')?.value || new Date().toISOString().slice(0, 10);
+            let devir = Number(document.getElementById('ks-devir')?.value || 0);
+            let adetler = {
+                b200: Number(document.getElementById('ks-b200')?.value || 0),
+                b100: Number(document.getElementById('ks-b100')?.value || 0),
+                b50: Number(document.getElementById('ks-b50')?.value || 0),
+                b20: Number(document.getElementById('ks-b20')?.value || 0),
+                b10: Number(document.getElementById('ks-b10')?.value || 0),
+                b5: Number(document.getElementById('ks-b5')?.value || 0),
+                b1: Number(document.getElementById('ks-b1')?.value || 0),
+                bozuk: Number(document.getElementById('ks-bozuk')?.value || 0)
+            };
+            let sayilan = adetler.b200 * 200 + adetler.b100 * 100 + adetler.b50 * 50 + adetler.b20 * 20 + adetler.b10 * 10 + adetler.b5 * 5 + adetler.b1 * 1 + adetler.bozuk;
+            let sis = kasaSayimSistemNakitBul(tarih);
+            let beklenen = devir + sis.net;
+            let fark = Number((sayilan - beklenen).toFixed(2));
+
+            sonKasaSayimOzet = { tarih, devir, sisGiris: sis.giris, sisCikis: sis.cikis, beklenen, sayilan, fark, adetler };
+
+            let ozetDiv = document.getElementById('ks-sistem-ozet');
+            if (ozetDiv) {
+                ozetDiv.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                        <span>Nakit Giriş: <b style="color:#6ee7b7;">${termalParaFmt(sis.giris)}</b></span>
+                        <span>Gider Çıkış: <b style="color:#fca5a5;">${termalParaFmt(sis.cikis)}</b></span>
+                        <span>Olması Gereken: <b style="color:#fde68a;">${termalParaFmt(beklenen)}</b></span>
+                    </div>
+                `;
+            }
+
+            let sonucDiv = document.getElementById('ks-sonuc-kutusu');
+            if (sonucDiv) {
+                if (Math.abs(fark) < 0.01) {
+                    sonucDiv.style.background = 'rgba(16,185,129,0.18)';
+                    sonucDiv.style.border = '1px solid #10b981';
+                    sonucDiv.style.color = '#6ee7b7';
+                    sonucDiv.innerHTML = `Sayılan: ${termalParaFmt(sayilan)} • ✅ KASA TAM DENK (0,00 ₺)`;
+                } else if (fark > 0) {
+                    sonucDiv.style.background = 'rgba(56,189,248,0.16)';
+                    sonucDiv.style.border = '1px solid #38bdf8';
+                    sonucDiv.style.color = '#7dd3fc';
+                    sonucDiv.innerHTML = `Sayılan: ${termalParaFmt(sayilan)} • ➕ KASA FAZLASI: +${termalParaFmt(fark)}`;
+                } else {
+                    sonucDiv.style.background = 'rgba(239,68,68,0.18)';
+                    sonucDiv.style.border = '1px solid #ef4444';
+                    sonucDiv.style.color = '#fca5a5';
+                    sonucDiv.innerHTML = `Sayılan: ${termalParaFmt(sayilan)} • ⚠️ KASA AÇIĞI: ${termalParaFmt(fark)}`;
+                }
+            }
+        }
+
+        function kasaSayimKaydet() {
+            kasaSayimHesapla();
+            if (!sonKasaSayimOzet) return;
+            if (!Array.isArray(veritabani.kasaSayimlari)) veritabani.kasaSayimlari = [];
+            let not = document.getElementById('ks-not')?.value.trim() || '';
+            let kayit = {
+                id: benzersizIdUret('ks'),
+                ...sonKasaSayimOzet,
+                not,
+                sayan: aktifKullaniciEtiketi(),
+                kayitZamani: new Date().toISOString()
+            };
+            veritabani.kasaSayimlari.unshift(kayit);
+            verileriKaydet('Kasa Sayım Tutanağı');
+            kasaSayimGecmisRender();
+            alert('✅ Kasa sayım tutanağı kaydedildi!');
+        }
+
+        function kasaSayimFisiAc(kayitId = null) {
+            let k = kayitId
+                ? diziyeCevir(veritabani.kasaSayimlari).find(x => x.id === kayitId)
+                : (kasaSayimHesapla(), { ...sonKasaSayimOzet, not: document.getElementById('ks-not')?.value.trim() || '', sayan: aktifKullaniciEtiketi() });
+            if (!k) return;
+            let ayar = veritabani.ayarlar || varsayilanAyarlar();
+            let isletme = ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ';
+            let durum = Math.abs(k.fark) < 0.01 ? 'TAM DENK' : (k.fark > 0 ? `FAZLA (+${termalParaFmt(k.fark)})` : `AÇIK (${termalParaFmt(k.fark)})`);
+
+            let html = `
+                <div class="tm-baslik">
+                    <div style="font-weight:900; font-size:1.12em;">${termalHtmlEsc(isletme)}</div>
+                    <div style="font-size:0.86em; font-weight:700; margin-top:2px;">GÜN SONU KASA SAYIM TUTANAĞI</div>
+                    <div style="font-size:0.8em; margin-top:2px;">${termalHtmlEsc(k.tarih)} • Sayan: ${termalHtmlEsc(k.sayan || '-')}</div>
+                </div>
+                <div class="tm-satir"><span>Açılış / Devir:</span><span>${termalParaFmt(k.devir)}</span></div>
+                <div class="tm-satir"><span>Nakit Giriş:</span><span>${termalParaFmt(k.sisGiris)}</span></div>
+                <div class="tm-satir"><span>Gider Çıkış:</span><span>-${termalParaFmt(k.sisCikis)}</span></div>
+                <div class="tm-satir" style="border-top:1px dashed #000; padding-top:4px;"><span>Olması Gereken:</span><b>${termalParaFmt(k.beklenen)}</b></div>
+                <div class="tm-satir"><span>Sayılan Nakit:</span><b>${termalParaFmt(k.sayilan)}</b></div>
+                <div class="tm-kutu">
+                    <div style="font-size:0.82em;">SONUÇ</div>
+                    <div style="font-size:1.18em;">${durum}</div>
+                </div>
+                ${k.not ? `<div style="font-size:0.85em; margin-top:4px;"><b>Not:</b> ${termalHtmlEsc(k.not)}</div>` : ''}
+                <div class="tm-imza">
+                    <span>Sayan</span>
+                    <span>Yönetici</span>
+                </div>
+            `;
+            let waMesaj = `💵 *${isletme} - KASA SAYIM TUTANAĞI*\n📅 *Tarih:* ${k.tarih}\n👤 *Sayan:* ${k.sayan || '-'}\n📥 *Nakit Giriş:* ${termalParaFmt(k.sisGiris)}\n📤 *Gider:* ${termalParaFmt(k.sisCikis)}\n🧮 *Olması Gereken:* ${termalParaFmt(k.beklenen)}\n💵 *Sayılan:* ${termalParaFmt(k.sayilan)}\n📊 *Sonuç:* *${durum}*${k.not ? `\n📝 *Not:* ${k.not}` : ''}`;
+
+            termalMakbuzGoster({
+                modalBaslik: '💵 Kasa Sayım Tutanağı (58mm / 80mm)',
+                html,
+                waMesaj
+            });
+        }
+
+        function kasaSayimGecmisRender() {
+            let div = document.getElementById('ks-gecmis-liste');
+            if (!div) return;
+            let liste = diziyeCevir(veritabani.kasaSayimlari);
+            if (liste.length === 0) {
+                div.innerHTML = '<div style="font-size:11.5px; color:#64748b; text-align:center; padding:10px;">Henüz kayıtlı kasa sayım tutanağı yok.</div>';
+                return;
+            }
+            div.innerHTML = liste.slice(0, 20).map(k => {
+                let renk = Math.abs(k.fark) < 0.01 ? '#6ee7b7' : (k.fark > 0 ? '#7dd3fc' : '#fca5a5');
+                let etiket = Math.abs(k.fark) < 0.01 ? 'Denk' : (k.fark > 0 ? `+${termalParaFmt(k.fark)}` : termalParaFmt(k.fark));
+                return `
+                    <div style="background:#0d121d; border:1px solid rgba(148,163,184,0.2); border-radius:8px; padding:7px 9px; display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:11.5px;">
+                        <div>
+                            <b style="color:#f8fafc;">${termalHtmlEsc(k.tarih)}</b> • Sayılan: ${termalParaFmt(k.sayilan)}
+                            <span style="color:${renk}; font-weight:800;">(${etiket})</span>
+                        </div>
+                        <button type="button" class="btn-secondary" style="padding:4px 8px; font-size:11px;" onclick="kasaSayimFisiAc('${k.id}')">🖨️ Fiş</button>
+                    </div>
+                `;
+            }).join('');
         }
 
     </script>
