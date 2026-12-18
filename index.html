@@ -17661,22 +17661,61 @@ Bugün kaç adet teslim edildi?`, String(kalan));
             if (!apiKey) return false;
             try {
                 asistanDurumYaz('✨ Gemini AI düşünüyor...');
+                let bugunIso = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+                let bugunIslemler = (veritabani.islemler || []).filter(is => String(is.isoTarih || is.tarih || '').slice(0, 10) === bugunIso);
+                let borclular = Object.entries(veritabani.borclar || {})
+                    .filter(([, b]) => Math.abs(Number(b || 0)) > 0.01)
+                    .sort((a, b) => Number(b[1]) - Number(a[1]))
+                    .slice(0, 40)
+                    .map(([ad, b]) => ({ ad, borc: Number(b).toFixed(2) }));
+                let aktifEmanetler = (veritabani.emanetler || [])
+                    .map(em => ({ musteri: em.musteri, urun: em.urun, kalan: Number(em.toplamAdet || 0) - Number(em.teslimEdilen || 0) }))
+                    .filter(em => em.kalan > 0)
+                    .slice(0, 25);
+                let kurbanListe = veritabani.kurbanliklar || [];
                 let ozetVeri = {
-                    netKasa: hesaplaNetKasaNakit(),
-                    musteriler: Object.entries(veritabani.borclar || {}).slice(0, 20),
-                    urunler: Object.entries(veritabani.urunFiyatlari || {}).slice(0, 25).map(([u, p]) => ({ urun: u, stok: (veritabani.stoklar||{})[u]||0, satis: p.satis })),
-                    sonGiderler: (veritabani.giderler || []).slice(0, 10)
+                    tarih: bugunIso,
+                    netKasa: typeof hesaplaNetKasaNakit === 'function' ? hesaplaNetKasaNakit() : 0,
+                    bugunkuIslemSayisi: bugunIslemler.length,
+                    bugunkuIslemler: bugunIslemler.slice(0, 20).map(is => ({ tip: is.tip, musteri: is.musteri, tutar: is.tutar, kanal: is.kanal || is.odemeTipi, urun: is.urun })),
+                    borcluMusteriler: borclular,
+                    aktifEmanetler,
+                    kurbanSayisi: kurbanListe.length,
+                    urunler: Object.entries(veritabani.urunFiyatlari || {}).slice(0, 40).map(([u, p]) => ({ urun: u, stok: (veritabani.stoklar || {})[u] || 0, satis: p && p.satis })),
+                    sonGiderler: (veritabani.giderler || []).slice(0, 15).map(g => ({ tarih: g.tarih, tur: g.tur, aciklama: g.aciklama, tutar: g.tutar }))
                 };
-                let sistemTalimati = `Sen Türkiye'de bir muhasebe uygulamasının akıllı asistanısın. Kısa, sıcak, profesyonel Türkçe yanıt ver. Eğer kullanıcı bir işlem (Satış, Tahsilat, Fatura, Gider) istiyorsa SADECE JSON döndür: {"aksiyon":{"tip":"Tahsilat|Satış|Fatura|Gider","musteri":"...","tutar":0,"urun":"...","adet":1,"fiyat":0,"kdvOran":20,"kanal":"Nakit (Kasa)|Havale / EFT (Banka)|Kredi Kartı / POS|Vadeli / Açık Hesap","tur":"..."}}. Yoksa normal kısa Türkçe cevap yaz. İşletme özeti: ${JSON.stringify(ozetVeri)}`;
-                let resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: sistemTalimati + '\n\nKullanıcı: ' + kullaniciMetni }] }] })
-                });
-                if (!resp.ok) return false;
+                let sistemTalimati = `Sen Türkiye'de Demirkapı Tarım/Besicilik muhasebe uygulamasının akıllı asistanısın. Kısa, net, sıcak ve profesyonel Türkçe yanıt ver. Eğer kullanıcı bir işlem (Satış, Tahsilat, Fatura, Gider) kaydetmek istiyorsa SADECE JSON döndür: {"aksiyon":{"tip":"Tahsilat|Satış|Fatura|Gider","musteri":"...","tutar":0,"urun":"...","adet":1,"fiyat":0,"kdvOran":20,"kanal":"Nakit (Kasa)|Havale / EFT (Banka)|Kredi Kartı / POS|Vadeli / Açık Hesap","tur":"..."}}. Bilgi sorusu veya analiz soruyorsa normal Türkçe cevap ver (aşağıdaki güncel işletme verilerini kullan).\nGüncel işletme verileri: ${JSON.stringify(ozetVeri)}`;
+
+                const modeller = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+                let resp = null;
+                let sonHata = '';
+                for (let m of modeller) {
+                    resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: sistemTalimati + '\n\nKullanıcı: ' + kullaniciMetni }] }] })
+                    });
+                    if (resp.ok) break;
+                    try {
+                        let errData = await resp.json();
+                        sonHata = errData?.error?.message || `HTTP ${resp.status}`;
+                    } catch (_) {
+                        sonHata = `HTTP ${resp.status}`;
+                    }
+                    if (resp.status !== 404 && resp.status !== 400) break;
+                }
+                if (!resp || !resp.ok) {
+                    asistanMesajEkle('bot', `⚠️ Gemini API yanıt vermedi: <span style="color:#fca5a5;">${termalHtmlEsc(sonHata || 'Bilinmeyen hata')}</span><br><small style="color:#94a3b8;">Ayarlar → Banka &amp; Bağlantılar bölümünden API anahtarını kontrol edebilirsin.</small>`);
+                    asistanDurumYaz('🟢 Dinlemeye ve yazmaya hazır');
+                    return true;
+                }
                 let data = await resp.json();
                 let yanit = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-                if (!yanit) return false;
+                if (!yanit) {
+                    asistanMesajEkle('bot', '⚠️ Gemini boş yanıt döndürdü. Lütfen soruyu farklı şekilde tekrar yaz.');
+                    asistanDurumYaz('🟢 Dinlemeye ve yazmaya hazır');
+                    return true;
+                }
                 let jsonMatch = yanit.match(/\{[\s\S]*"aksiyon"[\s\S]*\}/);
                 if (jsonMatch) {
                     let parsed = JSON.parse(jsonMatch[0]);
@@ -17691,12 +17730,16 @@ Bugün kaç adet teslim edildi?`, String(kalan));
                         return true;
                     }
                 }
-                asistanMesajEkle('bot', yanit.replace(/\n/g, '<br>'), yanit);
+                let htmlYanit = termalHtmlEsc(yanit)
+                    .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+                    .replace(/\n/g, '<br>');
+                asistanMesajEkle('bot', htmlYanit, yanit);
                 asistanDurumYaz('🟢 Dinlemeye ve yazmaya hazır');
                 return true;
             } catch (e) {
+                asistanMesajEkle('bot', `⚠️ Gemini bağlantı hatası: <span style="color:#fca5a5;">${termalHtmlEsc(e && e.message ? e.message : String(e))}</span>`);
                 asistanDurumYaz('🟢 Dinlemeye ve yazmaya hazır');
-                return false;
+                return true;
             }
         }
 
