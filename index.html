@@ -4588,23 +4588,12 @@
                             <div id="ayr-iban-listesi"></div>
                         </div>
 
-                        <div class="ayar-grid-2">
-                            <div class="ayar-kart" style="margin-bottom:0;">
-                                <div class="ayar-kart-baslik">🔔 Anlık Sipariş Bildirimi</div>
-                                <div class="ayar-kart-alt">ntfy.sh kanalından telefona sipariş bildirimi.</div>
-                                <div style="display:flex; gap:6px; align-items:center;">
-                                    <input type="text" id="ayr-ntfy-kanal" placeholder="demirkapi_siparis_2026_x9" value="demirkapi_siparis_2026_x9">
-                                    <button type="button" class="btn-secondary" style="white-space:nowrap; padding:10px 11px; font-size:12px;" onclick="ntfyTestBildirimiGonder()">Test</button>
-                                </div>
-                            </div>
-
-                            <div class="ayar-kart" style="margin-bottom:0;">
-                                <div class="ayar-kart-baslik">✨ Yapay Zeka (Opsiyonel)</div>
-                                <div class="ayar-kart-alt">Gemini API anahtarı sadece bu cihazda saklanır.</div>
-                                <div style="display:flex; gap:6px; align-items:center;">
-                                    <input type="password" id="ayr-gemini-key" placeholder="AIzaSy..." value="" onchange="localStorage.setItem('demirkapi_gemini_key', this.value.trim()); uygulamaToast('✨ Gemini API anahtarı kaydedildi!');">
-                                    <button type="button" class="btn-secondary" style="white-space:nowrap; padding:10px 11px; font-size:12px;" onclick="let el=document.getElementById('ayr-gemini-key'); if(el){ localStorage.setItem('demirkapi_gemini_key', el.value.trim()); uygulamaToast('✨ Kaydedildi!'); }">Kaydet</button>
-                                </div>
+                        <div class="ayar-kart" style="margin-bottom:0;">
+                            <div class="ayar-kart-baslik">🔔 Anlık Sipariş Bildirimi</div>
+                            <div class="ayar-kart-alt">ntfy.sh kanalından müşteri siparişi geldiğinde telefonunuza anında bildirim gönderir.</div>
+                            <div style="display:flex; gap:8px; align-items:center;">
+                                <input type="text" id="ayr-ntfy-kanal" placeholder="demirkapi_siparis_2026_x9" value="demirkapi_siparis_2026_x9">
+                                <button type="button" class="btn-secondary" style="white-space:nowrap; padding:10px 14px; font-size:12px;" onclick="ntfyTestBildirimiGonder()">🔔 Test At</button>
                             </div>
                         </div>
 
@@ -17417,13 +17406,8 @@ Bugün kaç adet teslim edildi?`, String(kalan));
                 return;
             }
 
-            if (localStorage.getItem('demirkapi_gemini_key')) {
-                geminiAiIleYanitla(orijinal).then(ok => {
-                    if (!ok) asistanMesajEkle('bot', `Tam anlayamadım; şunun gibi söyleyebilirsiniz:<br>• <i>"Ahmet'e 10 Süt Yemi 500 liradan sat, 2000 peşin"</i><br>• <i>"Abdullah 12.000 TL fatura kes"</i><br>• <i>"Ahmet'ten 5 bin lira havale ile tahsilat al"</i><br>• <i>"Günü özetle"</i>`, 'Tam anlayamadım, lütfen işlemi tekrar söyleyin.');
-                });
-                return;
-            }
-            asistanMesajEkle('bot', `Tam anlayamadım; şunun gibi söyleyebilirsiniz:<br>• <i>"Ahmet'e 10 Süt Yemi 500 liradan sat, 2000 peşin"</i><br>• <i>"Mehmet'e 5 Demir 400 liradan %20 KDV ile fatura kes"</i><br>• <i>"Ahmet'ten 5 bin lira havale ile tahsilat al"</i><br>• <i>"Kasadan bankaya 10 bin virman yap"</i><br>• <i>"Günü özetle"</i>`, 'Tam anlayamadım, lütfen işlemi tekrar söyleyin.');
+            if (yerelAkilliSorguCevapla(orijinal)) return;
+            asistanMesajEkle('bot', `Şunları anında sorabilir veya yazabilirsiniz:<br>• <i>"Nihat Bektaş en son yem hariç borcu"</i><br>• <i>"Nihat Bektaş borcu / emaneti / son satışı"</i><br>• <i>"En son satış kime?"</i> / <i>"Son tahsilatlar"</i><br>• <i>"En çok kim borçlu?"</i> / <i>"Kurban durumu"</i><br>• <i>"Süt yemi stok kaç?"</i> / <i>"Bugün / dün / bu ay özet"</i>`, 'Sorunuzu biraz daha açık yazabilir misiniz?');
             } catch (err) {
                 console.error('Asistan hatası:', err);
                 asistanMesajEkle('bot', '⚠️ İşlem hazırlanırken bir hata oluştu: ' + (err && err.message ? err.message : err));
@@ -17656,188 +17640,281 @@ Bugün kaç adet teslim edildi?`, String(kalan));
             kutu.classList.remove('hidden');
         }
 
-        async function geminiAiIleYanitla(kullaniciMetni) {
-            let apiKey = (localStorage.getItem('demirkapi_gemini_key') || '').trim();
-            if (!apiKey) return false;
-            try {
-                asistanDurumYaz('✨ Gemini AI düşünüyor...');
-                const normTr = (str) => String(str || '')
-                    .toLocaleLowerCase('tr-TR')
-                    .replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's')
-                    .replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ç/g, 'c')
-                    .replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+        function yerelAkilliSorguCevapla(kullaniciMetni) {
+            const norm = (str) => String(str || '')
+                .toLocaleLowerCase('tr-TR')
+                .replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's')
+                .replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ç/g, 'c')
+                .replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+            const para = (n) => Number(n || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+            const kisaTarih = (t) => String(t || '').replace('T', ' ').slice(0, 16) || '-';
+            const esc = (v) => typeof termalHtmlEsc === 'function' ? termalHtmlEsc(v) : String(v || '');
 
-                let soruNorm = normTr(kullaniciMetni);
-                let bugunIso = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-                let bugunIslemler = (veritabani.islemler || []).filter(is => String(is.isoTarih || is.tarih || '').slice(0, 10) === bugunIso);
+            const q = norm(kullaniciMetni);
+            if (!q) return false;
 
-                // Soruda geçen müşteri isimlerini akıllıca bul ve o kişinin TÜM son hareketlerini ekle
-                let tumMusteriAdlari = new Set([
-                    ...Object.keys(veritabani.borclar || {}),
-                    ...(veritabani.islemler || []).map(x => x.musteri).filter(Boolean),
-                    ...(veritabani.emanetler || []).map(x => x.musteri).filter(Boolean)
-                ]);
-                let eslesenMusteriler = [];
-                tumMusteriAdlari.forEach(ad => {
-                    let adNorm = normTr(ad);
-                    if (adNorm.length < 3) return;
-                    let parcalar = adNorm.split(' ').filter(p => p.length >= 3);
-                    let tamEslesme = soruNorm.includes(adNorm);
-                    let parcaEslesme = parcalar.length >= 2 && parcalar.every(p => soruNorm.includes(p));
-                    let tekKelime = parcalar.length === 1 && soruNorm.split(' ').includes(parcalar[0]);
-                    if (tamEslesme || parcaEslesme || tekKelime) {
-                        let hareketler = (veritabani.islemler || [])
-                            .filter(is => normTr(is.musteri) === adNorm)
-                            .slice(0, 25)
-                            .map(is => ({
-                                tarih: is.tarih || is.isoTarih,
-                                tip: is.tip,
-                                urun: is.urun,
-                                adet: is.adet,
-                                fiyat: is.fiyat,
-                                tutar: Number(is.tutar || 0),
-                                kanal: is.kanal || is.odemeTipi || '',
-                                aciklama: is.aciklama || ''
-                            }));
-                        let emanetleri = (veritabani.emanetler || [])
-                            .filter(em => normTr(em.musteri) === adNorm)
-                            .map(em => ({ urun: em.urun, toplam: em.toplamAdet, teslim: em.teslimEdilen, kalan: Number(em.toplamAdet || 0) - Number(em.teslimEdilen || 0) }));
-                        eslesenMusteriler.push({
-                            ad,
-                            guncelBorc: Number((veritabani.borclar || {})[ad] || 0),
-                            emanetleri,
-                            sonHareketleri: hareketler
-                        });
+            const tumIslemler = veritabani.islemler || [];
+            const borclarObj = veritabani.borclar || {};
+            const emanetler = veritabani.emanetler || [];
+            const giderler = veritabani.giderler || [];
+            const kurbanlar = veritabani.kurbanliklar || [];
+            const urunFiyatlari = veritabani.urunFiyatlari || {};
+            const stoklar = veritabani.stoklar || {};
+
+            // 1) Müşteri adı eşleştirme (en uzun tam eşleşme öncelikli)
+            const musteriSet = new Set([
+                ...Object.keys(borclarObj),
+                ...tumIslemler.map(x => x.musteri).filter(Boolean),
+                ...emanetler.map(x => x.musteri).filter(Boolean)
+            ]);
+            const qKelimeler = q.split(' ');
+            const adayMusteriler = Array.from(musteriSet)
+                .map(ad => ({ ad, n: norm(ad) }))
+                .filter(m => m.n.length >= 3)
+                .sort((a, b) => b.n.length - a.n.length);
+
+            let secilenMusteri = null;
+            for (const m of adayMusteriler) {
+                const parcalar = m.n.split(' ').filter(p => p.length >= 3);
+                if (q.includes(m.n) || (parcalar.length >= 2 && parcalar.every(p => q.includes(p)))) {
+                    secilenMusteri = m;
+                    break;
+                }
+            }
+            if (!secilenMusteri) {
+                for (const m of adayMusteriler) {
+                    const parcalar = m.n.split(' ').filter(p => p.length >= 4);
+                    if (parcalar.length === 1 && qKelimeler.includes(parcalar[0])) {
+                        secilenMusteri = m;
+                        break;
                     }
-                });
-
-                let borclular = Object.entries(veritabani.borclar || {})
-                    .filter(([, b]) => Math.abs(Number(b || 0)) > 0.01)
-                    .sort((a, b) => Number(b[1]) - Number(a[1]))
-                    .slice(0, 40)
-                    .map(([ad, b]) => ({ ad, borc: Number(b).toFixed(2) }));
-                let aktifEmanetler = (veritabani.emanetler || [])
-                    .map(em => ({ musteri: em.musteri, urun: em.urun, kalan: Number(em.toplamAdet || 0) - Number(em.teslimEdilen || 0) }))
-                    .filter(em => em.kalan > 0)
-                    .slice(0, 25);
-                let kurbanListe = veritabani.kurbanliklar || [];
-                let ozetVeri = {
-                    tarih: bugunIso,
-                    netKasa: typeof hesaplaNetKasaNakit === 'function' ? hesaplaNetKasaNakit() : 0,
-                    eslesenMusteriDetaylari: eslesenMusteriler.slice(0, 5),
-                    bugunkuIslemSayisi: bugunIslemler.length,
-                    bugunkuIslemler: bugunIslemler.slice(0, 20).map(is => ({ tip: is.tip, musteri: is.musteri, tutar: is.tutar, kanal: is.kanal || is.odemeTipi, urun: is.urun })),
-                    sonIslemler: (veritabani.islemler || []).slice(0, 20).map(is => ({ tarih: is.tarih || is.isoTarih, tip: is.tip, musteri: is.musteri, tutar: is.tutar, kanal: is.kanal || is.odemeTipi, urun: is.urun })),
-                    borcluMusteriler: borclular,
-                    aktifEmanetler,
-                    kurbanSayisi: kurbanListe.length,
-                    urunler: Object.entries(veritabani.urunFiyatlari || {}).slice(0, 40).map(([u, p]) => ({ urun: u, stok: (veritabani.stoklar || {})[u] || 0, satis: p && p.satis })),
-                    sonGiderler: (veritabani.giderler || []).slice(0, 15).map(g => ({ tarih: g.tarih, tur: g.tur, aciklama: g.aciklama, tutar: g.tutar }))
-                };
-                let sistemTalimati = `Sen Türkiye'de Demirkapı Tarım/Besicilik muhasebe uygulamasının akıllı asistanısın. Kısa, net, sıcak ve doğru Türkçe yanıt ver. Hesaplama sorularında (örneğin "en son yemi hariç ne kadar borcu vardı") eslesenMusteriDetaylari içindeki guncelBorc ve sonHareketleri kullanarak kısa bir hesap göster (ör. "Güncel borç X ₺ − Son satış Y ₺ = Z ₺"). Eğer kullanıcı bir işlem (Satış, Tahsilat, Fatura, Gider) kaydetmek istiyorsa SADECE JSON döndür: {"aksiyon":{"tip":"Tahsilat|Satış|Fatura|Gider","musteri":"...","tutar":0,"urun":"...","adet":1,"fiyat":0,"kdvOran":20,"kanal":"Nakit (Kasa)|Havale / EFT (Banka)|Kredi Kartı / POS|Vadeli / Açık Hesap","tur":"..."}}. Yoksa aşağıdaki güncel verilere dayanarak doğrudan Türkçe yanıt ver:\nGüncel işletme verileri: ${JSON.stringify(ozetVeri)}`;
-
-                let adayModeller = [];
-                let cachedModel = localStorage.getItem('demirkapi_gemini_model');
-                if (cachedModel) adayModeller.push(cachedModel);
-                ['gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'].forEach(m => {
-                    if (!adayModeller.includes(m)) adayModeller.push(m);
-                });
-
-                const tekModelDene = async (modelAdi) => {
-                    let r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelAdi}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: sistemTalimati + '\n\nKullanıcı: ' + kullaniciMetni }] }] })
-                    });
-                    return r;
-                };
-
-                let resp = null;
-                let sonHata = '';
-                let kullanilanModel = '';
-                let geciciHataKodlari = [400, 404, 429, 500, 503];
-
-                for (let m of adayModeller) {
-                    resp = await tekModelDene(m);
-                    if (resp.ok) { kullanilanModel = m; break; }
-                    try {
-                        let errData = await resp.json();
-                        sonHata = errData?.error?.message || `HTTP ${resp.status}`;
-                    } catch (_) {
-                        sonHata = `HTTP ${resp.status}`;
-                    }
-                    if (!geciciHataKodlari.includes(resp.status)) break;
                 }
+            }
 
-                // Hâlâ çalışmadıysa API'den diğer aktif flash modellerini otomatik bulup dene
-                if (!resp || !resp.ok) {
-                    try {
-                        let listResp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
-                        if (listResp.ok) {
-                            let listData = await listResp.json();
-                            let bulunanlar = (listData.models || [])
-                                .filter(x => (x.supportedGenerationMethods || []).includes('generateContent') && /flash/i.test(x.name || '') && !/tts|image|audio/i.test(x.name || ''))
-                                .map(x => String(x.name).replace(/^models\//, ''))
-                                .filter(m => !adayModeller.includes(m))
-                                .reverse()
-                                .slice(0, 4);
-                            for (let secilen of bulunanlar) {
-                                resp = await tekModelDene(secilen);
-                                if (resp.ok) { kullanilanModel = secilen; break; }
-                                try {
-                                    let errData = await resp.json();
-                                    sonHata = errData?.error?.message || `HTTP ${resp.status}`;
-                                } catch (_) {}
-                            }
-                        }
-                    } catch (_) {}
-                }
+            if (secilenMusteri) {
+                const ad = secilenMusteri.ad;
+                const mNorm = secilenMusteri.n;
+                const guncelBorc = Number(borclarObj[ad] || 0);
+                const hareketler = tumIslemler.filter(x => norm(x.musteri) === mNorm);
+                const satislar = hareketler.filter(x => norm(x.tip).includes('satis') || (Number(x.tutar || 0) > 0 && !norm(x.tip).includes('tahsilat') && !norm(x.tip).includes('odeme') && !norm(x.tip).includes('iade') && !norm(x.tip).includes('emanet')));
+                const odemeler = hareketler.filter(x => norm(x.tip).includes('tahsilat') || norm(x.tip).includes('odeme') || norm(x.tip).includes('iade'));
+                const mEmanetler = emanetler
+                    .filter(e => norm(e.musteri) === mNorm)
+                    .map(e => ({ urun: e.urun, kalan: Math.max(0, Number(e.toplamAdet || 0) - Number(e.teslimEdilen || 0)), toplam: Number(e.toplamAdet || 0), teslim: Number(e.teslimEdilen || 0) }))
+                    .filter(e => e.kalan > 0);
 
-                if (kullanilanModel) localStorage.setItem('demirkapi_gemini_model', kullanilanModel);
-
-                if (!resp || !resp.ok) {
-                    asistanMesajEkle('bot', `⚠️ Gemini şu an yoğun veya yanıt vermedi: <span style="color:#fca5a5;">${termalHtmlEsc(sonHata || 'Bilinmeyen hata')}</span><br><small style="color:#94a3b8;">Birkaç saniye sonra tekrar deneyebilir veya Ayarlar → Banka &amp; Bağlantılar'dan anahtarını kontrol edebilirsin.</small>`);
-                    asistanDurumYaz('🟢 Dinlemeye ve yazmaya hazır');
-                    return true;
-                }
-                let data = await resp.json();
-                let yanit = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-                if (!yanit) {
-                    asistanMesajEkle('bot', '⚠️ Gemini boş yanıt döndürdü. Lütfen soruyu farklı şekilde tekrar yaz.');
-                    asistanDurumYaz('🟢 Dinlemeye ve yazmaya hazır');
-                    return true;
-                }
-                let jsonMatch = yanit.match(/\{[\s\S]*"aksiyon"[\s\S]*\}/);
-                if (jsonMatch) {
-                    let parsed = JSON.parse(jsonMatch[0]);
-                    let ak = parsed.aksiyon;
-                    if (ak && ak.tip) {
-                        if ((ak.tip === 'Satış' || ak.tip === 'Fatura') && !ak.kalemler) {
-                            ak.kalemler = [{ urun: ak.urun || 'Ürün / Hizmet', adet: Number(ak.adet || 1), fiyat: Number(ak.fiyat || ak.tutar || 0), toplam: Number(ak.adet || 1) * Number(ak.fiyat || ak.tutar || 0) }];
-                            if (ak.tip === 'Fatura') { ak.tur = ak.tur || 'Satış Faturası'; ak.kdvOran = Number(ak.kdvOran ?? 20); }
-                        }
-                        asistanAksiyonKartiniGoster(ak);
-                        asistanDurumYaz('🟢 Dinlemeye ve yazmaya hazır');
+                // 1a) "en son yem / satış hariç ne kadar borcu vardı"
+                if (q.includes('haric') || q.includes('onceki') || q.includes('dus') || q.includes('cikinca') || q.includes('cikar')) {
+                    if (satislar.length === 0) {
+                        asistanMesajEkle('bot', `<b>${esc(ad)}</b> için kayıtlı satış bulunamadı.<br>Güncel borç: <b>${para(guncelBorc)}</b>`);
                         return true;
                     }
+                    const sonTarihGun = String(satislar[0].isoTarih || satislar[0].tarih || '').slice(0, 10);
+                    const cogulMu = q.includes('yemler') || q.includes('satislar') || q.includes('fisler') || q.includes('son gun');
+                    const dusulecekler = cogulMu
+                        ? satislar.filter(x => String(x.isoTarih || x.tarih || '').slice(0, 10) === sonTarihGun)
+                        : [satislar[0]];
+                    const dusulecekToplam = dusulecekler.reduce((a, x) => a + Number(x.tutar || 0), 0);
+                    const oncekiBorc = guncelBorc - dusulecekToplam;
+                    const listeHtml = dusulecekler.map(x => `• ${kisaTarih(x.tarih)} — ${esc(x.urun || x.tip)} : <b>${para(x.tutar)}</b>`).join('<br>');
+                    asistanMesajEkle('bot',
+                        `<b>👤 ${esc(ad)}</b><br>` +
+                        `Güncel borç: <b>${para(guncelBorc)}</b><br>` +
+                        `Hariç tutulan son işlem${dusulecekler.length > 1 ? 'ler (' + sonTarihGun + ')' : ''}:<br>${listeHtml}<br>` +
+                        `Toplam düşülen: <b>−${para(dusulecekToplam)}</b><br>` +
+                        `<span style="color:#6ee7b7; font-size:14px;"><b>Önceki borç: ${para(oncekiBorc)}</b></span>`,
+                        `${ad} son işlem hariç borcu ${para(oncekiBorc)}`
+                    );
+                    return true;
                 }
-                let htmlYanit = termalHtmlEsc(yanit)
-                    .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
-                    .replace(/\n/g, '<br>');
-                asistanMesajEkle('bot', htmlYanit, yanit);
-                asistanDurumYaz('🟢 Dinlemeye ve yazmaya hazır');
-                return true;
-            } catch (e) {
-                asistanMesajEkle('bot', `⚠️ Gemini bağlantı hatası: <span style="color:#fca5a5;">${termalHtmlEsc(e && e.message ? e.message : String(e))}</span>`);
-                asistanDurumYaz('🟢 Dinlemeye ve yazmaya hazır');
+
+                // 1b) Müşteri emaneti
+                if (q.includes('emanet')) {
+                    if (mEmanetler.length === 0) {
+                        asistanMesajEkle('bot', `<b>${esc(ad)}</b> adına açık emanet görünmüyor.`);
+                        return true;
+                    }
+                    const html = mEmanetler.map(e => `• <b>${esc(e.urun)}</b>: Kalan <b>${e.kalan}</b> / ${e.toplam} Adet`).join('<br>');
+                    asistanMesajEkle('bot', `<b>📦 ${esc(ad)} — Açık Emanetleri</b><br>${html}`, `${ad} açık emanetleri listelendi.`);
+                    return true;
+                }
+
+                // 1c) Müşteri son ödeme / tahsilat
+                if (q.includes('odeme') || q.includes('tahsilat') || q.includes('verdi') || q.includes('odedi')) {
+                    if (odemeler.length === 0) {
+                        asistanMesajEkle('bot', `<b>${esc(ad)}</b> için kayıtlı ödeme bulunamadı.<br>Güncel borç: <b>${para(guncelBorc)}</b>`);
+                        return true;
+                    }
+                    const html = odemeler.slice(0, 5).map(x => `• ${kisaTarih(x.tarih)} — <b>${para(x.tutar)}</b> (${esc(x.kanal || x.odemeTipi || x.tip)})`).join('<br>');
+                    asistanMesajEkle('bot', `<b>💰 ${esc(ad)} — Son Ödemeleri</b><br>${html}<br>Güncel borç: <b>${para(guncelBorc)}</b>`);
+                    return true;
+                }
+
+                // 1d) Müşteri son satış / ne aldı / kaçtan verdik
+                if (q.includes('kactan') || q.includes('fiyat') || q.includes('ne aldi') || q.includes('son satis') || q.includes('son aldigi')) {
+                    if (satislar.length === 0) {
+                        asistanMesajEkle('bot', `<b>${esc(ad)}</b> için kayıtlı satış bulunamadı.<br>Güncel borç: <b>${para(guncelBorc)}</b>`);
+                        return true;
+                    }
+                    const html = satislar.slice(0, 5).map(x => `• ${kisaTarih(x.tarih)} — ${esc(x.urun || x.tip)}${x.fiyat ? ` (Birim: ${para(x.fiyat)})` : ''} • <b>${para(x.tutar)}</b>`).join('<br>');
+                    asistanMesajEkle('bot', `<b>🛒 ${esc(ad)} — Son Satışları</b><br>${html}<br>Güncel borç: <b>${para(guncelBorc)}</b>`);
+                    return true;
+                }
+
+                // 1e) Genel müşteri özeti (borç + emanet + son 3 hareket)
+                const emHtml = mEmanetler.length > 0 ? `<br><b>📦 Açık Emanet:</b> ` + mEmanetler.map(e => `${esc(e.urun)} (${e.kalan} ad.)`).join(', ') : '';
+                const harHtml = hareketler.slice(0, 3).map(x => `• ${kisaTarih(x.tarih)} — ${esc(x.tip)}: ${esc(x.urun || x.aciklama || '')} <b>${para(x.tutar)}</b>`).join('<br>');
+                asistanMesajEkle('bot',
+                    `<b>👤 ${esc(ad)}</b><br>` +
+                    `Güncel Borç: <b style="color:${guncelBorc > 0 ? '#fca5a5' : '#6ee7b7'}; font-size:14px;">${para(guncelBorc)}</b>` +
+                    emHtml +
+                    (harHtml ? `<br><br><b>Son Hareketler:</b><br>${harHtml}` : ''),
+                    `${ad} güncel borcu ${para(guncelBorc)}`
+                );
                 return true;
             }
+
+            // 2) En son satış / kimlere sattık
+            if ((q.includes('son') && q.includes('satis')) || q.includes('kime sattik')) {
+                const satislar = tumIslemler.filter(x => norm(x.tip).includes('satis'));
+                if (satislar.length === 0) {
+                    asistanMesajEkle('bot', 'Henüz kayıtlı satış bulunmuyor.');
+                    return true;
+                }
+                const html = satislar.slice(0, 5).map((x, i) => `${i + 1}. <b>${esc(x.musteri || '-')}</b> — ${esc(x.urun || '')} • <b>${para(x.tutar)}</b> <small style="color:#94a3b8;">(${kisaTarih(x.tarih)})</small>`).join('<br>');
+                asistanMesajEkle('bot', `<b>🛒 En Son Satışlar</b><br>${html}`, `En son satış ${satislar[0].musteri || ''} adına ${para(satislar[0].tutar)}`);
+                return true;
+            }
+
+            // 3) En son tahsilat / ödemeler
+            if ((q.includes('son') && (q.includes('tahsilat') || q.includes('odeme'))) || q.includes('kim odeme')) {
+                const odemeler = tumIslemler.filter(x => norm(x.tip).includes('tahsilat') || norm(x.tip).includes('odeme'));
+                if (odemeler.length === 0) {
+                    asistanMesajEkle('bot', 'Henüz kayıtlı tahsilat bulunmuyor.');
+                    return true;
+                }
+                const html = odemeler.slice(0, 5).map((x, i) => `${i + 1}. <b>${esc(x.musteri || '-')}</b> — <b>${para(x.tutar)}</b> (${esc(x.kanal || x.odemeTipi || '-')}) <small style="color:#94a3b8;">(${kisaTarih(x.tarih)})</small>`).join('<br>');
+                asistanMesajEkle('bot', `<b>💰 En Son Tahsilatlar</b><br>${html}`, `En son tahsilat ${odemeler[0].musteri || ''} ${para(odemeler[0].tutar)}`);
+                return true;
+            }
+
+            // 4) En çok borçlu / toplam alacak
+            if (q.includes('borc') || q.includes('alacak')) {
+                const liste = Object.entries(borclarObj)
+                    .filter(([, b]) => Number(b || 0) > 0.01)
+                    .sort((a, b) => Number(b[1]) - Number(a[1]));
+                if (liste.length === 0) {
+                    asistanMesajEkle('bot', 'Şu an borçlu müşteri bulunmuyor.');
+                    return true;
+                }
+                const toplam = liste.reduce((a, [, b]) => a + Number(b || 0), 0);
+                const html = liste.slice(0, 8).map(([ad, b], i) => `${i + 1}. <b>${esc(ad)}</b>: <b style="color:#fca5a5;">${para(b)}</b>`).join('<br>');
+                asistanMesajEkle('bot', `<b>📒 En Çok Borçlu Müşteriler</b><br>${html}<br><br>Toplam Alacak (${liste.length} kişi): <b>${para(toplam)}</b>`, `Toplam alacak ${para(toplam)}`);
+                return true;
+            }
+
+            // 5) Emanet özeti
+            if (q.includes('emanet')) {
+                const acik = emanetler
+                    .map(e => ({ musteri: e.musteri, urun: e.urun, kalan: Math.max(0, Number(e.toplamAdet || 0) - Number(e.teslimEdilen || 0)) }))
+                    .filter(e => e.kalan > 0);
+                if (acik.length === 0) {
+                    asistanMesajEkle('bot', 'Şu an açık emanet bulunmuyor.');
+                    return true;
+                }
+                const html = acik.slice(0, 10).map(e => `• <b>${esc(e.musteri)}</b>: ${esc(e.urun)} — <b>${e.kalan} Adet</b>`).join('<br>');
+                asistanMesajEkle('bot', `<b>📦 Açık Emanetler (${acik.length} kalem)</b><br>${html}`);
+                return true;
+            }
+
+            // 6) Kurbanlık özeti
+            if (q.includes('kurban') || q.includes('hisse')) {
+                let tam = 0, hisseli = 0, bos = 0, ciro = 0, odenen = 0;
+                kurbanlar.forEach(k => {
+                    const hs = diziyeCevir(k.hisseler);
+                    if (k.tip === 'tam' || Number(k.hisseSayisi) === 1) tam++; else hisseli++;
+                    const dolu = hs.filter(h => (h.ad || '').trim()).length;
+                    bos += Math.max(0, Number(k.hisseSayisi || hs.length || 1) - dolu);
+                    ciro += Number(k.toplamFiyat || 0);
+                    odenen += hs.reduce((a, h) => a + Number(h.odenen || 0), 0);
+                });
+                asistanMesajEkle('bot',
+                    `<b>🐂 Kurbanlık Özeti</b><br>` +
+                    `Toplam: <b>${kurbanlar.length}</b> hayvan (${tam} Tam • ${hisseli} Hisseli)<br>` +
+                    `Boş Hisse: <b>${bos}</b><br>` +
+                    `Toplam Tutar: <b>${para(ciro)}</b><br>` +
+                    `Alınan: <b style="color:#6ee7b7;">${para(odenen)}</b> • Kalan: <b style="color:#fca5a5;">${para(Math.max(0, ciro - odenen))}</b>`
+                );
+                return true;
+            }
+
+            // 7) Gider özeti
+            if (q.includes('gider') || q.includes('masraf')) {
+                const son = giderler.slice(0, 5);
+                if (son.length === 0) {
+                    asistanMesajEkle('bot', 'Kayıtlı gider bulunmuyor.');
+                    return true;
+                }
+                const toplam = giderler.reduce((a, g) => a + Number(g.tutar || 0), 0);
+                const html = son.map(g => `• ${kisaTarih(g.tarih)} — ${esc(g.tur || g.aciklama || 'Gider')}: <b>${para(g.tutar)}</b>`).join('<br>');
+                asistanMesajEkle('bot', `<b>💸 Son Giderler</b><br>${html}<br><br>Toplam Gider: <b>${para(toplam)}</b>`);
+                return true;
+            }
+
+            // 8) Tarih bazlı özet (bugün / dün / bu ay)
+            if (q.includes('bugun') || q.includes('dun') || q.includes('bu ay')) {
+                const now = new Date();
+                const offset = now.getTimezoneOffset() * 60000;
+                const bugunIso = new Date(Date.now() - offset).toISOString().slice(0, 10);
+                const dunIso = new Date(Date.now() - offset - 86400000).toISOString().slice(0, 10);
+                const ayPrefix = bugunIso.slice(0, 7);
+                let baslik = 'Bugünkü Özet', filtre;
+                if (q.includes('dun')) { baslik = 'Dünkü Özet'; filtre = (t) => t === dunIso; }
+                else if (q.includes('bu ay')) { baslik = 'Bu Ayki Özet'; filtre = (t) => t.startsWith(ayPrefix); }
+                else { filtre = (t) => t === bugunIso; }
+
+                const filtIsl = tumIslemler.filter(x => filtre(String(x.isoTarih || x.tarih || '').slice(0, 10)));
+                const satisT = filtIsl.filter(x => norm(x.tip).includes('satis')).reduce((a, x) => a + Number(x.tutar || 0), 0);
+                const tahT = filtIsl.filter(x => norm(x.tip).includes('tahsilat')).reduce((a, x) => a + Number(x.tutar || 0), 0);
+                const gidT = giderler.filter(g => filtre(String(g.isoTarih || g.tarih || '').slice(0, 10))).reduce((a, g) => a + Number(g.tutar || 0), 0);
+                asistanMesajEkle('bot',
+                    `<b>📊 ${baslik}</b><br>` +
+                    `Satış: <b>${para(satisT)}</b><br>` +
+                    `Tahsilat: <b style="color:#6ee7b7;">${para(tahT)}</b><br>` +
+                    `Gider: <b style="color:#fca5a5;">${para(gidT)}</b><br>` +
+                    `İşlem Sayısı: <b>${filtIsl.length}</b>`
+                );
+                return true;
+            }
+
+            // 9) Ürün / stok sorgusu
+            const tumUrunler = Array.from(new Set([...Object.keys(stoklar), ...Object.keys(urunFiyatlari)]));
+            const eslesenUrun = tumUrunler.find(u => {
+                const un = norm(u);
+                return un.length >= 3 && (q.includes(un) || un.split(' ').filter(p => p.length >= 4).every(p => q.includes(p)));
+            });
+            if (eslesenUrun) {
+                const st = Number(stoklar[eslesenUrun] || 0);
+                const f = urunFiyatlari[eslesenUrun] || {};
+                asistanMesajEkle('bot',
+                    `<b>📦 ${esc(eslesenUrun)}</b><br>` +
+                    `Stok: <b>${st}</b><br>` +
+                    (f.satis ? `Satış Fiyatı: <b>${para(f.satis)}</b>` : '')
+                );
+                return true;
+            }
+            if (q.includes('stok') || q.includes('kasa')) {
+                const netKasa = typeof hesaplaNetKasaNakit === 'function' ? hesaplaNetKasaNakit() : 0;
+                const satir = tumUrunler.slice(0, 10).map(u => `• <b>${esc(u)}</b>: ${Number(stoklar[u] || 0)}`).join('<br>');
+                asistanMesajEkle('bot', `<b>💵 Net Kasa: ${para(netKasa)}</b>${satir ? `<br><br><b>Stoklar:</b><br>${satir}` : ''}`);
+                return true;
+            }
+
+            return false;
         }
 
         /* --- SAYFA AÇILIŞ İLKLENDİRMESİ --- */
         document.addEventListener('DOMContentLoaded', () => {
-            let gKeyEl = document.getElementById('ayr-gemini-key');
-            if (gKeyEl) gKeyEl.value = localStorage.getItem('demirkapi_gemini_key') || '';
             varsayilanTarihAyarla();
             personelModunuUygula();
             if (isPublicPortalMode) {
