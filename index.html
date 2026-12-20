@@ -17661,8 +17661,56 @@ Bugün kaç adet teslim edildi?`, String(kalan));
             if (!apiKey) return false;
             try {
                 asistanDurumYaz('✨ Gemini AI düşünüyor...');
+                const normTr = (str) => String(str || '')
+                    .toLocaleLowerCase('tr-TR')
+                    .replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's')
+                    .replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ç/g, 'c')
+                    .replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+
+                let soruNorm = normTr(kullaniciMetni);
                 let bugunIso = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
                 let bugunIslemler = (veritabani.islemler || []).filter(is => String(is.isoTarih || is.tarih || '').slice(0, 10) === bugunIso);
+
+                // Soruda geçen müşteri isimlerini akıllıca bul ve o kişinin TÜM son hareketlerini ekle
+                let tumMusteriAdlari = new Set([
+                    ...Object.keys(veritabani.borclar || {}),
+                    ...(veritabani.islemler || []).map(x => x.musteri).filter(Boolean),
+                    ...(veritabani.emanetler || []).map(x => x.musteri).filter(Boolean)
+                ]);
+                let eslesenMusteriler = [];
+                tumMusteriAdlari.forEach(ad => {
+                    let adNorm = normTr(ad);
+                    if (adNorm.length < 3) return;
+                    let parcalar = adNorm.split(' ').filter(p => p.length >= 3);
+                    let tamEslesme = soruNorm.includes(adNorm);
+                    let parcaEslesme = parcalar.length >= 2 && parcalar.every(p => soruNorm.includes(p));
+                    let tekKelime = parcalar.length === 1 && soruNorm.split(' ').includes(parcalar[0]);
+                    if (tamEslesme || parcaEslesme || tekKelime) {
+                        let hareketler = (veritabani.islemler || [])
+                            .filter(is => normTr(is.musteri) === adNorm)
+                            .slice(0, 25)
+                            .map(is => ({
+                                tarih: is.tarih || is.isoTarih,
+                                tip: is.tip,
+                                urun: is.urun,
+                                adet: is.adet,
+                                fiyat: is.fiyat,
+                                tutar: Number(is.tutar || 0),
+                                kanal: is.kanal || is.odemeTipi || '',
+                                aciklama: is.aciklama || ''
+                            }));
+                        let emanetleri = (veritabani.emanetler || [])
+                            .filter(em => normTr(em.musteri) === adNorm)
+                            .map(em => ({ urun: em.urun, toplam: em.toplamAdet, teslim: em.teslimEdilen, kalan: Number(em.toplamAdet || 0) - Number(em.teslimEdilen || 0) }));
+                        eslesenMusteriler.push({
+                            ad,
+                            guncelBorc: Number((veritabani.borclar || {})[ad] || 0),
+                            emanetleri,
+                            sonHareketleri: hareketler
+                        });
+                    }
+                });
+
                 let borclular = Object.entries(veritabani.borclar || {})
                     .filter(([, b]) => Math.abs(Number(b || 0)) > 0.01)
                     .sort((a, b) => Number(b[1]) - Number(a[1]))
@@ -17676,29 +17724,41 @@ Bugün kaç adet teslim edildi?`, String(kalan));
                 let ozetVeri = {
                     tarih: bugunIso,
                     netKasa: typeof hesaplaNetKasaNakit === 'function' ? hesaplaNetKasaNakit() : 0,
+                    eslesenMusteriDetaylari: eslesenMusteriler.slice(0, 5),
                     bugunkuIslemSayisi: bugunIslemler.length,
                     bugunkuIslemler: bugunIslemler.slice(0, 20).map(is => ({ tip: is.tip, musteri: is.musteri, tutar: is.tutar, kanal: is.kanal || is.odemeTipi, urun: is.urun })),
-                    sonIslemler: (veritabani.islemler || []).slice(0, 15).map(is => ({ tarih: is.tarih || is.isoTarih, tip: is.tip, musteri: is.musteri, tutar: is.tutar, kanal: is.kanal || is.odemeTipi, urun: is.urun })),
+                    sonIslemler: (veritabani.islemler || []).slice(0, 20).map(is => ({ tarih: is.tarih || is.isoTarih, tip: is.tip, musteri: is.musteri, tutar: is.tutar, kanal: is.kanal || is.odemeTipi, urun: is.urun })),
                     borcluMusteriler: borclular,
                     aktifEmanetler,
                     kurbanSayisi: kurbanListe.length,
                     urunler: Object.entries(veritabani.urunFiyatlari || {}).slice(0, 40).map(([u, p]) => ({ urun: u, stok: (veritabani.stoklar || {})[u] || 0, satis: p && p.satis })),
                     sonGiderler: (veritabani.giderler || []).slice(0, 15).map(g => ({ tarih: g.tarih, tur: g.tur, aciklama: g.aciklama, tutar: g.tutar }))
                 };
-                let sistemTalimati = `Sen Türkiye'de Demirkapı Tarım/Besicilik muhasebe uygulamasının akıllı asistanısın. Kısa, net, sıcak ve profesyonel Türkçe yanıt ver. Eğer kullanıcı bir işlem (Satış, Tahsilat, Fatura, Gider) kaydetmek istiyorsa SADECE JSON döndür: {"aksiyon":{"tip":"Tahsilat|Satış|Fatura|Gider","musteri":"...","tutar":0,"urun":"...","adet":1,"fiyat":0,"kdvOran":20,"kanal":"Nakit (Kasa)|Havale / EFT (Banka)|Kredi Kartı / POS|Vadeli / Açık Hesap","tur":"..."}}. Bilgi sorusu veya analiz soruyorsa normal Türkçe cevap ver (aşağıdaki güncel işletme verilerini kullan).\nGüncel işletme verileri: ${JSON.stringify(ozetVeri)}`;
+                let sistemTalimati = `Sen Türkiye'de Demirkapı Tarım/Besicilik muhasebe uygulamasının akıllı asistanısın. Kısa, net, sıcak ve doğru Türkçe yanıt ver. Hesaplama sorularında (örneğin "en son yemi hariç ne kadar borcu vardı") eslesenMusteriDetaylari içindeki guncelBorc ve sonHareketleri kullanarak kısa bir hesap göster (ör. "Güncel borç X ₺ − Son satış Y ₺ = Z ₺"). Eğer kullanıcı bir işlem (Satış, Tahsilat, Fatura, Gider) kaydetmek istiyorsa SADECE JSON döndür: {"aksiyon":{"tip":"Tahsilat|Satış|Fatura|Gider","musteri":"...","tutar":0,"urun":"...","adet":1,"fiyat":0,"kdvOran":20,"kanal":"Nakit (Kasa)|Havale / EFT (Banka)|Kredi Kartı / POS|Vadeli / Açık Hesap","tur":"..."}}. Yoksa aşağıdaki güncel verilere dayanarak doğrudan Türkçe yanıt ver:\nGüncel işletme verileri: ${JSON.stringify(ozetVeri)}`;
 
-                const denemeModeller = ['gemini-3.8-flash', 'gemini-2.5-flash'];
+                let adayModeller = [];
                 let cachedModel = localStorage.getItem('demirkapi_gemini_model');
-                if (cachedModel && !denemeModeller.includes(cachedModel)) denemeModeller.unshift(cachedModel);
-                let resp = null;
-                let sonHata = '';
-                let kullanilanModel = '';
-                for (let m of denemeModeller) {
-                    resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                if (cachedModel) adayModeller.push(cachedModel);
+                ['gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'].forEach(m => {
+                    if (!adayModeller.includes(m)) adayModeller.push(m);
+                });
+
+                const tekModelDene = async (modelAdi) => {
+                    let r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelAdi}:generateContent?key=${encodeURIComponent(apiKey)}`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: sistemTalimati + '\n\nKullanıcı: ' + kullaniciMetni }] }] })
                     });
+                    return r;
+                };
+
+                let resp = null;
+                let sonHata = '';
+                let kullanilanModel = '';
+                let geciciHataKodlari = [400, 404, 429, 500, 503];
+
+                for (let m of adayModeller) {
+                    resp = await tekModelDene(m);
                     if (resp.ok) { kullanilanModel = m; break; }
                     try {
                         let errData = await resp.json();
@@ -17706,31 +17766,37 @@ Bugün kaç adet teslim edildi?`, String(kalan));
                     } catch (_) {
                         sonHata = `HTTP ${resp.status}`;
                     }
-                    if (resp.status !== 404 && resp.status !== 400) break;
+                    if (!geciciHataKodlari.includes(resp.status)) break;
                 }
-                if ((!resp || !resp.ok) && resp && (resp.status === 404 || resp.status === 400)) {
-                    // API'den aktif çalışan ilk flash modelini otomatik bul
-                    let listResp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
-                    if (listResp.ok) {
-                        let listData = await listResp.json();
-                        let adaylar = (listData.models || [])
-                            .filter(x => (x.supportedGenerationMethods || []).includes('generateContent') && /flash/i.test(x.name || '') && !/tts|image|audio|lite/i.test(x.name || ''))
-                            .map(x => String(x.name).replace(/^models\//, ''))
-                            .reverse();
-                        if (adaylar.length > 0) {
-                            let secilen = adaylar[0];
-                            resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${secilen}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: sistemTalimati + '\n\nKullanıcı: ' + kullaniciMetni }] }] })
-                            });
-                            if (resp.ok) kullanilanModel = secilen;
-                        }
-                    }
-                }
-                if (kullanilanModel) localStorage.setItem('demirkapi_gemini_model', kullanilanModel);
+
+                // Hâlâ çalışmadıysa API'den diğer aktif flash modellerini otomatik bulup dene
                 if (!resp || !resp.ok) {
-                    asistanMesajEkle('bot', `⚠️ Gemini API yanıt vermedi: <span style="color:#fca5a5;">${termalHtmlEsc(sonHata || 'Bilinmeyen hata')}</span><br><small style="color:#94a3b8;">Ayarlar → Banka &amp; Bağlantılar bölümünden API anahtarını kontrol edebilirsin.</small>`);
+                    try {
+                        let listResp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+                        if (listResp.ok) {
+                            let listData = await listResp.json();
+                            let bulunanlar = (listData.models || [])
+                                .filter(x => (x.supportedGenerationMethods || []).includes('generateContent') && /flash/i.test(x.name || '') && !/tts|image|audio/i.test(x.name || ''))
+                                .map(x => String(x.name).replace(/^models\//, ''))
+                                .filter(m => !adayModeller.includes(m))
+                                .reverse()
+                                .slice(0, 4);
+                            for (let secilen of bulunanlar) {
+                                resp = await tekModelDene(secilen);
+                                if (resp.ok) { kullanilanModel = secilen; break; }
+                                try {
+                                    let errData = await resp.json();
+                                    sonHata = errData?.error?.message || `HTTP ${resp.status}`;
+                                } catch (_) {}
+                            }
+                        }
+                    } catch (_) {}
+                }
+
+                if (kullanilanModel) localStorage.setItem('demirkapi_gemini_model', kullanilanModel);
+
+                if (!resp || !resp.ok) {
+                    asistanMesajEkle('bot', `⚠️ Gemini şu an yoğun veya yanıt vermedi: <span style="color:#fca5a5;">${termalHtmlEsc(sonHata || 'Bilinmeyen hata')}</span><br><small style="color:#94a3b8;">Birkaç saniye sonra tekrar deneyebilir veya Ayarlar → Banka &amp; Bağlantılar'dan anahtarını kontrol edebilirsin.</small>`);
                     asistanDurumYaz('🟢 Dinlemeye ve yazmaya hazır');
                     return true;
                 }
