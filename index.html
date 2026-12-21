@@ -3993,6 +3993,7 @@
             <div class="container">
                 <!-- ANA MENÜ / DASHBOARD -->
                 <div id="screen-menu">
+                    <div id="cek-vade-uyari-banner" class="hidden" onclick="openScreen('cek-senet')" style="cursor:pointer; margin-bottom:12px; padding:10px 14px; border-radius:12px; background:rgba(245,158,11,0.16); border:1px solid rgba(251,191,36,0.5); color:#fde68a; font-size:12.5px; font-weight:700; display:flex; align-items:center; justify-content:space-between; gap:8px;"></div>
                     <div id="menu-install-banner" class="install-banner">
                         <div>
                             <div style="font-weight:700; font-size:13px;">📲 Masaüstü &amp; Telefon Uygulaması</div>
@@ -5097,6 +5098,27 @@
                             </div>
                         </div>
 
+                        <details id="s-parcali-detay" style="margin-top:8px; background:rgba(15,23,42,0.65); border:1px solid rgba(56,189,248,0.35); border-radius:12px; padding:10px 12px;">
+                            <summary style="cursor:pointer; font-size:12.5px; font-weight:800; color:#7dd3fc;">💳 Parçalı / Karma Ödeme (Nakit + Kart + Havale)</summary>
+                            <div style="font-size:11px; color:#94a3b8; margin:6px 0 8px 0;">Aynı satışta farklı kanallardan ödeme alıp kalanını veresiye bırakın; kasa, POS, banka ve borç ayrı ayrı işlenir.</div>
+                            <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; margin-bottom:8px;">
+                                <div>
+                                    <label style="font-size:10.5px; color:#6ee7b7; display:block; margin-bottom:2px;">Nakit (₺)</label>
+                                    <input type="number" step="0.01" min="0" id="s-parcali-nakit" placeholder="0" oninput="satisParcaliOzetGuncelle()" style="padding:8px; font-size:13px; font-weight:700;">
+                                </div>
+                                <div>
+                                    <label style="font-size:10.5px; color:#7dd3fc; display:block; margin-bottom:2px;">Kart / POS (₺)</label>
+                                    <input type="number" step="0.01" min="0" id="s-parcali-kart" placeholder="0" oninput="satisParcaliOzetGuncelle()" style="padding:8px; font-size:13px; font-weight:700;">
+                                </div>
+                                <div>
+                                    <label style="font-size:10.5px; color:#c4b5fd; display:block; margin-bottom:2px;">Havale (₺)</label>
+                                    <input type="number" step="0.01" min="0" id="s-parcali-havale" placeholder="0" oninput="satisParcaliOzetGuncelle()" style="padding:8px; font-size:13px; font-weight:700;">
+                                </div>
+                            </div>
+                            <div id="s-parcali-ozet" style="font-size:11.5px; color:#cbd5e1; background:#0b101b; border-radius:8px; padding:7px 9px; margin-bottom:8px;">Toplam Ödenen: <b>0,00 ₺</b> • Kalan Veresiye: <b>0,00 ₺</b></div>
+                            <button type="button" class="btn-green" style="margin-top:0; width:100%; font-size:13px;" onclick="satisKarmaOdemeKaydet()">⚡ Karma Ödemeli Satışı Kaydet</button>
+                        </details>
+
                         <details style="margin-top:8px; background:rgba(15,23,42,0.55); border:1px solid rgba(148,163,184,0.16); border-radius:12px; padding:10px 12px;">
                             <summary style="cursor:pointer; font-size:12.5px; font-weight:700; color:#cbd5e1;">📎 Vade Tarihi, Kantar Fişi Fotoğrafı &amp; Not (Opsiyonel)</summary>
                             <div style="margin-top:10px;">
@@ -5204,7 +5226,11 @@
                         </div>
                         <div class="form-group">
                             <label>Müşteri / Kişi Seçin veya Yeni Yazın</label>
-                            <input type="text" id="t-musteri" list="musteri-listesi-datalist" placeholder="Müşteri seçin ya da adını yazın...">
+                            <input type="text" id="t-musteri" list="musteri-listesi-datalist" placeholder="Müşteri seçin ya da adını yazın..." oninput="tahsilatBorcButonuGuncelle()" onchange="tahsilatBorcButonuGuncelle()">
+                            <div id="t-borc-hizli-bar" class="hidden" style="margin-top:7px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.35); border-radius:9px; padding:7px 10px;">
+                                <span id="t-borc-bilgi-yazi" style="font-size:12px; color:#cbd5e1;"></span>
+                                <button type="button" id="t-tam-borc-btn" class="btn-green" style="margin-top:0; width:auto; padding:6px 11px; font-size:12px;" onclick="tahsilatTamBorcDoldur()">✅ Tamamını Al</button>
+                            </div>
                         </div>
                         <div class="form-group"><label>Tutar (TL)</label><input type="number" step="0.01" id="t-tutar" placeholder="0"></div>
                         <div class="form-group">
@@ -5587,7 +5613,14 @@
                 <!-- 17. ÇEK & SENET PORTFÖY TAKİBİ -->
                 <div id="screen-cek-senet" class="hidden">
                     <button class="btn-back" onclick="goHome()">⬅️ Ana Menüye Dön</button>
-                    <div class="section-title">🧾 Çek &amp; Senet Portföy Takibi</div>
+                    <div class="section-title" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <span>🧾 Çek &amp; Senet Portföy Takibi</span>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button type="button" class="btn-secondary" style="font-size:11.5px; padding:6px 10px; border-color:rgba(251,191,36,0.5); color:#fde68a;" onclick="cekVadeBildirimIzniIste()">🔔 Vade Kontrol Et</button>
+                            <button type="button" class="btn-secondary" style="font-size:11.5px; padding:6px 10px; border-color:rgba(16,185,129,0.5); color:#6ee7b7;" onclick="cekTestBildirimiGonder()">📲 Test Bildirimi Yolla</button>
+                        </div>
+                    </div>
+                    <div id="cs-vade-uyari-alani" class="hidden" style="margin-bottom:10px;"></div>
                     <div class="card">
                         <div class="gecmis-filtre-grid">
                             <div class="form-group">
@@ -18818,6 +18851,250 @@ Bugün kaç adet teslim edildi?`, String(kalan));
                 panel.classList.toggle('hidden', panel.id !== 'ayar-tab-' + tab);
             });
         }
+
+    
+        /* --- TAHSİLATTA "TAM BORCU KAPAT" BUTONU --- */
+        function tahsilatBorcButonuGuncelle() {
+            let ad = document.getElementById('t-musteri')?.value.trim() || '';
+            let bar = document.getElementById('t-borc-hizli-bar');
+            let yazi = document.getElementById('t-borc-bilgi-yazi');
+            let btn = document.getElementById('t-tam-borc-btn');
+            if (!bar || !yazi || !btn) return;
+            if (!ad) { bar.classList.add('hidden'); return; }
+            let borc = Number((veritabani.borclar || {})[ad] || 0);
+            if (Math.abs(borc) < 0.01) {
+                yazi.innerHTML = `Güncel borç: <b style="color:#6ee7b7;">0,00 ₺</b>`;
+                btn.classList.add('hidden');
+                bar.classList.remove('hidden');
+                return;
+            }
+            if (borc > 0) {
+                yazi.innerHTML = `Güncel borç: <b style="color:#fca5a5;">${termalParaFmt(borc)}</b>`;
+                btn.textContent = `✅ Tamamını Al (${termalParaFmt(borc)})`;
+                btn.dataset.tutar = String(borc.toFixed(2));
+                btn.classList.remove('hidden');
+            } else {
+                yazi.innerHTML = `Müşteri alacaklı: <b style="color:#6ee7b7;">${termalParaFmt(Math.abs(borc))}</b>`;
+                btn.classList.add('hidden');
+            }
+            bar.classList.remove('hidden');
+        }
+
+        function tahsilatTamBorcDoldur() {
+            let btn = document.getElementById('t-tam-borc-btn');
+            let tutarEl = document.getElementById('t-tutar');
+            if (!btn || !tutarEl) return;
+            let val = Number(btn.dataset.tutar || 0);
+            if (val > 0) {
+                tutarEl.value = val.toFixed(2);
+                tutarEl.focus();
+            }
+        }
+
+        /* --- PARÇALI / KARMA ÖDEME (SATIŞTA) --- */
+        function satisFormGenelToplamHesapla() {
+            let toplam = 0;
+            document.querySelectorAll('#urunler-konteynir .urun-satir').forEach(row => {
+                let adet = Number(row.querySelector('.s-adet')?.value || 0);
+                let fiyat = Number(row.querySelector('.s-fiyat')?.value || 0);
+                toplam += adet * fiyat;
+            });
+            if (toplam === 0) {
+                let ctaMetin = document.getElementById('s-cta-toplam')?.textContent || '0';
+                let temiz = ctaMetin.replace(/[^0-9,.-]/g, '').replace(/\./g, '').replace(',', '.');
+                toplam = Number(temiz || 0);
+            }
+            return Number(toplam.toFixed(2));
+        }
+
+        function satisParcaliOzetGuncelle() {
+            let nakit = Math.max(0, Number(document.getElementById('s-parcali-nakit')?.value || 0));
+            let kart = Math.max(0, Number(document.getElementById('s-parcali-kart')?.value || 0));
+            let havale = Math.max(0, Number(document.getElementById('s-parcali-havale')?.value || 0));
+            let toplamOdenen = Number((nakit + kart + havale).toFixed(2));
+            let genelToplam = satisFormGenelToplamHesapla();
+            let kalanVeresiye = Math.max(0, Number((genelToplam - toplamOdenen).toFixed(2)));
+
+            let ozet = document.getElementById('s-parcali-ozet');
+            if (ozet) {
+                ozet.innerHTML = `Satış Toplamı: <b>${termalParaFmt(genelToplam)}</b> • Ödenen: <b style="color:#6ee7b7;">${termalParaFmt(toplamOdenen)}</b> • Kalan Veresiye: <b style="color:${kalanVeresiye > 0 ? '#fca5a5' : '#6ee7b7'};">${termalParaFmt(kalanVeresiye)}</b>`;
+            }
+            let pesinEl = document.getElementById('s-pesin');
+            if (pesinEl && toplamOdenen > 0) pesinEl.value = toplamOdenen.toFixed(2);
+        }
+
+        function satisKarmaOdemeKaydet() {
+            let musteri = document.getElementById('s-musteri')?.value.trim() || '';
+            let tarih = document.getElementById('s-tarih')?.value || new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+            let isoTarih = tarih.slice(0, 10);
+            let not = document.getElementById('s-not')?.value.trim() || '';
+            let nakit = Math.max(0, Number(document.getElementById('s-parcali-nakit')?.value || 0));
+            let kart = Math.max(0, Number(document.getElementById('s-parcali-kart')?.value || 0));
+            let havale = Math.max(0, Number(document.getElementById('s-parcali-havale')?.value || 0));
+            let toplamOdenen = Number((nakit + kart + havale).toFixed(2));
+
+            if (!musteri) return alert('Lütfen müşteri adını seçin veya yazın.');
+            if (toplamOdenen <= 0) return alert('Lütfen Nakit, Kart/POS veya Havale alanlarından en az birine tutar girin.');
+
+            let kalemler = [];
+            document.querySelectorAll('#urunler-konteynir .urun-satir').forEach(row => {
+                let urun = row.querySelector('.s-urun')?.value.trim() || '';
+                let adet = Number(row.querySelector('.s-adet')?.value || 0);
+                let fiyat = Number(row.querySelector('.s-fiyat')?.value || 0);
+                if (urun && adet > 0) kalemler.push({ urun, adet, fiyat, tutar: Number((adet * fiyat).toFixed(2)) });
+            });
+            if (kalemler.length === 0) return alert('Lütfen en az bir ürün ve adet girin.');
+
+            let genelToplam = kalemler.reduce((a, k) => a + k.tutar, 0);
+            if (toplamOdenen > genelToplam + 0.01) {
+                return alert(`Ödenen toplam (${termalParaFmt(toplamOdenen)}) satış toplamından (${termalParaFmt(genelToplam)}) fazla olamaz!`);
+            }
+
+            if (!Array.isArray(veritabani.islemler)) veritabani.islemler = [];
+            kalemler.forEach(k => {
+                veritabani.islemler.unshift({
+                    id: benzersizIdUret('isl'),
+                    tarih,
+                    isoTarih,
+                    tip: 'Satış',
+                    musteri,
+                    urun: k.urun,
+                    adet: k.adet,
+                    fiyat: k.fiyat,
+                    tutar: k.tutar,
+                    kanal: 'Karma Ödeme',
+                    aciklama: `Karma satış${not ? ' • ' + not : ''}`
+                });
+                veritabani.stoklar[k.urun] = Number(veritabani.stoklar[k.urun] || 0) - k.adet;
+            });
+
+            const kanallar = [
+                { ad: 'Nakit (Kasa)', tutar: nakit },
+                { ad: 'Kredi Kartı / POS', tutar: kart },
+                { ad: 'Havale / EFT (Banka)', tutar: havale }
+            ];
+            kanallar.forEach(kn => {
+                if (kn.tutar > 0) {
+                    veritabani.islemler.unshift({
+                        id: benzersizIdUret('isl'),
+                        tarih,
+                        isoTarih,
+                        tip: 'Tahsilat',
+                        musteri,
+                        urun: 'Karma Satış Ödemesi',
+                        tutar: kn.tutar,
+                        kanal: kn.ad,
+                        aciklama: `Karma ödeme (${kn.ad})${not ? ' • ' + not : ''}`
+                    });
+                }
+            });
+
+            if (typeof borclariIslemlerdenYenidenHesapla === 'function') borclariIslemlerdenYenidenHesapla();
+            else veritabani.borclar[musteri] = Number(veritabani.borclar[musteri] || 0) + (genelToplam - toplamOdenen);
+
+            ['s-parcali-nakit', 's-parcali-kart', 's-parcali-havale'].forEach(id => {
+                let el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            verileriKaydet('Karma Ödemeli Satış');
+            ekranlariYenile();
+            let kalan = Math.max(0, genelToplam - toplamOdenen);
+            alert(`✅ Karma ödemeli satış kaydedildi!\nToplam: ${termalParaFmt(genelToplam)}\nNakit: ${termalParaFmt(nakit)} • Kart: ${termalParaFmt(kart)} • Havale: ${termalParaFmt(havale)}\nKalan Veresiye: ${termalParaFmt(kalan)}`);
+        }
+
+        /* --- ÇEK / SENET VADE HATIRLATMA BİLDİRİMİ --- */
+        function cekVadeKontrolEt(zorlaBildirim = false) {
+            let liste = diziyeCevir(veritabani.cekSenetler).filter(c => (c.durum || 'Portföyde') === 'Portföyde' && c.vadeTarihi);
+            let bugunMs = new Date(new Date().toISOString().slice(0, 10)).getTime();
+            let yaklasan = [];
+            liste.forEach(c => {
+                let vadeMs = new Date(String(c.vadeTarihi).slice(0, 10)).getTime();
+                let gunFark = Math.round((vadeMs - bugunMs) / 86400000);
+                if (gunFark <= 3) yaklasan.push({ ...c, gunFark });
+            });
+            yaklasan.sort((a, b) => a.gunFark - b.gunFark);
+
+            let banner = document.getElementById('cek-vade-uyari-banner');
+            let csAlan = document.getElementById('cs-vade-uyari-alani');
+            if (yaklasan.length === 0) {
+                banner?.classList.add('hidden');
+                csAlan?.classList.add('hidden');
+                if (zorlaBildirim) alert('✅ Önümüzdeki 3 gün içinde vadesi gelen veya geciken çek/senet yok.');
+                return;
+            }
+
+            let gecikenSayi = yaklasan.filter(x => x.gunFark < 0).length;
+            let bugunSayi = yaklasan.filter(x => x.gunFark === 0).length;
+            let toplamTutar = yaklasan.reduce((a, x) => a + Number(x.tutar || 0), 0);
+            let ozetYazi = `🔔 <b>${yaklasan.length} Çek / Senet</b> vadesi geldi/yaklaşıyor (${gecikenSayi > 0 ? gecikenSayi + ' gecikmiş • ' : ''}${bugunSayi > 0 ? bugunSayi + ' bugün • ' : ''}Toplam: <b>${termalParaFmt(toplamTutar)}</b>)`;
+
+            if (banner) {
+                banner.innerHTML = `<span>${ozetYazi}</span><span style="white-space:nowrap;">Gör ›</span>`;
+                banner.classList.remove('hidden');
+            }
+            if (csAlan) {
+                csAlan.innerHTML = `<div style="background:rgba(245,158,11,0.14); border:1px solid rgba(251,191,36,0.45); border-radius:10px; padding:9px 11px; font-size:12px; color:#fde68a;">${ozetYazi}<br>` +
+                    yaklasan.slice(0, 4).map(x => `• <b>${termalHtmlEsc(x.cari)}</b> — ${termalParaFmt(x.tutar)} (${x.gunFark < 0 ? Math.abs(x.gunFark) + ' gün gecikti!' : (x.gunFark === 0 ? 'BUGÜN!' : x.gunFark + ' gün kaldı')})`).join('<br>') +
+                    `</div>`;
+                csAlan.classList.remove('hidden');
+            }
+
+            let bugunIso = new Date().toISOString().slice(0, 10);
+            let sonGonderim = localStorage.getItem('demirkapi_cek_bildirim_gun');
+            if (zorlaBildirim || sonGonderim !== bugunIso) {
+                localStorage.setItem('demirkapi_cek_bildirim_gun', bugunIso);
+                let duzMetin = `${yaklasan.length} çek/senet vadesi geldi/yaklaşıyor! Toplam: ${termalParaFmt(toplamTutar)}`;
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    try { new Notification('Demirkapı — Çek Vade Hatırlatma', { body: duzMetin }); } catch (_) {}
+                }
+                let ntfyKanal = (veritabani.ayarlar && veritabani.ayarlar.ntfyKanal) || '';
+                if (ntfyKanal) {
+                    let ilk = yaklasan[0];
+                    let detaySatir = `${ilk.cari} • ${termalParaFmt(ilk.tutar)} (${ilk.gunFark < 0 ? Math.abs(ilk.gunFark) + ' gun gecikti' : (ilk.gunFark === 0 ? 'BUGUN' : ilk.gunFark + ' gun kaldi')})`;
+                    fetch(`https://ntfy.sh/${encodeURIComponent(ntfyKanal)}`, {
+                        method: 'POST',
+                        headers: { 'Title': 'Cek / Senet Vade Hatirlatma', 'Priority': 'high', 'Tags': 'warning,moneybag' },
+                        body: `${duzMetin}\n${detaySatir}`
+                    }).catch(() => {});
+                }
+                if (zorlaBildirim) alert(`🔔 Bildirim gönderildi!\n${duzMetin}`);
+            }
+        }
+
+        function cekTestBildirimiGonder() {
+            let ntfyKanal = (veritabani.ayarlar && veritabani.ayarlar.ntfyKanal) || '';
+            let testMesaj = '✅ Test bildirimi başarılı! Çek ve senetlerin vadesi geldiğinde telefonunuza bu şekilde otomatik bildirim gelecektir.';
+            if ('Notification' in window && Notification.permission === 'granted') {
+                try { new Notification('Demirkapı — Çek Test Bildirimi', { body: testMesaj }); } catch (_) {}
+            } else if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission().then(p => {
+                    if (p === 'granted') { try { new Notification('Demirkapı — Çek Test Bildirimi', { body: testMesaj }); } catch (_) {} }
+                });
+            }
+            if (!ntfyKanal) {
+                return alert('⚠️ Telefona anlık bildirim gitmesi için Ayarlar → Banka & Bağlantılar bölümünden ntfy.sh kanal adını girin.');
+            }
+            fetch(`https://ntfy.sh/${encodeURIComponent(ntfyKanal)}`, {
+                method: 'POST',
+                headers: { 'Title': 'Demirkapi Cek Test Bildirimi', 'Priority': 'high', 'Tags': 'white_check_mark,bell' },
+                body: testMesaj
+            }).then(r => {
+                if (r.ok) alert(`📲 Test bildirimi "${ntfyKanal}" kanalına gönderildi! Telefonunuzdaki ntfy uygulamasını kontrol edin.`);
+                else alert('⚠️ Bildirim gönderilemedi (HTTP ' + r.status + ').');
+            }).catch(() => alert('⚠️ İnternet bağlantınızı kontrol edin, bildirim gönderilemedi.'));
+        }
+
+        function cekVadeBildirimIzniIste() {
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission().then(() => cekVadeKontrolEt(true));
+            } else {
+                cekVadeKontrolEt(true);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => { if (typeof cekVadeKontrolEt === 'function') cekVadeKontrolEt(false); }, 1800);
+        });
 
     </script>
 </body>
