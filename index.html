@@ -3994,6 +3994,13 @@
                 <!-- ANA MENÜ / DASHBOARD -->
                 <div id="screen-menu">
                     <div id="cek-vade-uyari-banner" class="hidden" onclick="openScreen('cek-senet')" style="cursor:pointer; margin-bottom:12px; padding:10px 14px; border-radius:12px; background:rgba(245,158,11,0.16); border:1px solid rgba(251,191,36,0.5); color:#fde68a; font-size:12.5px; font-weight:700; display:flex; align-items:center; justify-content:space-between; gap:8px;"></div>
+                    <div id="haftalik-yedek-banner" class="hidden" style="margin-bottom:12px; padding:9px 12px; border-radius:12px; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.38); color:#bae6fd; font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                        <span id="haftalik-yedek-metin"></span>
+                        <div style="display:flex; gap:6px; align-items:center;">
+                            <button type="button" class="btn-green" style="margin-top:0; width:auto; padding:5px 10px; font-size:11.5px;" onclick="hizliJsonYedekIndir()">💾 Şimdi Yedekle</button>
+                            <button type="button" class="btn-secondary" style="padding:5px 8px; font-size:11px;" onclick="yedekHatirlatmaBugunGizle()">✕</button>
+                        </div>
+                    </div>
                     <div id="menu-install-banner" class="install-banner">
                         <div>
                             <div style="font-weight:700; font-size:13px;">📲 Masaüstü &amp; Telefon Uygulaması</div>
@@ -4541,6 +4548,13 @@
                                     </div>
                                     <span style="color:#64748b;">›</span>
                                 </button>
+                                <button type="button" class="ayar-hizli-arac" onclick="sistemSaglikKontroluYap()">
+                                    <div>
+                                        <div style="font-size:13px; font-weight:800; color:#7dd3fc;">🩺 Sistem Sağlık Kontrolü</div>
+                                        <div style="font-size:11px; color:#94a3b8; margin-top:2px;">Bakiye, PIN ve veri kontrolü</div>
+                                    </div>
+                                    <span style="color:#64748b;">›</span>
+                                </button>
                             </div>
                         </div>
 
@@ -4649,8 +4663,11 @@
                         </div>
                         <div class="gecmis-filtre-grid">
                             <div class="form-group">
-                                <label>Müşteri (Varsayılan: Perakende Peşin)</label>
-                                <input type="text" id="hs-musteri" list="musteri-listesi-datalist" value="Perakende Peşin" oninput="hizliSepetiCiz()">
+                                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:4px;">
+                                    <label style="margin:0;">Müşteri (Varsayılan: Perakende Peşin)</label>
+                                    <span id="hs-onceki-borc-rozet" style="font-size:11.5px; font-weight:800; color:#94a3b8;"></span>
+                                </div>
+                                <input type="text" id="hs-musteri" list="musteri-listesi-datalist" value="Perakende Peşin" oninput="hizliSepetiCiz(); hizliMusteriBorcGuncelle();">
                             </div>
                             <div class="form-group">
                                 <label>Ödeme Kanalı</label>
@@ -5053,7 +5070,14 @@
                         </div>
                         <div id="s-hizli-musteriler" class="pos-chip-scroll"></div>
                         <div class="form-group" style="margin-bottom:4px;">
-                            <input type="text" id="s-musteri" list="musteri-listesi-datalist" placeholder="🔍 Müşteri seçin ya da yeni isim yazın..." oninput="satisMusteriDegisti(this.value)" style="font-size:14px; font-weight:600; padding:11px 12px; border-radius:12px;">
+                            <div style="display:flex; gap:8px; align-items:stretch; flex-wrap:wrap;">
+                                <input type="text" id="s-musteri" list="musteri-listesi-datalist" placeholder="🔍 Müşteri seçin ya da yeni isim yazın..." oninput="satisMusteriDegisti(this.value)" style="flex:1; min-width:190px; font-size:14px; font-weight:600; padding:11px 12px; border-radius:12px;">
+                                <div id="s-onceki-borc-yan" style="display:flex; flex-direction:column; justify-content:center; padding:6px 12px; border-radius:12px; background:rgba(15,23,42,0.75); border:1px solid rgba(148,163,184,0.28); min-width:130px; text-align:right; line-height:1.25;">
+                                    <span style="font-size:10px; color:#94a3b8; font-weight:700; letter-spacing:0.3px;">ÖNCEKİ BORÇ</span>
+                                    <b id="s-onceki-borc-deger" style="font-size:14px; color:#94a3b8; white-space:nowrap;">—</b>
+                                </div>
+                            </div>
+                            <div id="s-yeni-borc-satir" class="hidden" style="margin-top:6px; font-size:12px; color:#cbd5e1; background:rgba(245,158,11,0.1); border:1px solid rgba(251,191,36,0.3); border-radius:8px; padding:5px 10px; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;"></div>
                             <datalist id="musteri-listesi-datalist"></datalist>
                             <div id="s-limit-uyari" style="font-size:12px; margin-top:5px; font-weight:700;"></div>
                             <div id="s-konum-aksiyon-bar" class="hidden" style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;"></div>
@@ -7094,9 +7118,10 @@
                     borcRozet.style.color = '#94a3b8';
                 } else {
                     let b = Number((veritabani.borclar || {})[mAd] || 0);
-                    borcRozet.innerHTML = b > 0.009 ? `Mevcut Borç: <b style="color:#fca5a5;">${b.toFixed(2)} ₺</b>` : `<b style="color:#6ee7b7;">Borç Yok</b>`;
+                    borcRozet.innerHTML = b > 0.009 ? `Mevcut Borç: <b style="color:#fca5a5;">${b.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ₺</b>` : `<b style="color:#6ee7b7;">Borç Yok</b>`;
                 }
             }
+            if (typeof satisOncekiBorcKutusuGuncelle === 'function') satisOncekiBorcKutusuGuncelle();
             let bar = document.getElementById('s-konum-aksiyon-bar');
             if (!bar) return;
             let ad = String(deger || '').trim();
@@ -8641,6 +8666,7 @@
             let fmt = v => v.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
             if (document.getElementById('s-ozet-toplam')) document.getElementById('s-ozet-toplam').innerText = fmt(genelToplam);
             if (document.getElementById('s-ozet-pesin')) document.getElementById('s-ozet-pesin').innerText = fmt(pesin);
+            if (typeof satisOncekiBorcKutusuGuncelle === 'function') satisOncekiBorcKutusuGuncelle();
             let kalanEl = document.getElementById('s-ozet-kalan');
             if (kalanEl) {
                 kalanEl.innerText = fmt(kalan);
@@ -19094,6 +19120,176 @@ Bugün kaç adet teslim edildi?`, String(kalan));
 
         document.addEventListener('DOMContentLoaded', () => {
             setTimeout(() => { if (typeof cekVadeKontrolEt === 'function') cekVadeKontrolEt(false); }, 1800);
+        });
+
+    
+        /* --- SATIŞ & HIZLI SATIŞTA CANLI "ÖNCEKİ BORÇ" GÖSTERGESİ --- */
+        function satisOncekiBorcKutusuGuncelle() {
+            let mAd = document.getElementById('s-musteri')?.value.trim() || '';
+            let kutu = document.getElementById('s-onceki-borc-yan');
+            let degerEl = document.getElementById('s-onceki-borc-deger');
+            let yeniSatir = document.getElementById('s-yeni-borc-satir');
+            if (!kutu || !degerEl) return;
+
+            if (!mAd) {
+                degerEl.textContent = '—';
+                degerEl.style.color = '#94a3b8';
+                kutu.style.borderColor = 'rgba(148,163,184,0.28)';
+                kutu.style.background = 'rgba(15,23,42,0.75)';
+                if (yeniSatir) yeniSatir.classList.add('hidden');
+                return;
+            }
+            let onceki = Number((veritabani.borclar || {})[mAd] || 0);
+            if (onceki > 0.009) {
+                degerEl.textContent = termalParaFmt(onceki);
+                degerEl.style.color = '#fca5a5';
+                kutu.style.borderColor = 'rgba(239,68,68,0.5)';
+                kutu.style.background = 'rgba(239,68,68,0.12)';
+            } else if (onceki < -0.009) {
+                degerEl.textContent = termalParaFmt(Math.abs(onceki)) + ' Alacaklı';
+                degerEl.style.color = '#6ee7b7';
+                kutu.style.borderColor = 'rgba(16,185,129,0.45)';
+                kutu.style.background = 'rgba(16,185,129,0.12)';
+            } else {
+                degerEl.textContent = '0,00 ₺ (Yok)';
+                degerEl.style.color = '#6ee7b7';
+                kutu.style.borderColor = 'rgba(16,185,129,0.35)';
+                kutu.style.background = 'rgba(16,185,129,0.08)';
+            }
+
+            if (yeniSatir) {
+                let genelToplam = 0;
+                document.querySelectorAll('#urunler-konteynir .urun-satir').forEach(satir => {
+                    let adet = Number(satir.querySelector('.urun-adet')?.value || 0);
+                    let fiyat = Number(satir.querySelector('.urun-fiyat')?.value || 0);
+                    genelToplam += Math.max(0, adet * fiyat);
+                });
+                let pesin = Math.max(0, Number(document.getElementById('s-pesin')?.value || 0));
+                let buSatisKalan = Math.max(0, genelToplam - pesin);
+                let yeniToplam = onceki + buSatisKalan;
+                if (genelToplam > 0) {
+                    yeniSatir.innerHTML = `<span>Önceki Borç: <b>${termalParaFmt(onceki)}</b></span><span>Bu Satıştan Kalan: <b>+${termalParaFmt(buSatisKalan)}</b></span><span>Yeni Toplam: <b style="color:${yeniToplam > 0 ? '#fde68a' : '#6ee7b7'};">${termalParaFmt(yeniToplam)}</b></span>`;
+                    yeniSatir.classList.remove('hidden');
+                } else {
+                    yeniSatir.classList.add('hidden');
+                }
+            }
+        }
+
+        function hizliMusteriBorcGuncelle() {
+            let mAd = document.getElementById('hs-musteri')?.value.trim() || '';
+            let el = document.getElementById('hs-onceki-borc-rozet');
+            if (!el) return;
+            if (!mAd || mAd.toLocaleLowerCase('tr-TR') === 'perakende peşin') {
+                el.textContent = '';
+                return;
+            }
+            let b = Number((veritabani.borclar || {})[mAd] || 0);
+            if (b > 0.009) {
+                el.innerHTML = `Önceki Borç: <span style="color:#fca5a5;">${termalParaFmt(b)}</span>`;
+            } else if (b < -0.009) {
+                el.innerHTML = `<span style="color:#6ee7b7;">Alacaklı: ${termalParaFmt(Math.abs(b))}</span>`;
+            } else {
+                el.innerHTML = `<span style="color:#6ee7b7;">Önceki Borç Yok</span>`;
+            }
+        }
+
+    
+        /* --- GLOBAL HATA KALKANI, HAFTALIK YEDEK & SİSTEM SAĞLIK KONTROLÜ --- */
+        (function sistemHataKalkaniKur() {
+            const hataKaydet = (mesaj) => {
+                try {
+                    let liste = JSON.parse(localStorage.getItem('demirkapi_son_hatalar') || '[]');
+                    if (!Array.isArray(liste)) liste = [];
+                    liste.unshift({ tarih: new Date().toISOString(), mesaj: String(mesaj || '').slice(0, 220) });
+                    localStorage.setItem('demirkapi_son_hatalar', JSON.stringify(liste.slice(0, 10)));
+                } catch (_) {}
+            };
+            window.addEventListener('error', (e) => {
+                if (e && e.message) hataKaydet(e.message);
+            });
+            window.addEventListener('unhandledrejection', (e) => {
+                if (e && e.reason) hataKaydet(e.reason.message || String(e.reason));
+            });
+        })();
+
+        function hizliJsonYedekIndir() {
+            try {
+                const tarihStr = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+                const blob = new Blob([JSON.stringify(veritabani, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `Demirkapi_Yedek_${tarihStr}.json`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1500);
+                localStorage.setItem('demirkapi_son_yedek_tarih', tarihStr);
+                document.getElementById('haftalik-yedek-banner')?.classList.add('hidden');
+                if (typeof uygulamaToast === 'function') uygulamaToast('✅ Yedek indirildi: ' + a.download);
+                else alert('✅ Yedek indirildi: ' + a.download);
+            } catch (err) {
+                alert('⚠️ Yedek indirilemedi: ' + (err && err.message ? err.message : err));
+            }
+        }
+
+        function yedekHatirlatmaBugunGizle() {
+            const bugun = new Date().toISOString().slice(0, 10);
+            localStorage.setItem('demirkapi_yedek_gizle_gun', bugun);
+            document.getElementById('haftalik-yedek-banner')?.classList.add('hidden');
+        }
+
+        function haftalikYedekKontrolEt() {
+            const banner = document.getElementById('haftalik-yedek-banner');
+            const metin = document.getElementById('haftalik-yedek-metin');
+            if (!banner || !metin) return;
+            const bugun = new Date().toISOString().slice(0, 10);
+            if (localStorage.getItem('demirkapi_yedek_gizle_gun') === bugun) return;
+            const son = localStorage.getItem('demirkapi_son_yedek_tarih') || '';
+            if (!son) {
+                metin.innerHTML = '💾 Verilerinizi güvende tutmak için haftalık yedek almanız önerilir.';
+                banner.classList.remove('hidden');
+                return;
+            }
+            const gunFark = Math.round((new Date(bugun).getTime() - new Date(son).getTime()) / 86400000);
+            if (gunFark >= 7) {
+                metin.innerHTML = `💾 Son yedekten bu yana <b>${gunFark} gün</b> geçti.`;
+                banner.classList.remove('hidden');
+            }
+        }
+
+        function sistemSaglikKontroluYap() {
+            let bozukBakiye = 0;
+            Object.entries(veritabani.borclar || {}).forEach(([, v]) => {
+                if (!Number.isFinite(Number(v))) bozukBakiye++;
+            });
+            let pinUyari = String((veritabani.ayarlar && veritabani.ayarlar.yoneticiPin) || '1234') === '1234';
+            let sonYedek = localStorage.getItem('demirkapi_son_yedek_tarih') || 'Henüz alınmadı';
+            let boyutKb = 0;
+            try { boyutKb = (JSON.stringify(veritabani).length / 1024).toFixed(1); } catch (_) {}
+            let hatalar = [];
+            try { hatalar = JSON.parse(localStorage.getItem('demirkapi_son_hatalar') || '[]'); } catch (_) {}
+
+            let rapor = [
+                `🩺 SİSTEM SAĞLIK RAPORU`,
+                `────────────────────`,
+                `• İşlem kaydı: ${(veritabani.islemler || []).length} adet`,
+                `• Emanet kaydı: ${(veritabani.emanetler || []).length} adet`,
+                `• Kurbanlık kaydı: ${(veritabani.kurbanliklar || []).length} adet`,
+                `• Çek / Senet: ${(veritabani.cekSenetler || []).length} adet`,
+                `• Çöp kutusu: ${(veritabani.copKutusu || []).length} adet`,
+                `• Veri boyutu: ${boyutKb} KB`,
+                `• Son JSON yedek: ${sonYedek}`,
+                `• Bozuk bakiye: ${bozukBakiye === 0 ? '✅ Yok (Sağlam)' : '⚠️ ' + bozukBakiye + ' adet'}`,
+                `• Yönetici PIN: ${pinUyari ? '⚠️ Varsayılan (1234) — değiştirmeniz önerilir' : '✅ Özel PIN ayarlı'}`,
+                `• Kaydedilen son hata: ${Array.isArray(hatalar) ? hatalar.length : 0}`
+            ].join('\n');
+            alert(rapor);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => { if (typeof haftalikYedekKontrolEt === 'function') haftalikYedekKontrolEt(); }, 2200);
         });
 
     </script>
