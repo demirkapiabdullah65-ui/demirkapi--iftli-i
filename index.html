@@ -4603,8 +4603,30 @@
                             <div id="ayr-iban-listesi"></div>
                         </div>
 
+                        <div class="ayar-kart" style="margin-bottom:12px; border-color: rgba(56, 189, 248, 0.35);">
+                            <div class="ayar-kart-baslik">
+                                <span>✈️ Telegram Bot Anlık Bildirim</span>
+                                <span style="font-size:10px; font-weight:700; color:#38bdf8; background:rgba(56,189,248,0.12); padding:2px 8px; border-radius:999px;">ÖNERİLEN • ENGELSİZ</span>
+                            </div>
+                            <div class="ayar-kart-alt">Sipariş, dekont ve çek/senet vade uyarılarını doğrudan Telegram'a gönderir (tarayıcı CORS engeli yoktur).<br><b>Kurulum:</b> 1) Telegram'da <b>@BotFather</b> → <code>/newbot</code> yazıp Token al → 2) Oluşturduğun bota <code>merhaba</code> yaz → 3) <b>Chat ID Bul</b>'a bas → Kaydet.</div>
+                            <div class="ayar-grid-2" style="margin-bottom:8px;">
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label style="font-size:11px;">Bot Token</label>
+                                    <input type="text" id="ayr-tg-token" autocomplete="off" placeholder="123456789:AAH...">
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label style="font-size:11px;">Chat ID</label>
+                                    <input type="text" id="ayr-tg-chatid" autocomplete="off" placeholder="123456789 veya -100...">
+                                </div>
+                            </div>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <button type="button" class="btn-secondary" style="flex:1; padding:9px 12px; font-size:12px;" onclick="telegramChatIdBul()">🔍 Chat ID Bul</button>
+                                <button type="button" class="btn-secondary" style="flex:1; padding:9px 12px; font-size:12px; border-color:rgba(56,189,248,0.45); color:#7dd3fc;" onclick="telegramTestBildirimiGonder()">✈️ Test At</button>
+                            </div>
+                        </div>
+
                         <div class="ayar-kart" style="margin-bottom:0;">
-                            <div class="ayar-kart-baslik">🔔 Anlık Sipariş Bildirimi</div>
+                            <div class="ayar-kart-baslik">🔔 ntfy.sh Bildirimi (Yedek)</div>
                             <div class="ayar-kart-alt">Kanal adı veya özel/Cloudflare Worker ntfy URL'si girin. <i>(Not: ntfy.sh doğrudan tarayıcı isteklerini 403/CORS ile engelleyebilir; kesin teslimat için ücretsiz Cloudflare Worker proxy URL'si önerilir.)</i></div>
                             <div style="display:flex; gap:8px; align-items:center;">
                                 <input type="text" id="ayr-ntfy-kanal" placeholder="demirkapi_siparis_2026_x9 veya https://...workers.dev/kanal" value="demirkapi_siparis_2026_x9">
@@ -6691,6 +6713,8 @@
         const empUrlUid = urlParams.get('uid') || '';
         let portalPublicUrunler = [];
         let portalAktifNtfyKanal = VARSAYILAN_NTFY_KANAL;
+        let portalAktifTgToken = '';
+        let portalAktifTgChatId = '';
 
         /* --- NTFY.SH ANLIK BİLDİRİM GÖNDERİCİ (CORS-SAFE + PROXY DESTEKLİ) --- */
         function ntfyAktifKanalAl(kanalAdi) {
@@ -6698,6 +6722,11 @@
             if (!raw && typeof veritabani !== 'undefined' && veritabani.ayarlar && veritabani.ayarlar.ntfyKanal) {
                 raw = String(veritabani.ayarlar.ntfyKanal).trim();
             }
+            // Markdown link [text](https://...) yapıştırıldıysa otomatik temiz URL'yi al
+            let mdMatch = raw.match(/\[(?:[^\]]*)\]\((https?:\/\/[^)\s]+)\)/i);
+            if (mdMatch && mdMatch[1]) raw = mdMatch[1].trim();
+            // Baştaki/sondaki parantez veya boşlukları temizle
+            raw = raw.replace(/^[<\[(]+/, '').replace(/[>\])]+$/, '').trim();
             if (!raw) raw = VARSAYILAN_NTFY_KANAL;
             return raw;
         }
@@ -6720,34 +6749,152 @@
             };
         }
 
-        async function ntfyBildirimiGonder(baslik, mesaj, kanalAdi, etiketler) {
-            let hedef = ntfyHedefUrlOlustur(baslik, kanalAdi, etiketler);
-            if (!hedef.kanal) return { ok: false, status: 0, kanal: '', error: 'Kanal adı boş.' };
+        /* --- TELEGRAM BOT ANLIK BİLDİRİM GÖNDERİCİ --- */
+        function telegramBilgileriniAl(tokenOverride, chatIdOverride) {
+            let token = String(tokenOverride || '').trim();
+            let chatId = String(chatIdOverride || '').trim();
+            if (!token) {
+                token = (typeof isPublicPortalMode !== 'undefined' && isPublicPortalMode && portalAktifTgToken)
+                    ? portalAktifTgToken
+                    : String((typeof veritabani !== 'undefined' && veritabani.ayarlar && veritabani.ayarlar.tgToken) || '').trim();
+            }
+            if (!chatId) {
+                chatId = (typeof isPublicPortalMode !== 'undefined' && isPublicPortalMode && portalAktifTgChatId)
+                    ? portalAktifTgChatId
+                    : String((typeof veritabani !== 'undefined' && veritabani.ayarlar && veritabani.ayarlar.tgChatId) || '').trim();
+            }
+            return { token, chatId };
+        }
+
+        async function telegramBildirimiGonder(baslik, mesaj, tokenOverride, chatIdOverride) {
+            let { token, chatId } = telegramBilgileriniAl(tokenOverride, chatIdOverride);
+            if (!token || !chatId) {
+                return { ok: false, skipped: true, status: 0, error: 'Telegram Bot Token veya Chat ID eksik.' };
+            }
+            let metin = (baslik ? `🔔 ${baslik}\n\n` : '') + String(mesaj || '');
             try {
-                let res = await fetch(hedef.url, {
+                let res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-                    body: String(mesaj || '')
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        chat_id: chatId,
+                        text: metin.slice(0, 4000),
+                        disable_web_page_preview: true
+                    })
                 });
-                if (res.ok) return { ok: true, status: res.status, kanal: hedef.kanal, ozelProxy: hedef.ozelProxy };
+                let data = {};
+                try { data = await res.json(); } catch (_) {}
+                if (res.ok && data.ok) {
+                    return { ok: true, status: res.status, kanal: 'Telegram' };
+                }
                 return {
                     ok: false,
                     status: res.status,
-                    kanal: hedef.kanal,
-                    ozelProxy: hedef.ozelProxy,
-                    blockedByPolicy: (!hedef.ozelProxy && res.status === 403),
-                    error: `HTTP ${res.status}`
+                    kanal: 'Telegram',
+                    error: (data && data.description) ? data.description : `HTTP ${res.status}`
                 };
             } catch (e) {
                 return {
                     ok: false,
                     status: 0,
-                    kanal: hedef.kanal,
-                    ozelProxy: hedef.ozelProxy,
-                    blockedByPolicy: !hedef.ozelProxy,
-                    error: (e && e.message) ? e.message : 'Ağ/CORS hatası'
+                    kanal: 'Telegram',
+                    error: (e && e.message) ? e.message : 'Ağ hatası'
                 };
             }
+        }
+
+        async function telegramChatIdBul() {
+            let token = (document.getElementById('ayr-tg-token')?.value || '').trim();
+            if (!token) {
+                return alert('Önce @BotFather’dan aldığınız Bot Token’ı kutuya yapıştırın.');
+            }
+            try {
+                let res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/getUpdates`);
+                let data = await res.json();
+                if (!data || !data.ok) {
+                    return alert('⚠️ Telegram yanıtı hatalı: ' + ((data && data.description) || 'Token yanlış olabilir.'));
+                }
+                let liste = Array.isArray(data.result) ? data.result : [];
+                let bulunan = null;
+                for (let i = liste.length - 1; i >= 0; i--) {
+                    let msg = liste[i].message || liste[i].channel_post || liste[i].my_chat_member;
+                    if (msg && msg.chat && msg.chat.id !== undefined) {
+                        bulunan = msg.chat;
+                        break;
+                    }
+                }
+                if (!bulunan) {
+                    return alert('🔎 Henüz mesaj bulunamadı!\n\nTelegram’da oluşturduğunuz botu açıp "Başlat / Start"a basın veya "merhaba" yazın, ardından tekrar "Chat ID Bul"a tıklayın.');
+                }
+                let inp = document.getElementById('ayr-tg-chatid');
+                if (inp) inp.value = String(bulunan.id);
+                let kim = bulunan.title || [bulunan.first_name, bulunan.last_name].filter(Boolean).join(' ') || bulunan.username || 'Sohbet';
+                alert(`✅ Chat ID bulundu ve kutuya yazıldı!\n\nSohbet: ${kim}\nChat ID: ${bulunan.id}\n\nUnutmayın: Alttaki "Kaydet" butonuna basıp kaydedin.`);
+            } catch (e) {
+                alert('⚠️ Chat ID alınamadı. İnternet bağlantınızı ve Token bilgisini kontrol edin.');
+            }
+        }
+
+        async function telegramTestBildirimiGonder() {
+            let token = (document.getElementById('ayr-tg-token')?.value || '').trim();
+            let chatId = (document.getElementById('ayr-tg-chatid')?.value || '').trim();
+            if (!token || !chatId) {
+                return alert('Önce Bot Token ve Chat ID alanlarını doldurun (veya Token yazıp "Chat ID Bul"a basın).');
+            }
+            let sonuc = await telegramBildirimiGonder(
+                'Demirkapı Cari — Test Bildirimi',
+                '✅ Telegram bağlantısı aktif! Sipariş, dekont ve çek/senet vade uyarıları anında buraya düşecektir.',
+                token,
+                chatId
+            );
+            if (sonuc.ok) {
+                alert('✅ Telegram test bildirimi gönderildi! Telefonunuzu kontrol edin. Ayarları kalıcı yapmak için Kaydet butonuna basmayı unutmayın.');
+            } else {
+                alert('⚠️ Telegram bildirimi gönderilemedi: ' + sonuc.error);
+            }
+        }
+
+        async function ntfyBildirimiGonder(baslik, mesaj, kanalAdi, etiketler, sadeceNtfy) {
+            let tgSonuc = { ok: false, skipped: true };
+            if (!sadeceNtfy) {
+                tgSonuc = await telegramBildirimiGonder(baslik, mesaj);
+            }
+            let hedef = ntfyHedefUrlOlustur(baslik, kanalAdi, etiketler);
+            let ntfySonuc = { ok: false, status: 0, kanal: hedef.kanal, error: 'Kanal adı boş.' };
+            if (hedef.kanal) {
+                try {
+                    let res = await fetch(hedef.url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+                        body: String(mesaj || '')
+                    });
+                    if (res.ok) {
+                        ntfySonuc = { ok: true, status: res.status, kanal: hedef.kanal, ozelProxy: hedef.ozelProxy };
+                    } else {
+                        ntfySonuc = {
+                            ok: false,
+                            status: res.status,
+                            kanal: hedef.kanal,
+                            ozelProxy: hedef.ozelProxy,
+                            blockedByPolicy: (!hedef.ozelProxy && res.status === 403),
+                            error: `HTTP ${res.status}`
+                        };
+                    }
+                } catch (e) {
+                    ntfySonuc = {
+                        ok: false,
+                        status: 0,
+                        kanal: hedef.kanal,
+                        ozelProxy: hedef.ozelProxy,
+                        blockedByPolicy: !hedef.ozelProxy,
+                        error: (e && e.message) ? e.message : 'Ağ/CORS hatası'
+                    };
+                }
+            }
+            if (tgSonuc.ok) {
+                return { ok: true, status: 200, kanal: ntfySonuc.ok ? `Telegram + ${ntfySonuc.kanal}` : 'Telegram', telegramOk: true, ntfyOk: ntfySonuc.ok };
+            }
+            return ntfySonuc;
         }
 
         async function ntfyTestBildirimiGonder() {
@@ -6756,7 +6903,8 @@
                 'Demirkapı Cari — Test Bildirimi',
                 'Bildirim bağlantısı aktif! Sipariş ve çek vade uyarıları buraya düşecek.',
                 kanal,
-                'white_check_mark,bell'
+                'white_check_mark,bell',
+                true
             );
             if (sonuc.ok) {
                 alert(`✅ Test bildirimi "${sonuc.kanal}" adresine başarıyla iletildi!
@@ -6786,6 +6934,8 @@ Kanal/URL adresini ve internet bağlantınızı kontrol edin.`);
                 yoneticiPin: '1234',
                 yoneticiTel: '',
                 ntfyKanal: VARSAYILAN_NTFY_KANAL,
+                tgToken: '',
+                tgChatId: '',
                 temaRenk: '#10b981',
                 ibanlar: [],
                 sektorModu: 'tarim',
@@ -7285,6 +7435,8 @@ Kanal/URL adresini ve internet bağlantınızı kontrol edin.`);
                 temaRenk: ayar.temaRenk || '#10b981',
                 ibanlar: diziyeCevir(ayar.ibanlar),
                 ntfyKanal: (String(ayar.ntfyKanal || '').trim() || VARSAYILAN_NTFY_KANAL),
+                tgToken: String(ayar.tgToken || '').trim(),
+                tgChatId: String(ayar.tgChatId || '').trim(),
                 guncelleme: new Date().toISOString(),
                 urunler: urunler,
                 cariler: carilerPortalObj
@@ -7436,6 +7588,8 @@ Kanal/URL adresini ve internet bağlantınızı kontrol edin.`);
                     if (data.ntfyKanal && String(data.ntfyKanal).trim()) {
                         portalAktifNtfyKanal = String(data.ntfyKanal).trim();
                     }
+                    if (data.tgToken) portalAktifTgToken = String(data.tgToken).trim();
+                    if (data.tgChatId) portalAktifTgChatId = String(data.tgChatId).trim();
                     portalIbanlariGoster(diziyeCevir(data.ibanlar));
                 }
 
@@ -8215,6 +8369,8 @@ Kanal/URL adresini ve internet bağlantınızı kontrol edin.`);
                 document.getElementById('ayr-yonetici-pin').value = ayar.yoneticiPin || '1234';
                 document.getElementById('ayr-yonetici-tel').value = ayar.yoneticiTel || '';
                 document.getElementById('ayr-ntfy-kanal').value = (String(ayar.ntfyKanal || '').trim() || VARSAYILAN_NTFY_KANAL);
+                if (document.getElementById('ayr-tg-token')) document.getElementById('ayr-tg-token').value = ayar.tgToken || '';
+                if (document.getElementById('ayr-tg-chatid')) document.getElementById('ayr-tg-chatid').value = ayar.tgChatId || '';
             }
             logoArayuzunuGuncelle();
             ayarlardakiIbanlariGoster();
@@ -8243,6 +8399,8 @@ Kanal/URL adresini ve internet bağlantınızı kontrol edin.`);
             let yoneticiPin = document.getElementById('ayr-yonetici-pin').value.trim() || '1234';
             let yoneticiTel = document.getElementById('ayr-yonetici-tel').value.trim();
             let ntfyKanal = document.getElementById('ayr-ntfy-kanal').value.trim() || VARSAYILAN_NTFY_KANAL;
+            let tgToken = (document.getElementById('ayr-tg-token')?.value || '').trim();
+            let tgChatId = (document.getElementById('ayr-tg-chatid')?.value || '').trim();
             let temaRenk = document.getElementById('ayr-tema-renk')?.value || (veritabani.ayarlar && veritabani.ayarlar.temaRenk) || '#10b981';
 
             veritabani.ayarlar = {
@@ -8258,6 +8416,8 @@ Kanal/URL adresini ve internet bağlantınızı kontrol edin.`);
                 yoneticiPin: yoneticiPin,
                 yoneticiTel: yoneticiTel,
                 ntfyKanal: ntfyKanal,
+                tgToken: tgToken,
+                tgChatId: tgChatId,
                 temaRenk: temaRenk,
                 ibanlar: diziyeCevir(veritabani.ayarlar && veritabani.ayarlar.ibanlar),
                 sektorModu: document.getElementById('ayr-sektor-modu')?.value || 'tarim',
@@ -19133,7 +19293,7 @@ Bugün kaç adet teslim edildi?`, String(kalan));
                 let detaySatir = `${ilk.cari} • ${termalParaFmt(ilk.tutar)} (${ilk.gunFark < 0 ? Math.abs(ilk.gunFark) + ' gün gecikti' : (ilk.gunFark === 0 ? 'BUGÜN' : ilk.gunFark + ' gün kaldı')})`;
                 ntfyBildirimiGonder('Çek / Senet Vade Hatırlatma', `${duzMetin}\n${detaySatir}`, ntfyKanal, 'warning,moneybag').then(sonuc => {
                     if (zorlaBildirim) {
-                        if (sonuc.ok) alert(`🔔 Bildirim gönderildi!\n${duzMetin}`);
+                        if (sonuc.ok) alert(`🔔 Bildirim (${sonuc.kanal}) üzerinden gönderildi!\n${duzMetin}`);
                         else if (sonuc.blockedByPolicy) alert(`⚠️ Uygulama içi uyarı aktif, ancak ntfy.sh tarayıcıdan gönderimi engelledi (${sonuc.error}).\nÜcretsiz Cloudflare Worker proxy adresi için Ayarlar → Banka & Bağlantılar bölümünü kullanın.`);
                         else alert(`⚠️ Uygulama içi uyarı aktif, ancak bildirim gönderilemedi (${sonuc.error}).`);
                     }
