@@ -4605,9 +4605,9 @@
 
                         <div class="ayar-kart" style="margin-bottom:0;">
                             <div class="ayar-kart-baslik">🔔 Anlık Sipariş Bildirimi</div>
-                            <div class="ayar-kart-alt">ntfy.sh kanalından müşteri siparişi geldiğinde telefonunuza anında bildirim gönderir.</div>
+                            <div class="ayar-kart-alt">Kanal adı veya özel/Cloudflare Worker ntfy URL'si girin. <i>(Not: ntfy.sh doğrudan tarayıcı isteklerini 403/CORS ile engelleyebilir; kesin teslimat için ücretsiz Cloudflare Worker proxy URL'si önerilir.)</i></div>
                             <div style="display:flex; gap:8px; align-items:center;">
-                                <input type="text" id="ayr-ntfy-kanal" placeholder="demirkapi_siparis_2026_x9" value="demirkapi_siparis_2026_x9">
+                                <input type="text" id="ayr-ntfy-kanal" placeholder="demirkapi_siparis_2026_x9 veya https://...workers.dev/kanal" value="demirkapi_siparis_2026_x9">
                                 <button type="button" class="btn-secondary" style="white-space:nowrap; padding:10px 14px; font-size:12px;" onclick="ntfyTestBildirimiGonder()">🔔 Test At</button>
                             </div>
                         </div>
@@ -6692,30 +6692,85 @@
         let portalPublicUrunler = [];
         let portalAktifNtfyKanal = VARSAYILAN_NTFY_KANAL;
 
-        /* --- NTFY.SH ANLIK BİLDİRİM GÖNDERİCİ --- */
-        function ntfyBildirimiGonder(baslik, mesaj, kanalAdi) {
-            let temizKanal = String(kanalAdi || VARSAYILAN_NTFY_KANAL).trim().replace(/^https?:\/\/ntfy\.sh\//i, '');
-            if (!temizKanal) return Promise.resolve();
-            return fetch(`https://ntfy.sh/${encodeURIComponent(temizKanal)}`, {
-                method: 'POST',
-                headers: {
-                    'Title': baslik,
-                    'Priority': 'high',
-                    'Tags': 'shopping_cart'
-                },
-                body: mesaj
-            }).catch(() => {});
+        /* --- NTFY.SH ANLIK BİLDİRİM GÖNDERİCİ (CORS-SAFE + PROXY DESTEKLİ) --- */
+        function ntfyAktifKanalAl(kanalAdi) {
+            let raw = String(kanalAdi || '').trim();
+            if (!raw && typeof veritabani !== 'undefined' && veritabani.ayarlar && veritabani.ayarlar.ntfyKanal) {
+                raw = String(veritabani.ayarlar.ntfyKanal).trim();
+            }
+            if (!raw) raw = VARSAYILAN_NTFY_KANAL;
+            return raw;
         }
 
-        function ntfyTestBildirimiGonder() {
-            let kanal = document.getElementById('ayr-ntfy-kanal')?.value.trim() || VARSAYILAN_NTFY_KANAL;
-            ntfyBildirimiGonder(
-                'Demirkapi Cari - Test Bildirimi',
-                'Müşteri portalı bildirim bağlantısı aktif! Sipariş geldiğinde mesajınız buraya düşecek.',
-                kanal
-            ).then(() => {
-                alert(`"${kanal}" kanalına test bildirimi gönderildi! Telefonunuzdaki ntfy uygulamasını kontrol edin.`);
-            });
+        function ntfyHedefUrlOlustur(baslik, kanalAdi, etiketler) {
+            let raw = ntfyAktifKanalAl(kanalAdi);
+            let params = new URLSearchParams();
+            if (baslik) params.set('title', String(baslik));
+            params.set('priority', '4');
+            params.set('tags', String(etiketler || 'shopping_cart'));
+            if (/^https?:\/\//i.test(raw) && !/^https?:\/\/ntfy\.sh\//i.test(raw)) {
+                let sep = raw.includes('?') ? '&' : '?';
+                return { url: `${raw}${sep}${params.toString()}`, kanal: raw, ozelProxy: true };
+            }
+            let temizKanal = raw.replace(/^https?:\/\/ntfy\.sh\//i, '').replace(/^\/+/, '').split('?')[0];
+            return {
+                url: `https://ntfy.sh/${encodeURIComponent(temizKanal)}?${params.toString()}`,
+                kanal: temizKanal,
+                ozelProxy: false
+            };
+        }
+
+        async function ntfyBildirimiGonder(baslik, mesaj, kanalAdi, etiketler) {
+            let hedef = ntfyHedefUrlOlustur(baslik, kanalAdi, etiketler);
+            if (!hedef.kanal) return { ok: false, status: 0, kanal: '', error: 'Kanal adı boş.' };
+            try {
+                let res = await fetch(hedef.url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+                    body: String(mesaj || '')
+                });
+                if (res.ok) return { ok: true, status: res.status, kanal: hedef.kanal, ozelProxy: hedef.ozelProxy };
+                return {
+                    ok: false,
+                    status: res.status,
+                    kanal: hedef.kanal,
+                    ozelProxy: hedef.ozelProxy,
+                    blockedByPolicy: (!hedef.ozelProxy && res.status === 403),
+                    error: `HTTP ${res.status}`
+                };
+            } catch (e) {
+                return {
+                    ok: false,
+                    status: 0,
+                    kanal: hedef.kanal,
+                    ozelProxy: hedef.ozelProxy,
+                    blockedByPolicy: !hedef.ozelProxy,
+                    error: (e && e.message) ? e.message : 'Ağ/CORS hatası'
+                };
+            }
+        }
+
+        async function ntfyTestBildirimiGonder() {
+            let kanal = document.getElementById('ayr-ntfy-kanal')?.value.trim() || ntfyAktifKanalAl('');
+            let sonuc = await ntfyBildirimiGonder(
+                'Demirkapı Cari — Test Bildirimi',
+                'Bildirim bağlantısı aktif! Sipariş ve çek vade uyarıları buraya düşecek.',
+                kanal,
+                'white_check_mark,bell'
+            );
+            if (sonuc.ok) {
+                alert(`✅ Test bildirimi "${sonuc.kanal}" adresine başarıyla iletildi!
+Telefonunuzdaki ntfy uygulamasını kontrol edin.`);
+            } else if (sonuc.blockedByPolicy) {
+                alert(`⚠️ Bildirim ntfy.sh tarafından engellendi (${sonuc.error}).
+
+Sebep: ntfy.sh, GitHub Pages gibi başka web sitelerinden doğrudan tarayıcı gönderimini (403/CORS) engeller.
+
+Çözüm: Ücretsiz bir Cloudflare Worker proxy adresi açıp Ayarlar'daki bu kutuya yapıştırın (https://...workers.dev/${sonuc.kanal}).`);
+            } else {
+                alert(`⚠️ Bildirim gönderilemedi (${sonuc.error}).
+Kanal/URL adresini ve internet bağlantınızı kontrol edin.`);
+            }
         }
 
         function varsayilanAyarlar() {
@@ -7229,7 +7284,7 @@
                 firmaAdi: ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ',
                 temaRenk: ayar.temaRenk || '#10b981',
                 ibanlar: diziyeCevir(ayar.ibanlar),
-                ntfyKanal: (ayar.ntfyKanal !== undefined ? ayar.ntfyKanal : VARSAYILAN_NTFY_KANAL),
+                ntfyKanal: (String(ayar.ntfyKanal || '').trim() || VARSAYILAN_NTFY_KANAL),
                 guncelleme: new Date().toISOString(),
                 urunler: urunler,
                 cariler: carilerPortalObj
@@ -7378,8 +7433,8 @@
                         document.getElementById('portal-public-firma-adi').innerText = data.firmaAdi;
                         document.getElementById('header-isletme-adi').innerText = data.firmaAdi;
                     }
-                    if (data.ntfyKanal !== undefined) {
-                        portalAktifNtfyKanal = data.ntfyKanal;
+                    if (data.ntfyKanal && String(data.ntfyKanal).trim()) {
+                        portalAktifNtfyKanal = String(data.ntfyKanal).trim();
                     }
                     portalIbanlariGoster(diziyeCevir(data.ibanlar));
                 }
@@ -8159,7 +8214,7 @@
                 if (document.getElementById('ayr-uyku-suresi')) document.getElementById('ayr-uyku-suresi').value = String(ayar.uykuSuresiSn !== undefined ? ayar.uykuSuresiSn : 180);
                 document.getElementById('ayr-yonetici-pin').value = ayar.yoneticiPin || '1234';
                 document.getElementById('ayr-yonetici-tel').value = ayar.yoneticiTel || '';
-                document.getElementById('ayr-ntfy-kanal').value = (ayar.ntfyKanal !== undefined ? ayar.ntfyKanal : VARSAYILAN_NTFY_KANAL);
+                document.getElementById('ayr-ntfy-kanal').value = (String(ayar.ntfyKanal || '').trim() || VARSAYILAN_NTFY_KANAL);
             }
             logoArayuzunuGuncelle();
             ayarlardakiIbanlariGoster();
@@ -8187,7 +8242,7 @@
             let uykuSuresiSn = Number(document.getElementById('ayr-uyku-suresi')?.value ?? 180);
             let yoneticiPin = document.getElementById('ayr-yonetici-pin').value.trim() || '1234';
             let yoneticiTel = document.getElementById('ayr-yonetici-tel').value.trim();
-            let ntfyKanal = document.getElementById('ayr-ntfy-kanal').value.trim();
+            let ntfyKanal = document.getElementById('ayr-ntfy-kanal').value.trim() || VARSAYILAN_NTFY_KANAL;
             let temaRenk = document.getElementById('ayr-tema-renk')?.value || (veritabani.ayarlar && veritabani.ayarlar.temaRenk) || '#10b981';
 
             veritabani.ayarlar = {
@@ -19073,22 +19128,21 @@ Bugün kaç adet teslim edildi?`, String(kalan));
                 if ('Notification' in window && Notification.permission === 'granted') {
                     try { new Notification('Demirkapı — Çek Vade Hatırlatma', { body: duzMetin }); } catch (_) {}
                 }
-                let ntfyKanal = (veritabani.ayarlar && veritabani.ayarlar.ntfyKanal) || '';
-                if (ntfyKanal) {
-                    let ilk = yaklasan[0];
-                    let detaySatir = `${ilk.cari} • ${termalParaFmt(ilk.tutar)} (${ilk.gunFark < 0 ? Math.abs(ilk.gunFark) + ' gun gecikti' : (ilk.gunFark === 0 ? 'BUGUN' : ilk.gunFark + ' gun kaldi')})`;
-                    fetch(`https://ntfy.sh/${encodeURIComponent(ntfyKanal)}`, {
-                        method: 'POST',
-                        headers: { 'Title': 'Cek / Senet Vade Hatirlatma', 'Priority': 'high', 'Tags': 'warning,moneybag' },
-                        body: `${duzMetin}\n${detaySatir}`
-                    }).catch(() => {});
-                }
-                if (zorlaBildirim) alert(`🔔 Bildirim gönderildi!\n${duzMetin}`);
+                let ntfyKanal = ntfyAktifKanalAl('');
+                let ilk = yaklasan[0];
+                let detaySatir = `${ilk.cari} • ${termalParaFmt(ilk.tutar)} (${ilk.gunFark < 0 ? Math.abs(ilk.gunFark) + ' gün gecikti' : (ilk.gunFark === 0 ? 'BUGÜN' : ilk.gunFark + ' gün kaldı')})`;
+                ntfyBildirimiGonder('Çek / Senet Vade Hatırlatma', `${duzMetin}\n${detaySatir}`, ntfyKanal, 'warning,moneybag').then(sonuc => {
+                    if (zorlaBildirim) {
+                        if (sonuc.ok) alert(`🔔 Bildirim gönderildi!\n${duzMetin}`);
+                        else if (sonuc.blockedByPolicy) alert(`⚠️ Uygulama içi uyarı aktif, ancak ntfy.sh tarayıcıdan gönderimi engelledi (${sonuc.error}).\nÜcretsiz Cloudflare Worker proxy adresi için Ayarlar → Banka & Bağlantılar bölümünü kullanın.`);
+                        else alert(`⚠️ Uygulama içi uyarı aktif, ancak bildirim gönderilemedi (${sonuc.error}).`);
+                    }
+                });
             }
         }
 
-        function cekTestBildirimiGonder() {
-            let ntfyKanal = (veritabani.ayarlar && veritabani.ayarlar.ntfyKanal) || '';
+        async function cekTestBildirimiGonder() {
+            let ntfyKanal = ntfyAktifKanalAl('');
             let testMesaj = '✅ Test bildirimi başarılı! Çek ve senetlerin vadesi geldiğinde telefonunuza bu şekilde otomatik bildirim gelecektir.';
             if ('Notification' in window && Notification.permission === 'granted') {
                 try { new Notification('Demirkapı — Çek Test Bildirimi', { body: testMesaj }); } catch (_) {}
@@ -19097,17 +19151,14 @@ Bugün kaç adet teslim edildi?`, String(kalan));
                     if (p === 'granted') { try { new Notification('Demirkapı — Çek Test Bildirimi', { body: testMesaj }); } catch (_) {} }
                 });
             }
-            if (!ntfyKanal) {
-                return alert('⚠️ Telefona anlık bildirim gitmesi için Ayarlar → Banka & Bağlantılar bölümünden ntfy.sh kanal adını girin.');
+            let sonuc = await ntfyBildirimiGonder('Demirkapı — Çek Test Bildirimi', testMesaj, ntfyKanal, 'white_check_mark,bell');
+            if (sonuc.ok) {
+                alert(`📲 Test bildirimi "${sonuc.kanal}" adresine gönderildi! Telefonunuzdaki ntfy uygulamasını kontrol edin.`);
+            } else if (sonuc.blockedByPolicy) {
+                alert(`⚠️ Bildirim ntfy.sh tarafından engellendi (${sonuc.error}).\n\nSebep: ntfy.sh, GitHub Pages gibi başka web sitelerinden doğrudan tarayıcı gönderimini (403/CORS) engeller.\n\nÇözüm: Ücretsiz Cloudflare Worker proxy URL'sini Ayarlar → Banka & Bağlantılar bölümüne girin.`);
+            } else {
+                alert(`⚠️ Bildirim gönderilemedi (${sonuc.error}). Kanal/URL adresini ve internet bağlantınızı kontrol edin.`);
             }
-            fetch(`https://ntfy.sh/${encodeURIComponent(ntfyKanal)}`, {
-                method: 'POST',
-                headers: { 'Title': 'Demirkapi Cek Test Bildirimi', 'Priority': 'high', 'Tags': 'white_check_mark,bell' },
-                body: testMesaj
-            }).then(r => {
-                if (r.ok) alert(`📲 Test bildirimi "${ntfyKanal}" kanalına gönderildi! Telefonunuzdaki ntfy uygulamasını kontrol edin.`);
-                else alert('⚠️ Bildirim gönderilemedi (HTTP ' + r.status + ').');
-            }).catch(() => alert('⚠️ İnternet bağlantınızı kontrol edin, bildirim gönderilemedi.'));
         }
 
         function cekVadeBildirimIzniIste() {
