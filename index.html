@@ -828,6 +828,12 @@
             max-width: 100%;
             font-size: 12.5px;
         }
+        .termal-makbuz-kagit.boyut-a4 {
+            width: 100%;
+            max-width: 186mm;
+            font-size: 13.5px;
+            padding: 18px 22px;
+        }
         .tm-baslik {
             text-align: center;
             border-bottom: 1.5px dashed #000;
@@ -2269,6 +2275,12 @@
                 width: 80mm !important;
                 max-width: 80mm !important;
             }
+            body.termal-makbuz-yazdir-modu.termal-makbuz-a4 #termal-makbuz-alani {
+                width: 100% !important;
+                max-width: 186mm !important;
+                font-size: 13.5px !important;
+                padding: 12mm 10mm !important;
+            }
             html:has(body.fis-yazdir-58), body.fis-yazdir-58 {
                 width: 58mm !important;
                 max-width: 58mm !important;
@@ -3209,11 +3221,6 @@
         </div>
 
         <div style="display:flex; align-items:center; gap:6px;">
-            <select id="header-dil-secici" onchange="uygulamaDiliDegistir(this.value)" style="width:auto; padding:4px 6px; font-size:11px; border-radius:7px;">
-                <option value="tr">🇹🇷 TR</option>
-                <option value="en">🇬🇧 EN</option>
-                <option value="ar">🇸🇦 AR</option>
-            </select>
             <button type="button" id="header-gizlilik-btn" class="btn-secondary" style="padding:5px 8px; font-size:12px;" onclick="gizlilikModuDegistir()" title="Ciro &amp; Kasa Gizle / Göster">👁️</button>
             <button type="button" id="header-rol-btn" class="btn-secondary hidden" style="padding:5px 8px; font-size:11px;" onclick="altKullaniciPinGirisAc()" title="Kullanıcı / Rol Değiştir">👤 Rol</button>
             <button id="header-kur-btn" class="install-btn" style="padding:5px 10px; font-size:11px;" onclick="uygulamayiKurTetikle()">📲 Kur</button>
@@ -3237,8 +3244,6 @@
             <button type="button" class="subbar-tab" id="subtab-hizli" onclick="openScreen('hizli-satis')">⚡ Hızlı Satış</button>
             <button type="button" class="subbar-tab" id="subtab-musteriler" onclick="openScreen('musteriler')">📍 Konumlar &amp; Cariler</button>
             <button type="button" class="subbar-tab" id="subtab-fatura" onclick="openScreen('fatura')">🧾 Fatura Kes</button>
-            <button type="button" class="subbar-tab" id="subtab-banka-eslestirme" onclick="openScreen('banka-eslestirme')">🏦 Banka Eşleştir</button>
-            <button type="button" class="subbar-tab" id="subtab-teklifler" onclick="openScreen('teklifler')">📑 Teklifler</button>
             <button type="button" class="subbar-tab" id="subtab-alislar" onclick="openScreen('alislar')">🚚 Alış / Tedarikçi</button>
             <button type="button" class="subbar-tab tarim-ozel" id="subtab-tarla" onclick="openScreen('tarla')">🚜 Biçme &amp; Nakliye</button>
             <button type="button" class="subbar-tab tarim-ozel" id="subtab-ozemyem" onclick="openScreen('ozemyem')">🌾 Yem &amp; Silaj</button>
@@ -3629,6 +3634,7 @@
                 <select id="tm-boyut-secici" onchange="termalMakbuzBoyutDegistir()" style="flex:1; padding:7px 9px; font-size:12.5px;">
                     <option value="58">58mm Termal Fiş</option>
                     <option value="80">80mm Termal Fiş</option>
+                    <option value="a4">A4 Standart Sayfa</option>
                 </select>
             </div>
             <div style="background:#1e293b; border-radius:8px; padding:12px; max-height:55vh; overflow-y:auto; margin-bottom:12px;">
@@ -4208,16 +4214,6 @@
                             <div class="menu-title">Sürü Takibi</div>
                             <div class="menu-desc">Küpe, aşı &amp; doğum</div>
                         </div>
-                        <div class="menu-card" data-modul="banka" onclick="openScreen('banka-eslestirme')" style="border-radius:14px; border-color: rgba(16, 185, 129, 0.45);">
-                            <div class="menu-icon-pill" style="background:rgba(16,185,129,0.16); border-color:rgba(16,185,129,0.4);">🏦</div>
-                            <div class="menu-title">Açık Bankacılık &amp; Eşleştirme</div>
-                            <div class="menu-desc">Gelen havaleleri faturayla otomatik eşle</div>
-                        </div>
-                        <div class="menu-card" data-modul="teklifler" onclick="openScreen('teklifler')" style="border-radius:14px;">
-                            <div class="menu-icon-pill" style="background:rgba(168,85,247,0.14); border-color:rgba(192,132,252,0.35);">📑</div>
-                            <div class="menu-title">Fiyat Teklifleri</div>
-                            <div class="menu-desc" id="menu-teklif-aciklama">Teklif hazırla &amp; satışa çevir</div>
-                        </div>
                         <div class="menu-card" data-modul="excel" onclick="openScreen('toplu-foto-satis')" style="border-radius:14px;">
                             <div class="menu-icon-pill">📊</div>
                             <div class="menu-title">Excel / Resim Oto Aktar</div>
@@ -4441,19 +4437,10 @@
                             </div>
 
                             <div class="ayar-kart" style="margin-bottom:0;">
-                                <div class="ayar-kart-baslik">🌾 Sektör &amp; Birim</div>
-                                <div class="ayar-kart-alt">İlgili modüller ve varsayılan ürün birimi buna göre ayarlanır.</div>
-                                <div class="form-group" style="margin-bottom:10px;">
-                                    <label>Sektör Seçimi</label>
-                                    <select id="ayr-sektor-modu" onchange="sektorModuSecildi()">
-                                        <option value="genel">🏪 Genel Ticaret / Toptan &amp; Perakende</option>
-                                        <option value="nalbur">🛠️ Nalburiye / İnşaat / Yedek Parça</option>
-                                        <option value="hizmet">🔧 Hizmet / Teknik Servis</option>
-                                        <option value="tarim">🌾 Tarım, Yem &amp; Hayvancılık</option>
-                                    </select>
-                                </div>
+                                <div class="ayar-kart-baslik">🌾 Varsayılan Ürün Birimi</div>
+                                <div class="ayar-kart-alt">Yeni ürün ve satış eklerken kullanılacak varsayılan birim.</div>
                                 <div class="form-group" style="margin-bottom:0;">
-                                    <label>Varsayılan Ürün Birimi</label>
+                                    <label>Birim</label>
                                     <select id="ayr-varsayilan-birim">
                                         <option value="Adet">Adet</option>
                                         <option value="Çuval">Çuval</option>
@@ -4491,9 +4478,9 @@
                         <div class="ayar-grid-2">
                             <div class="ayar-kart" style="margin-bottom:0;">
                                 <div class="ayar-kart-baslik">🧾 Yazıcı &amp; Fiş Boyutu</div>
-                                <div class="ayar-kart-alt">Varsayılan termal fiş veya A4 yazdırma genişliği.</div>
-                                <select id="ayr-fis-boyut">
-                                    <option value="termal-58" selected>58mm Termal El Yazıcısı (Aktif)</option>
+                                <div class="ayar-kart-alt">Tüm fiş, makbuz ve ekstrelerin varsayılan boyutu (yazdırırken anlık da değiştirebilirsiniz).</div>
+                                <select id="ayr-fis-boyut" onchange="fisBoyutHizliKaydet()">
+                                    <option value="termal-58">58mm Termal El Yazıcısı</option>
                                     <option value="termal-80">80mm Termal POS Yazıcı</option>
                                     <option value="a4">Standart A4 / PDF</option>
                                 </select>
@@ -4603,30 +4590,8 @@
                             <div id="ayr-iban-listesi"></div>
                         </div>
 
-                        <div class="ayar-kart" style="margin-bottom:12px; border-color: rgba(56, 189, 248, 0.35);">
-                            <div class="ayar-kart-baslik">
-                                <span>✈️ Telegram Bot Anlık Bildirim</span>
-                                <span style="font-size:10px; font-weight:700; color:#38bdf8; background:rgba(56,189,248,0.12); padding:2px 8px; border-radius:999px;">ÖNERİLEN • ENGELSİZ</span>
-                            </div>
-                            <div class="ayar-kart-alt">Sipariş, dekont ve çek/senet vade uyarılarını doğrudan Telegram'a gönderir (tarayıcı CORS engeli yoktur).<br><b>Kurulum:</b> 1) Telegram'da <b>@BotFather</b> → <code>/newbot</code> yazıp Token al → 2) Oluşturduğun bota <code>merhaba</code> yaz → 3) <b>Chat ID Bul</b>'a bas → Kaydet.</div>
-                            <div class="ayar-grid-2" style="margin-bottom:8px;">
-                                <div class="form-group" style="margin-bottom:0;">
-                                    <label style="font-size:11px;">Bot Token</label>
-                                    <input type="text" id="ayr-tg-token" autocomplete="off" placeholder="123456789:AAH...">
-                                </div>
-                                <div class="form-group" style="margin-bottom:0;">
-                                    <label style="font-size:11px;">Chat ID</label>
-                                    <input type="text" id="ayr-tg-chatid" autocomplete="off" placeholder="123456789 veya -100...">
-                                </div>
-                            </div>
-                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                                <button type="button" class="btn-secondary" style="flex:1; padding:9px 12px; font-size:12px;" onclick="telegramChatIdBul()">🔍 Chat ID Bul</button>
-                                <button type="button" class="btn-secondary" style="flex:1; padding:9px 12px; font-size:12px; border-color:rgba(56,189,248,0.45); color:#7dd3fc;" onclick="telegramTestBildirimiGonder()">✈️ Test At</button>
-                            </div>
-                        </div>
-
                         <div class="ayar-kart" style="margin-bottom:0;">
-                            <div class="ayar-kart-baslik">🔔 ntfy.sh Bildirimi (Yedek)</div>
+                            <div class="ayar-kart-baslik">🔔 Anlık Sipariş &amp; Çek Bildirimi (ntfy)</div>
                             <div class="ayar-kart-alt">Kanal adı veya özel/Cloudflare Worker ntfy URL'si girin. <i>(Not: ntfy.sh doğrudan tarayıcı isteklerini 403/CORS ile engelleyebilir; kesin teslimat için ücretsiz Cloudflare Worker proxy URL'si önerilir.)</i></div>
                             <div style="display:flex; gap:8px; align-items:center;">
                                 <input type="text" id="ayr-ntfy-kanal" placeholder="demirkapi_siparis_2026_x9 veya https://...workers.dev/kanal" value="demirkapi_siparis_2026_x9">
@@ -4964,43 +4929,6 @@
                 </div>
 
                 <!-- 📑 FİYAT TEKLİFLERİ (PROFORMA) -->
-                <div id="screen-teklifler" class="hidden">
-                    <button class="btn-back" onclick="goHome()">⬅️ Ana Menüye Dön</button>
-                    <div class="section-title">📑 Fiyat Teklifleri (Proforma)</div>
-                    <div class="card" style="border-color: rgba(168, 85, 247, 0.45);">
-                        <h3 style="margin-top:0; font-size:15px; color:#d8b4fe;">➕ Yeni Fiyat Teklifi Hazırla</h3>
-                        <div class="gecmis-filtre-grid">
-                            <div class="form-group">
-                                <label>Teklif Tarihi</label>
-                                <input type="datetime-local" id="tek-tarih">
-                            </div>
-                            <div class="form-group">
-                                <label>Geçerlilik Tarihi</label>
-                                <input type="date" id="tek-gecerlilik">
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <label>Müşteri / Firma Adı *</label>
-                            <input type="text" id="tek-musteri" list="musteri-listesi-datalist" placeholder="Müşteri adı...">
-                        </div>
-                        <label><b>Teklif Kalemleri</b></label>
-                        <div id="tek-urunler-konteynir"></div>
-                        <button type="button" class="btn-secondary" style="width:100%; margin-bottom:12px;" onclick="teklifSatiriEkle()">➕ Başka Kalem Ekle</button>
-                        <div id="tek-genel-toplam" style="background:rgba(168, 85, 247, 0.14); border:1px solid rgba(192, 132, 252, 0.4); padding:10px; border-radius:8px; margin-bottom:10px; font-weight:800; color:#e9d5ff; text-align:right;">
-                            Teklif Toplamı: 0.00 ₺
-                        </div>
-                        <div class="form-group">
-                            <label>Teklif Şartları / Not</label>
-                            <input type="text" id="tek-not" placeholder="Örn: Nakliye dahil, 7 gün geçerlidir">
-                        </div>
-                        <button type="button" class="btn-green" onclick="teklifKaydet()">Teklifi Kaydet 📑</button>
-                    </div>
-
-                    <div class="card">
-                        <h3 style="margin-top:0; font-size:15px; color:var(--accent-text);">📋 Kayıtlı Fiyat Teklifleri</h3>
-                        <div id="teklif-listesi">Henüz fiyat teklifi oluşturulmamış.</div>
-                    </div>
-                </div>
 
                 <!-- 🚚 GENEL ALIŞ & TEDARİKÇİ YÖNETİMİ -->
                 <div id="screen-alislar" class="hidden">
@@ -5417,73 +5345,6 @@
 
                 <!-- 8. GELİŞMİŞ FİNANS + KASA GÜN SONU + WHATSAPP ÖZET -->
                 <!-- 🏦 AÇIK BANKACILIK & OTOMATİK TAHSİLAT EŞLEŞTİRME -->
-                <div id="screen-banka-eslestirme" class="hidden">
-                    <button class="btn-back" onclick="goHome()">⬅️ Ana Menüye Dön</button>
-                    <div class="section-title">🏦 Açık Bankacılık &amp; Otomatik Tahsilat Eşleştirme</div>
-
-                    <div class="card" style="border-color: rgba(16, 185, 129, 0.45);">
-                        <h3 style="margin-top:0; font-size:15px; color:#6ee7b7;">📡 Banka Hesap Hareketlerini Çek / Yükle</h3>
-                        <p style="font-size:12px; color:var(--text-muted); margin-top:0;">
-                            Banka ekstrenizi (Excel/CSV) yükleyin veya gelen havale hareketini girin; sistem açıklama, VKN ve tutara göre açık faturalar ve borçlu müşterilerle otomatik eşleştirsin.
-                        </p>
-                        <div class="gecmis-filtre-grid">
-                            <div class="form-group">
-                                <label>Banka Hesabı</label>
-                                <select id="bnk-secili-banka">
-                                    <option value="Ziraat Bankası">Ziraat Bankası</option>
-                                    <option value="Garanti BBVA">Garanti BBVA</option>
-                                    <option value="Türkiye İş Bankası">Türkiye İş Bankası</option>
-                                    <option value="Yapı Kredi">Yapı Kredi</option>
-                                    <option value="Akbank">Akbank</option>
-                                    <option value="VakıfBank">VakıfBank</option>
-                                    <option value="QNB">QNB</option>
-                                    <option value="Halkbank">Halkbank</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label>Excel / CSV Ekstre Yükle</label>
-                                <input type="file" id="bnk-ekstre-dosya" accept=".xlsx,.xls,.csv" onchange="bankaEkstreDosyasiOku(this)">
-                            </div>
-                        </div>
-
-                        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
-                            <button type="button" class="btn-green" style="width:auto; margin:0; flex:1;" onclick="bankaOrnekAkisCek()">📡 Canlı Akış Simülasyonu (Örnek Havaleler Çek)</button>
-                            <button type="button" class="btn-secondary" style="width:auto; margin:0;" onclick="bankaOtomatikEslestir()">🔄 Yeniden Eşleştir</button>
-                        </div>
-                    </div>
-
-                    <div class="card">
-                        <h3 style="margin-top:0; font-size:14px; color:#cbd5e1;">➕ Manuel Gelen Havale / EFT Ekle</h3>
-                        <div class="gecmis-filtre-grid">
-                            <div class="form-group">
-                                <label>Gönderen / Açıklama</label>
-                                <input type="text" id="bnk-manuel-aciklama" placeholder="Örn: Ahmet Yılmaz FT-2026-0001 ödemesi">
-                            </div>
-                            <div class="form-group">
-                                <label>Gelen Tutar (TL)</label>
-                                <input type="number" step="0.01" id="bnk-manuel-tutar" placeholder="0.00">
-                            </div>
-                            <div class="form-group">
-                                <label>İşlem Tarihi</label>
-                                <input type="date" id="bnk-manuel-tarih">
-                            </div>
-                        </div>
-                        <button type="button" class="btn-secondary" style="width:100%;" onclick="bankaManuelHareketEkle()">➕ Akışa Ekle ve Eşleştir</button>
-                    </div>
-
-                    <div class="card" style="border-color: rgba(56, 189, 248, 0.45);">
-                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-                            <h3 style="margin:0; font-size:15px; color:#7dd3fc;">🤖 Eşleştirme Bekleyen Havaleler (<span id="bnk-bekleyen-sayi">0</span>)</h3>
-                            <button type="button" class="btn-green" style="width:auto; margin:0; padding:7px 12px; font-size:12px;" onclick="bankaYuksekEslesmeleriTopluOnayla()">⚡ %80+ Eşleşmeleri Toplu İşle</button>
-                        </div>
-                        <div id="bnk-bekleyen-liste"></div>
-                    </div>
-
-                    <div class="card">
-                        <h3 style="margin-top:0; font-size:14px; color:#6ee7b7;">✅ Eşleşen &amp; Cariye İşlenen Havaleler</h3>
-                        <div id="bnk-tamamlanan-liste"></div>
-                    </div>
-                </div>
 
                 <div id="screen-finans" class="hidden">
                     <button class="btn-back" onclick="goHome()">⬅️ Ana Menüye Dön</button>
@@ -6346,7 +6207,6 @@
                 <button type="button" class="asistan-chip" onclick="asistanHazirSor('Kasa ve banka durumu')">💵 Kasa</button>
                 <button type="button" class="asistan-chip" onclick="asistanHazirSor('En çok borcu olanlar kim?')">📒 Borçlular</button>
                 <button type="button" class="asistan-chip" onclick="asistanHazirSor('Kritik stokta ne var?')">📦 Kritik Stok</button>
-                <button type="button" class="asistan-chip" onclick="openScreen('banka-eslestirme'); asistanPanelAcKapat();">🏦 Banka Eşleştir</button>
             </div>
             <div class="asistan-input-bar">
                 <button type="button" id="asistan-mic-btn" class="btn-secondary" style="border-radius:999px; padding:10px 13px; margin:0; font-size:15px;" onclick="asistanSesliDinle()" title="Sesle Komut Ver">🎙️</button>
@@ -6713,8 +6573,6 @@
         const empUrlUid = urlParams.get('uid') || '';
         let portalPublicUrunler = [];
         let portalAktifNtfyKanal = VARSAYILAN_NTFY_KANAL;
-        let portalAktifTgToken = '';
-        let portalAktifTgChatId = '';
 
         /* --- NTFY.SH ANLIK BİLDİRİM GÖNDERİCİ (CORS-SAFE + PROXY DESTEKLİ) --- */
         function ntfyAktifKanalAl(kanalAdi) {
@@ -6749,152 +6607,34 @@
             };
         }
 
-        /* --- TELEGRAM BOT ANLIK BİLDİRİM GÖNDERİCİ --- */
-        function telegramBilgileriniAl(tokenOverride, chatIdOverride) {
-            let token = String(tokenOverride || '').trim();
-            let chatId = String(chatIdOverride || '').trim();
-            if (!token) {
-                token = (typeof isPublicPortalMode !== 'undefined' && isPublicPortalMode && portalAktifTgToken)
-                    ? portalAktifTgToken
-                    : String((typeof veritabani !== 'undefined' && veritabani.ayarlar && veritabani.ayarlar.tgToken) || '').trim();
-            }
-            if (!chatId) {
-                chatId = (typeof isPublicPortalMode !== 'undefined' && isPublicPortalMode && portalAktifTgChatId)
-                    ? portalAktifTgChatId
-                    : String((typeof veritabani !== 'undefined' && veritabani.ayarlar && veritabani.ayarlar.tgChatId) || '').trim();
-            }
-            return { token, chatId };
-        }
-
-        async function telegramBildirimiGonder(baslik, mesaj, tokenOverride, chatIdOverride) {
-            let { token, chatId } = telegramBilgileriniAl(tokenOverride, chatIdOverride);
-            if (!token || !chatId) {
-                return { ok: false, skipped: true, status: 0, error: 'Telegram Bot Token veya Chat ID eksik.' };
-            }
-            let metin = (baslik ? `🔔 ${baslik}\n\n` : '') + String(mesaj || '');
+        async function ntfyBildirimiGonder(baslik, mesaj, kanalAdi, etiketler) {
+            let hedef = ntfyHedefUrlOlustur(baslik, kanalAdi, etiketler);
+            if (!hedef.kanal) return { ok: false, status: 0, kanal: '', error: 'Kanal adı boş.' };
             try {
-                let res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`, {
+                let res = await fetch(hedef.url, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        chat_id: chatId,
-                        text: metin.slice(0, 4000),
-                        disable_web_page_preview: true
-                    })
+                    headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+                    body: String(mesaj || '')
                 });
-                let data = {};
-                try { data = await res.json(); } catch (_) {}
-                if (res.ok && data.ok) {
-                    return { ok: true, status: res.status, kanal: 'Telegram' };
-                }
+                if (res.ok) return { ok: true, status: res.status, kanal: hedef.kanal, ozelProxy: hedef.ozelProxy };
                 return {
                     ok: false,
                     status: res.status,
-                    kanal: 'Telegram',
-                    error: (data && data.description) ? data.description : `HTTP ${res.status}`
+                    kanal: hedef.kanal,
+                    ozelProxy: hedef.ozelProxy,
+                    blockedByPolicy: (!hedef.ozelProxy && res.status === 403),
+                    error: `HTTP ${res.status}`
                 };
             } catch (e) {
                 return {
                     ok: false,
                     status: 0,
-                    kanal: 'Telegram',
-                    error: (e && e.message) ? e.message : 'Ağ hatası'
+                    kanal: hedef.kanal,
+                    ozelProxy: hedef.ozelProxy,
+                    blockedByPolicy: !hedef.ozelProxy,
+                    error: (e && e.message) ? e.message : 'Ağ/CORS hatası'
                 };
             }
-        }
-
-        async function telegramChatIdBul() {
-            let token = (document.getElementById('ayr-tg-token')?.value || '').trim();
-            if (!token) {
-                return alert('Önce @BotFather’dan aldığınız Bot Token’ı kutuya yapıştırın.');
-            }
-            try {
-                let res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/getUpdates`);
-                let data = await res.json();
-                if (!data || !data.ok) {
-                    return alert('⚠️ Telegram yanıtı hatalı: ' + ((data && data.description) || 'Token yanlış olabilir.'));
-                }
-                let liste = Array.isArray(data.result) ? data.result : [];
-                let bulunan = null;
-                for (let i = liste.length - 1; i >= 0; i--) {
-                    let msg = liste[i].message || liste[i].channel_post || liste[i].my_chat_member;
-                    if (msg && msg.chat && msg.chat.id !== undefined) {
-                        bulunan = msg.chat;
-                        break;
-                    }
-                }
-                if (!bulunan) {
-                    return alert('🔎 Henüz mesaj bulunamadı!\n\nTelegram’da oluşturduğunuz botu açıp "Başlat / Start"a basın veya "merhaba" yazın, ardından tekrar "Chat ID Bul"a tıklayın.');
-                }
-                let inp = document.getElementById('ayr-tg-chatid');
-                if (inp) inp.value = String(bulunan.id);
-                let kim = bulunan.title || [bulunan.first_name, bulunan.last_name].filter(Boolean).join(' ') || bulunan.username || 'Sohbet';
-                alert(`✅ Chat ID bulundu ve kutuya yazıldı!\n\nSohbet: ${kim}\nChat ID: ${bulunan.id}\n\nUnutmayın: Alttaki "Kaydet" butonuna basıp kaydedin.`);
-            } catch (e) {
-                alert('⚠️ Chat ID alınamadı. İnternet bağlantınızı ve Token bilgisini kontrol edin.');
-            }
-        }
-
-        async function telegramTestBildirimiGonder() {
-            let token = (document.getElementById('ayr-tg-token')?.value || '').trim();
-            let chatId = (document.getElementById('ayr-tg-chatid')?.value || '').trim();
-            if (!token || !chatId) {
-                return alert('Önce Bot Token ve Chat ID alanlarını doldurun (veya Token yazıp "Chat ID Bul"a basın).');
-            }
-            let sonuc = await telegramBildirimiGonder(
-                'Demirkapı Cari — Test Bildirimi',
-                '✅ Telegram bağlantısı aktif! Sipariş, dekont ve çek/senet vade uyarıları anında buraya düşecektir.',
-                token,
-                chatId
-            );
-            if (sonuc.ok) {
-                alert('✅ Telegram test bildirimi gönderildi! Telefonunuzu kontrol edin. Ayarları kalıcı yapmak için Kaydet butonuna basmayı unutmayın.');
-            } else {
-                alert('⚠️ Telegram bildirimi gönderilemedi: ' + sonuc.error);
-            }
-        }
-
-        async function ntfyBildirimiGonder(baslik, mesaj, kanalAdi, etiketler, sadeceNtfy) {
-            let tgSonuc = { ok: false, skipped: true };
-            if (!sadeceNtfy) {
-                tgSonuc = await telegramBildirimiGonder(baslik, mesaj);
-            }
-            let hedef = ntfyHedefUrlOlustur(baslik, kanalAdi, etiketler);
-            let ntfySonuc = { ok: false, status: 0, kanal: hedef.kanal, error: 'Kanal adı boş.' };
-            if (hedef.kanal) {
-                try {
-                    let res = await fetch(hedef.url, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-                        body: String(mesaj || '')
-                    });
-                    if (res.ok) {
-                        ntfySonuc = { ok: true, status: res.status, kanal: hedef.kanal, ozelProxy: hedef.ozelProxy };
-                    } else {
-                        ntfySonuc = {
-                            ok: false,
-                            status: res.status,
-                            kanal: hedef.kanal,
-                            ozelProxy: hedef.ozelProxy,
-                            blockedByPolicy: (!hedef.ozelProxy && res.status === 403),
-                            error: `HTTP ${res.status}`
-                        };
-                    }
-                } catch (e) {
-                    ntfySonuc = {
-                        ok: false,
-                        status: 0,
-                        kanal: hedef.kanal,
-                        ozelProxy: hedef.ozelProxy,
-                        blockedByPolicy: !hedef.ozelProxy,
-                        error: (e && e.message) ? e.message : 'Ağ/CORS hatası'
-                    };
-                }
-            }
-            if (tgSonuc.ok) {
-                return { ok: true, status: 200, kanal: ntfySonuc.ok ? `Telegram + ${ntfySonuc.kanal}` : 'Telegram', telegramOk: true, ntfyOk: ntfySonuc.ok };
-            }
-            return ntfySonuc;
         }
 
         async function ntfyTestBildirimiGonder() {
@@ -6903,8 +6643,7 @@
                 'Demirkapı Cari — Test Bildirimi',
                 'Bildirim bağlantısı aktif! Sipariş ve çek vade uyarıları buraya düşecek.',
                 kanal,
-                'white_check_mark,bell',
-                true
+                'white_check_mark,bell'
             );
             if (sonuc.ok) {
                 alert(`✅ Test bildirimi "${sonuc.kanal}" adresine başarıyla iletildi!
@@ -6934,8 +6673,6 @@ Kanal/URL adresini ve internet bağlantınızı kontrol edin.`);
                 yoneticiPin: '1234',
                 yoneticiTel: '',
                 ntfyKanal: VARSAYILAN_NTFY_KANAL,
-                tgToken: '',
-                tgChatId: '',
                 temaRenk: '#10b981',
                 ibanlar: [],
                 sektorModu: 'tarim',
@@ -7435,8 +7172,6 @@ Kanal/URL adresini ve internet bağlantınızı kontrol edin.`);
                 temaRenk: ayar.temaRenk || '#10b981',
                 ibanlar: diziyeCevir(ayar.ibanlar),
                 ntfyKanal: (String(ayar.ntfyKanal || '').trim() || VARSAYILAN_NTFY_KANAL),
-                tgToken: String(ayar.tgToken || '').trim(),
-                tgChatId: String(ayar.tgChatId || '').trim(),
                 guncelleme: new Date().toISOString(),
                 urunler: urunler,
                 cariler: carilerPortalObj
@@ -7588,8 +7323,6 @@ Kanal/URL adresini ve internet bağlantınızı kontrol edin.`);
                     if (data.ntfyKanal && String(data.ntfyKanal).trim()) {
                         portalAktifNtfyKanal = String(data.ntfyKanal).trim();
                     }
-                    if (data.tgToken) portalAktifTgToken = String(data.tgToken).trim();
-                    if (data.tgChatId) portalAktifTgChatId = String(data.tgChatId).trim();
                     portalIbanlariGoster(diziyeCevir(data.ibanlar));
                 }
 
@@ -8369,8 +8102,6 @@ Kanal/URL adresini ve internet bağlantınızı kontrol edin.`);
                 document.getElementById('ayr-yonetici-pin').value = ayar.yoneticiPin || '1234';
                 document.getElementById('ayr-yonetici-tel').value = ayar.yoneticiTel || '';
                 document.getElementById('ayr-ntfy-kanal').value = (String(ayar.ntfyKanal || '').trim() || VARSAYILAN_NTFY_KANAL);
-                if (document.getElementById('ayr-tg-token')) document.getElementById('ayr-tg-token').value = ayar.tgToken || '';
-                if (document.getElementById('ayr-tg-chatid')) document.getElementById('ayr-tg-chatid').value = ayar.tgChatId || '';
             }
             logoArayuzunuGuncelle();
             ayarlardakiIbanlariGoster();
@@ -8378,8 +8109,7 @@ Kanal/URL adresini ve internet bağlantınızı kontrol edin.`);
             uygulamaDiliniUygula(ayar.dil || localStorage.getItem('demirkapi_dil') || 'tr');
             sektorModunuUygula();
             lisansDurumunuKontrolEt();
-            if (document.getElementById('ayr-sektor-modu')) {
-                document.getElementById('ayr-sektor-modu').value = ayar.sektorModu || 'tarim';
+            if (document.getElementById('ayr-varsayilan-birim')) {
                 document.getElementById('ayr-varsayilan-birim').value = ayar.varsayilanBirim || 'Adet';
                 let adInp = document.getElementById('ayr-isletme-adi');
                 if (adInp) adInp.disabled = Boolean(ayar.lisansFirmaKilitle);
@@ -8399,8 +8129,6 @@ Kanal/URL adresini ve internet bağlantınızı kontrol edin.`);
             let yoneticiPin = document.getElementById('ayr-yonetici-pin').value.trim() || '1234';
             let yoneticiTel = document.getElementById('ayr-yonetici-tel').value.trim();
             let ntfyKanal = document.getElementById('ayr-ntfy-kanal').value.trim() || VARSAYILAN_NTFY_KANAL;
-            let tgToken = (document.getElementById('ayr-tg-token')?.value || '').trim();
-            let tgChatId = (document.getElementById('ayr-tg-chatid')?.value || '').trim();
             let temaRenk = document.getElementById('ayr-tema-renk')?.value || (veritabani.ayarlar && veritabani.ayarlar.temaRenk) || '#10b981';
 
             veritabani.ayarlar = {
@@ -8416,18 +8144,16 @@ Kanal/URL adresini ve internet bağlantınızı kontrol edin.`);
                 yoneticiPin: yoneticiPin,
                 yoneticiTel: yoneticiTel,
                 ntfyKanal: ntfyKanal,
-                tgToken: tgToken,
-                tgChatId: tgChatId,
                 temaRenk: temaRenk,
                 ibanlar: diziyeCevir(veritabani.ayarlar && veritabani.ayarlar.ibanlar),
-                sektorModu: document.getElementById('ayr-sektor-modu')?.value || 'tarim',
+                sektorModu: 'tarim',
                 varsayilanBirim: document.getElementById('ayr-varsayilan-birim')?.value || 'Adet',
                 lisansDurum: document.getElementById('lic-durum')?.value || (veritabani.ayarlar && veritabani.ayarlar.lisansDurum) || 'suresiz',
                 lisansBitis: document.getElementById('lic-bitis')?.value || (veritabani.ayarlar && veritabani.ayarlar.lisansBitis) || '',
                 lisansImza: document.getElementById('lic-imza')?.value.trim() || (veritabani.ayarlar && veritabani.ayarlar.lisansImza) || '',
                 lisansMasterPin: document.getElementById('lic-master-pin')?.value.trim() || (veritabani.ayarlar && veritabani.ayarlar.lisansMasterPin) || '2026',
                 lisansFirmaKilitle: document.getElementById('lic-firma-kilitle')?.checked || false,
-                dil: document.getElementById('header-dil-secici')?.value || (veritabani.ayarlar && veritabani.ayarlar.dil) || 'tr'
+                dil: 'tr'
             };
             geciciSecilenLogo = null;
             temaRenginiUygula(temaRenk);
@@ -17397,7 +17123,6 @@ Bugün kaç adet teslim edildi?`, String(kalan));
             // 1. Ekran / Kısayol Açma
             if (k.includes('hızlı satış') && (k.includes('aç') || k.includes('git'))) { openScreen('hizli-satis'); asistanMesajEkle('bot', '⚡ Hızlı Satış ekranını açtım.', 'Hızlı satış ekranı açıldı.'); return; }
             if (k.includes('fatura') && (k.includes('aç') || k.includes('git')) && sayilar.length === 0) { openScreen('fatura'); asistanMesajEkle('bot', '🧾 Fatura Kesme ekranını açtım.', 'Fatura ekranı açıldı.'); return; }
-            if ((k.includes('teklif') || k.includes('proforma')) && (k.includes('aç') || k.includes('git')) && sayilar.length === 0) { openScreen('teklifler'); asistanMesajEkle('bot', '📑 Fiyat Teklifleri ekranını açtım.', 'Teklifler ekranı açıldı.'); return; }
             if (k.includes('gün sonu') && (k.includes('wp') || k.includes('whatsapp') || k.includes('paylaş') || k.includes('at'))) { gunSonuWhatsAppOzetiGonder(); asistanMesajEkle('bot', '📲 Seçmeli Gün Sonu WhatsApp penceresini açtım.'); return; }
             if (k.includes('iban') && (k.includes('at') || k.includes('gönder') || k.includes('paylaş'))) { ibanKartiWhatsAppPaylas(bulunanMusteri || ''); asistanMesajEkle('bot', '🏦 IBAN paylaşımını başlattım.'); return; }
             if (k.includes('ayar') && k.includes('aç')) { openScreen('ayarlar'); asistanMesajEkle('bot', '⚙️ İşletme Ayarlarını açtım.'); return; }
@@ -17406,7 +17131,7 @@ Bugün kaç adet teslim edildi?`, String(kalan));
             // 1B. Banka Eşleştirme Kısayolu
             if ((k.includes('banka') && (k.includes('eşle') || k.includes('hareket') || k.includes('havale'))) || k.includes('açık bankacılık')) {
                 let bekleyen = (veritabani.bankaHareketleri || []).filter(x => x.durum === 'Bekliyor');
-                openScreen('banka-eslestirme');
+                openScreen('menu');
                 asistanMesajEkle('bot', `🏦 Açık Bankacılık & Eşleştirme ekranını açtım. Şu an eşleştirme bekleyen <b>${bekleyen.length} adet</b> havale bulunuyor.`, `Banka eşleştirme ekranı açıldı. ${bekleyen.length} bekleyen havale var.`);
                 return;
             }
@@ -17611,15 +17336,6 @@ Bugün kaç adet teslim edildi?`, String(kalan));
                 else if (k.includes('peşin') || k.includes('nakit')) pesin = kalemler.reduce((t, x) => t + x.toplam, 0) * (1 + kdvOran / 100);
                 let kanal = asistanKanalCoz(ham, pesin > 0 ? 'Nakit (Kasa)' : 'Vadeli / Açık Hesap');
                 asistanAksiyonKartiniGoster({ tip: 'Fatura', tur, musteri: mAd, kalemler, kdvOran, pesin: Number(pesin.toFixed(2)), kanal });
-                return;
-            }
-
-            // 9. İŞLEM MOTORU — Fiyat Teklifi
-            if ((k.includes('teklif') || k.includes('proforma')) && sayilar.length > 0) {
-                let mAd = bulunanMusteri || asistanEkTemizle(ham.split(' ')[0]) || 'Müşteri';
-                let kalemler = asistanCokluKalemCoz(ham, bulunanMusteri);
-                if (kalemler.length === 0) kalemler = [{ urun: bulunanUrun || 'Ürün / Hizmet', adet: sayilar[0] || 1, fiyat: sayilar[1] || 0, toplam: 0 }];
-                asistanAksiyonKartiniGoster({ tip: 'Teklif', musteri: mAd, kalemler });
                 return;
             }
 
@@ -18536,10 +18252,18 @@ Bugün kaç adet teslim edildi?`, String(kalan));
             const secici = document.getElementById('tm-boyut-secici');
             if (!modal || !secici) return;
             if (baslik) baslik.textContent = veri.modalBaslik || '🧾 Termal Fiş / Makbuz';
-            const ayarBoyut = (veritabani.ayarlar && veritabani.ayarlar.fisBoyut) === 'termal-80' ? '80' : '58';
+            const rawBoyut = (veritabani.ayarlar && veritabani.ayarlar.fisBoyut) || 'termal-58';
+            const ayarBoyut = rawBoyut === 'a4' ? 'a4' : (rawBoyut === 'termal-80' ? '80' : '58');
             secici.value = ayarBoyut;
             termalMakbuzRender();
             modal.classList.remove('hidden');
+        }
+
+        function fisBoyutHizliKaydet() {
+            const val = document.getElementById('ayr-fis-boyut')?.value || 'termal-58';
+            if (!veritabani.ayarlar) veritabani.ayarlar = varsayilanAyarlar();
+            veritabani.ayarlar.fisBoyut = val;
+            if (typeof verileriKaydet === 'function') verileriKaydet();
         }
 
         function termalMakbuzBoyutDegistir() {
@@ -18548,26 +18272,30 @@ Bugün kaç adet teslim edildi?`, String(kalan));
 
         function termalMakbuzRender() {
             const alan = document.getElementById('termal-makbuz-alani');
-            const boyut = document.getElementById('tm-boyut-secici')?.value === '80' ? '80' : '58';
+            const rawVal = document.getElementById('tm-boyut-secici')?.value || '58';
+            const boyut = rawVal === 'a4' ? 'a4' : (rawVal === '80' ? '80' : '58');
             if (!alan || !aktifTermalMakbuzVerisi) return;
-            alan.classList.remove('boyut-58', 'boyut-80');
+            alan.classList.remove('boyut-58', 'boyut-80', 'boyut-a4');
             alan.classList.add('boyut-' + boyut);
             alan.innerHTML = aktifTermalMakbuzVerisi.html;
         }
 
         function termalMakbuzYazdir() {
-            const boyut = document.getElementById('tm-boyut-secici')?.value === '80' ? '80' : '58';
+            const rawVal = document.getElementById('tm-boyut-secici')?.value || '58';
+            const boyut = rawVal === 'a4' ? 'a4' : (rawVal === '80' ? '80' : '58');
             let eski = document.getElementById('dinamik-fis-page-style');
             if (eski) eski.remove();
             let stil = document.createElement('style');
             stil.id = 'dinamik-fis-page-style';
-            stil.textContent = `@media print { @page { size: ${boyut}mm auto; margin: 0; } }`;
+            stil.textContent = boyut === 'a4'
+                ? `@media print { @page { size: A4 portrait; margin: 12mm; } }`
+                : `@media print { @page { size: ${boyut}mm auto; margin: 0; } }`;
             document.head.appendChild(stil);
 
             document.body.classList.add('termal-makbuz-yazdir-modu', 'termal-makbuz-' + boyut);
             window.print();
             setTimeout(() => {
-                document.body.classList.remove('termal-makbuz-yazdir-modu', 'termal-makbuz-58', 'termal-makbuz-80');
+                document.body.classList.remove('termal-makbuz-yazdir-modu', 'termal-makbuz-58', 'termal-makbuz-80', 'termal-makbuz-a4');
                 let s = document.getElementById('dinamik-fis-page-style');
                 if (s) s.remove();
             }, 600);
