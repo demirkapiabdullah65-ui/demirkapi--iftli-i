@@ -3824,7 +3824,7 @@
                 <input type="text" id="global-arama-ic-inp" placeholder="Müşteri adı, telefon veya ürün yazın..." oninput="globalAramaSenkron(this.value)" onkeydown="if(event.key==='Escape') globalAramaKapat()" style="flex:1; font-size:14px; padding:10px 12px;">
                 <button type="button" class="btn-danger" style="white-space:nowrap;" onclick="globalAramaKapat()">Kapat ✖</button>
             </div>
-            <div id="global-arama-sonuclar"></div>
+            <div id="tek-merkez-arama-sonuclar"></div>
         </div>
     </div>
 
@@ -4101,12 +4101,6 @@
                 <button type="button" id="auth-gonder-btn" class="auth-pill-btn" style="background:linear-gradient(90deg, #10b981 0%, #06b6d4 100%); box-shadow:0 8px 25px rgba(16,185,129,0.38);" onclick="authFormGonder()">Giriş Yap</button>
                 <div id="auth-hata-kutusu" style="margin-top:12px; color:#fca5a5; font-size:13px; font-weight:600; text-align:center;"></div>
             </div>
-        </div>
-
-        <div style="margin-top:12px; width:100%; max-width:410px;">
-            <button type="button" class="btn-secondary" style="width:100%; padding:13px; border-radius:16px; background:linear-gradient(135deg, rgba(14,165,233,0.18), rgba(16,185,129,0.18)); border:1px solid rgba(56,189,248,0.45); color:#e0f2fe; font-weight:800; font-size:13.5px;" onclick="demoModunuBaslat()">
-                🎬 Satış Sunumu / Demo Modunu Başlat (Kayıt Gerektirmez)
-            </button>
         </div>
 
         <div id="auth-install-banner" class="install-banner" style="margin-top:12px; border-radius:18px; background:rgba(15, 23, 42, 0.85);">
@@ -4753,40 +4747,6 @@
                             </div>
                         </div>
 
-                        <div class="ayar-kart" style="margin-top:12px; margin-bottom:0; border-color: rgba(248, 113, 113, 0.35);">
-                            <div class="ayar-kart-baslik">
-                                <span style="color:#fca5a5;">🔑 Satıcı Lisansı &amp; Marka Koruma</span>
-                                <button type="button" class="btn-secondary" style="padding:6px 11px; font-size:12px;" onclick="saticiPaneliAc()">🔐 Satıcı Panelini Aç</button>
-                            </div>
-                            <div class="ayar-kart-alt" style="margin-bottom:0;">Lisans bitiş tarihi, destek imzası ve işletme adı kilidi ayarları.</div>
-                            <div id="satici-lisans-panel" class="hidden" style="margin-top:12px; padding-top:12px; border-top:1px dashed var(--border-strong);">
-                                <div class="ayar-grid-2">
-                                    <div class="form-group">
-                                        <label>Lisans Durumu</label>
-                                        <select id="lic-durum">
-                                            <option value="suresiz">✅ Aktif (Süresiz Lisans)</option>
-                                            <option value="sureli">⏳ Süreli / Demo Lisans</option>
-                                        </select>
-                                    </div>
-                                    <div class="form-group">
-                                        <label>Lisans Bitiş Tarihi</label>
-                                        <input type="date" id="lic-bitis">
-                                    </div>
-                                    <div class="form-group">
-                                        <label>Satıcı / Destek İmza &amp; Tel</label>
-                                        <input type="text" id="lic-imza" placeholder="Örn: Destek: 05XX XXX XX XX">
-                                    </div>
-                                    <div class="form-group">
-                                        <label>Yeni Satıcı Master PIN</label>
-                                        <input type="password" id="lic-master-pin" placeholder="Varsayılan: 2026">
-                                    </div>
-                                </div>
-                                <div class="form-group" style="display:flex; align-items:center; gap:8px; margin-bottom:0;">
-                                    <input type="checkbox" id="lic-firma-kilitle">
-                                    <label for="lic-firma-kilitle" style="margin:0; font-size:12px;">Müşterinin İşletme Adını değiştirmesini kilitle</label>
-                                </div>
-                            </div>
-                        </div>
                     </div>
 
                     <div style="margin-top:14px;">
@@ -8145,6 +8105,20 @@ Kanal/URL adresini ve internet bağlantınızı kontrol edin.`);
         }
 
         /* --- ÜST ARAMA & SEKME YÖNETİMİ (TEK MERKEZ 360° ARAMA) --- */
+        /* --- TÜRKÇE BÜYÜK/KÜÇÜK & HARF DUYARSIZ ARAMA YARDIMCISI --- */
+        function trAramaNorm(metin) {
+            return String(metin ?? '')
+                .replace(/İ/g, 'i').replace(/I/g, 'i').replace(/ı/g, 'i')
+                .replace(/Ş/g, 's').replace(/ş/g, 's')
+                .replace(/Ğ/g, 'g').replace(/ğ/g, 'g')
+                .replace(/Ü/g, 'u').replace(/ü/g, 'u')
+                .replace(/Ö/g, 'o').replace(/ö/g, 'o')
+                .replace(/Ç/g, 'c').replace(/ç/g, 'c')
+                .toLowerCase()
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .trim();
+        }
+
         function gaEsc(v) {
             return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         }
@@ -8201,9 +8175,9 @@ Kanal/URL adresini ve internet bağlantınızı kontrol edin.`);
             }
         }
         function globalAramaSonucCiz(ham) {
-            let alan = document.getElementById('global-arama-sonuclar');
+            let alan = document.getElementById('tek-merkez-arama-sonuclar');
             if (!alan) return;
-            let q = String(ham || '').trim().toLocaleLowerCase('tr');
+            let q = trAramaNorm(ham);
             if (!q) {
                 alan.innerHTML = '<div style="text-align:center; padding:18px; color:#94a3b8; font-size:13px;">Aramak için müşteri adı, telefon veya ürün yazın.</div>';
                 return;
@@ -8223,7 +8197,7 @@ Kanal/URL adresini ve internet bağlantınızı kontrol edin.`);
 
             let eslesenMusteriler = Array.from(musteriSet).filter(ad => {
                 let kart = (veritabani.cariKartlar || {})[ad] || {};
-                return ad.toLocaleLowerCase('tr').includes(q) || String(kart.tel || '').replace(/\s+/g, '').includes(q.replace(/\s+/g, ''));
+                return trAramaNorm(ad).includes(q) || String(kart.tel || '').replace(/\s+/g, '').includes(q.replace(/\s+/g, ''));
             }).sort((a, b) => Math.abs(Number((veritabani.borclar || {})[b] || 0)) - Math.abs(Number((veritabani.borclar || {})[a] || 0))).slice(0, 8);
 
             let html = '';
@@ -8297,7 +8271,7 @@ Kanal/URL adresini ve internet bağlantınızı kontrol edin.`);
 
             // Ürün / Stok eşleşmeleri
             let urunAdlari = Array.from(new Set([...Object.keys(veritabani.stoklar || {}), ...Object.keys(veritabani.urunFiyatlari || {})]));
-            let eslesenUrunler = urunAdlari.filter(u => u.toLocaleLowerCase('tr').includes(q)).slice(0, 6);
+            let eslesenUrunler = urunAdlari.filter(u => trAramaNorm(u).includes(q)).slice(0, 6);
             if (eslesenUrunler.length > 0) {
                 html += `<div style="font-size:11.5px; color:#94a3b8; margin:10px 0 6px; font-weight:700;">📦 ÜRÜN &amp; STOK (${eslesenUrunler.length})</div>`;
                 eslesenUrunler.forEach(u => {
@@ -15023,7 +14997,7 @@ Bugün kaç adet teslim edildi?`, String(kalan));
 
         function borclariListele() {
             let div = document.getElementById('borc-detay-listesi');
-            let arama = (document.getElementById('borc-arama').value || "").toLowerCase();
+            let arama = trAramaNorm(document.getElementById('borc-arama').value || "");
             let kisiler = Object.keys(veritabani.borclar || {});
             let tumuSayi = 0, borcluSayi = 0, bitenSayi = 0;
             kisiler.forEach(k => {
@@ -15041,7 +15015,7 @@ Bugün kaç adet teslim edildi?`, String(kalan));
 
             let html = "";
             kisiler.forEach(k => {
-                if (k.toLowerCase().includes(arama)) {
+                if (!arama || trAramaNorm(k).includes(arama)) {
                     let bakiye = Number(veritabani.borclar[k] || 0);
                     if (aktifBorcFiltre === 'borclu' && bakiye <= 0.009) return;
                     if (aktifBorcFiltre === 'biten' && bakiye > 0.009) return;
@@ -15781,7 +15755,7 @@ Bugün kaç adet teslim edildi?`, String(kalan));
                 return;
             }
 
-            let metinFiltre = (document.getElementById('gecmis-filtre-metin')?.value || '').toLowerCase().trim();
+            let metinFiltre = trAramaNorm(document.getElementById('gecmis-filtre-metin')?.value || '');
             let turFiltre = document.getElementById('gecmis-filtre-tur')?.value || '__TUMU__';
             let baslangic = document.getElementById('gecmis-filtre-baslangic')?.value || '';
             let bitis = document.getElementById('gecmis-filtre-bitis')?.value || '';
@@ -15797,7 +15771,7 @@ Bugün kaç adet teslim edildi?`, String(kalan));
                 if (bitis && iso && iso > bitis) return;
 
                 if (metinFiltre) {
-                    let birlesik = `${i.musteri || ''} ${i.tip || ''} ${i.urun || ''} ${i.aciklama || ''} ${i.tarih || ''}`.toLowerCase();
+                    let birlesik = trAramaNorm(`${i.musteri || ''} ${i.tip || ''} ${i.urun || ''} ${i.aciklama || ''} ${i.tarih || ''}`);
                     if (!birlesik.includes(metinFiltre)) return;
                 }
 
@@ -18134,7 +18108,7 @@ Bugün kaç adet teslim edildi?`, String(kalan));
         function evrenselAramaYap(sorgu) {
             let kutu = document.getElementById('global-arama-sonuclar');
             if (!kutu) return;
-            let q = String(sorgu || '').trim().toLowerCase('tr-TR');
+            let q = trAramaNorm(sorgu);
             if (q.length < 2) { kutu.classList.add('hidden'); return; }
 
             let satirlar = [];
@@ -18142,7 +18116,7 @@ Bugün kaç adet teslim edildi?`, String(kalan));
             [...new Set([...Object.keys(veritabani.borclar || {}), ...Object.keys(veritabani.cariKartlar || {})])].forEach(m => {
                 let kart = (veritabani.cariKartlar || {})[m] || {};
                 let tel = String(kart.tel || kart.telefon || '');
-                if (m.toLowerCase('tr-TR').includes(q) || tel.includes(q)) {
+                if (trAramaNorm(m).includes(q) || tel.replace(/\s+/g, '').includes(q.replace(/\s+/g, ''))) {
                     let b = Number((veritabani.borclar || {})[m] || 0);
                     let safeM = m.replace(/'/g, "\\'");
                     satirlar.push(`<div class="global-arama-satir" onmousedown="fisOlustur('${safeM}')"><span>👤 <b>${m}</b> ${tel ? '• ' + tel : ''}</span><span style="color:${b>0?'#fca5a5':'#6ee7b7'}; font-weight:800;">${b.toFixed(0)} ₺ 🧾</span></div>`);
@@ -18150,7 +18124,7 @@ Bugün kaç adet teslim edildi?`, String(kalan));
             });
             // Ürünler
             [...new Set([...Object.keys(veritabani.stoklar || {}), ...Object.keys(veritabani.urunFiyatlari || {})])].forEach(u => {
-                if (u.toLowerCase('tr-TR').includes(q)) {
+                if (trAramaNorm(u).includes(q)) {
                     let stok = Number((veritabani.stoklar || {})[u] || 0);
                     let fiyat = Number((veritabani.urunFiyatlari || {})[u]?.satis || 0);
                     satirlar.push(`<div class="global-arama-satir" onmousedown="openScreen('stok')"><span>📦 <b>${u}</b> (Stok: ${stok})</span><span style="color:#7dd3fc; font-weight:800;">${fiyat.toFixed(0)} ₺</span></div>`);
@@ -18158,7 +18132,7 @@ Bugün kaç adet teslim edildi?`, String(kalan));
             });
             // Faturalar
             (veritabani.faturalar || []).forEach(f => {
-                if (String(f.faturaNo || '').toLowerCase('tr-TR').includes(q) || String(f.musteri || '').toLowerCase('tr-TR').includes(q)) {
+                if (trAramaNorm(f.faturaNo || '').includes(q) || trAramaNorm(f.musteri || '').includes(q)) {
                     satirlar.push(`<div class="global-arama-satir" onmousedown="openScreen('fatura'); faturaOnizlemeAc('${f.id}')"><span>🧾 <b>${f.faturaNo}</b> • ${f.musteri}</span><span style="color:#6ee7b7; font-weight:800;">${Number(f.genelToplam||0).toFixed(0)} ₺</span></div>`);
                 }
             });
@@ -19823,9 +19797,9 @@ Bugün kaç adet teslim edildi?`, String(kalan));
         function defterMusteriListesiDoldur(secilecek) {
             let sel = document.getElementById('defter-musteri-sec');
             if (!sel) return;
-            let arama = (document.getElementById('defter-musteri-ara')?.value || '').trim().toLocaleLowerCase('tr');
+            let arama = trAramaNorm(document.getElementById('defter-musteri-ara')?.value || '');
             let mevcut = secilecek || sel.value;
-            let liste = defterTumMusteriAdlari().filter(ad => !arama || ad.toLocaleLowerCase('tr').includes(arama));
+            let liste = defterTumMusteriAdlari().filter(ad => !arama || trAramaNorm(ad).includes(arama));
             if (liste.length === 0) {
                 sel.innerHTML = '<option value="">Müşteri bulunamadı</option>';
                 return;
@@ -20509,6 +20483,28 @@ Bugün kaç adet teslim edildi?`, String(kalan));
             if (!sonDenetimRaporMetni) return alert('Önce tarama yapın.');
             window.open(`https://wa.me/?text=${encodeURIComponent(sonDenetimRaporMetni)}`, '_blank');
         }
+
+        /* --- ÇİFT TIKLAMA / MÜKERRER KAYIT KİLİDİ (1.8 SN) --- */
+        (function ciftTiklamaKilidiniKur() {
+            const kilitMap = new WeakMap();
+            const korunanDesen = /(satisKaydet|hizliSatisKaydet|satisKarmaOdemeKaydet|tahsilatKaydet|defterYeniSatirKaydet|alisKaydet|faturaKaydet|emanetKaydet|giderKaydet|cekSenetKaydet|kurbanKaydet)\s*\(/i;
+            document.addEventListener('click', (e) => {
+                let btn = e.target && e.target.closest ? e.target.closest('button') : null;
+                if (!btn) return;
+                let oc = btn.getAttribute('onclick') || '';
+                if (!korunanDesen.test(oc)) return;
+                let simdi = Date.now();
+                let son = kilitMap.get(btn) || 0;
+                if (simdi - son < 1800) {
+                    e.stopImmediatePropagation();
+                    e.preventDefault();
+                    return false;
+                }
+                kilitMap.set(btn, simdi);
+                btn.style.opacity = '0.72';
+                setTimeout(() => { btn.style.opacity = ''; }, 900);
+            }, true);
+        })();
     </script>
 </body>
 </html>
