@@ -3331,7 +3331,7 @@
 
         <div class="top-search-box">
             <span style="font-size:12px; color:#64748b;">🔍</span>
-            <input type="text" id="ust-hizli-arama" placeholder="Search..." oninput="ustAramaTetikle(this.value)">
+            <input type="text" id="ust-hizli-arama" placeholder="Müşteri / tel / ürün ara..." oninput="ustAramaTetikle(this.value)" onfocus="if(this.value.trim()) ustAramaTetikle(this.value)" onkeydown="if(event.key==='Escape') globalAramaKapat()">
         </div>
 
         <div style="display:flex; align-items:center; gap:6px;">
@@ -3800,6 +3800,34 @@
     </div>
 
     <!-- ÇÖP KUTUSU & SİLİNENLERİ GERİ GETİRME MODALI -->
+    <!-- OTOMATİK HATA YAKALAYICI / HESAP DENETÇİSİ MODALI -->
+    <div id="hesap-denetcisi-modal" class="belge-modal-overlay hidden" onclick="this.classList.add('hidden')">
+        <div class="belge-modal-icerik" style="max-width:680px; text-align:left; max-height:88vh; overflow-y:auto;" onclick="event.stopPropagation()">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+                <b style="font-size:16px; color:#fde68a;">🩺 Hesap Denetçisi (Hata Yakalayıcı)</b>
+                <button type="button" class="btn-danger" onclick="document.getElementById('hesap-denetcisi-modal').classList.add('hidden')">Kapat ✖</button>
+            </div>
+            <div id="hd-ozet-banner" style="padding:10px 12px; border-radius:10px; font-size:13px; margin-bottom:10px; background:rgba(30,41,59,0.8); border:1px solid rgba(148,163,184,0.3);"></div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+                <button type="button" class="btn-green" style="margin-top:0; flex:1; min-width:130px;" onclick="hesapDenetcisiTara()">🔄 Yeniden Tara</button>
+                <button type="button" class="btn-secondary" style="flex:1; min-width:155px; border-color:#fbbf24; color:#fde68a;" onclick="hesapDenetcisiBorclariEsitle()">🔧 Borçları Eşitle</button>
+                <button type="button" class="btn-secondary" style="flex:0.8; min-width:120px; background:#065f46; border-color:#10b981; color:#fff;" onclick="hesapDenetcisiRaporKopyala()">📲 Rapor WA</button>
+            </div>
+            <div id="hd-sonuclar-alani"></div>
+        </div>
+    </div>
+
+    <!-- TEK MERKEZ GLOBAL ARAMA PENCERESİ -->
+    <div id="global-arama-modal" class="belge-modal-overlay hidden" style="align-items:flex-start; padding-top:64px;" onclick="globalAramaKapat()">
+        <div class="belge-modal-icerik" style="max-width:680px; width:94%; text-align:left; max-height:80vh; overflow-y:auto; padding:14px;" onclick="event.stopPropagation()">
+            <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px;">
+                <input type="text" id="global-arama-ic-inp" placeholder="Müşteri adı, telefon veya ürün yazın..." oninput="globalAramaSenkron(this.value)" onkeydown="if(event.key==='Escape') globalAramaKapat()" style="flex:1; font-size:14px; padding:10px 12px;">
+                <button type="button" class="btn-danger" style="white-space:nowrap;" onclick="globalAramaKapat()">Kapat ✖</button>
+            </div>
+            <div id="global-arama-sonuclar"></div>
+        </div>
+    </div>
+
     <div id="cop-kutusu-modal" class="belge-modal-overlay hidden" onclick="this.classList.add('hidden')">
         <div class="belge-modal-icerik" style="max-width:600px; text-align:left;" onclick="event.stopPropagation()">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
@@ -4294,6 +4322,11 @@
                             <div class="menu-icon-pill" style="background:rgba(245,158,11,0.16); border-color:rgba(251,191,36,0.45);">📝</div>
                             <div class="menu-title">Müşteri Defteri (Düzenle)</div>
                             <div class="menu-desc">Tarih, yem, adet, fiyat, ödenen &amp; kalan yan yana</div>
+                        </div>
+                        <div class="menu-card" data-modul="denetci" onclick="hesapDenetcisiAc()" style="border-radius:14px; border-color: rgba(248, 113, 113, 0.45);">
+                            <div class="menu-icon-pill" style="background:rgba(245,158,11,0.16); border-color:rgba(251,191,36,0.45);">🩺</div>
+                            <div class="menu-title">Hesap Denetçisi</div>
+                            <div class="menu-desc">Çift kayıt, 0₺ fiş, borç farkı &amp; eksi stok</div>
                         </div>
                         <div class="menu-card" data-modul="musteriler" onclick="openScreen('musteriler')" style="border-radius:14px;">
                             <div class="menu-icon-pill" style="background:var(--accent-tint); border-color:var(--accent-border);">📍</div>
@@ -8111,16 +8144,176 @@ Kanal/URL adresini ve internet bağlantınızı kontrol edin.`);
             document.getElementById('tarla-arazi-sonuc').innerText = `GPS Hesaplanan: ${donum} Dönüm (${Math.round(m2).toLocaleString('tr-TR')} m²)`;
         }
 
-        /* --- ÜST ARAMA & SEKME YÖNETİMİ --- */
+        /* --- ÜST ARAMA & SEKME YÖNETİMİ (TEK MERKEZ 360° ARAMA) --- */
+        function gaEsc(v) {
+            return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+        function gaPara(n) {
+            return Number(n || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+        }
+        function gaTarih(t) {
+            let s = String(t || '').trim();
+            if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(8, 10) + '.' + s.slice(5, 7) + '.' + s.slice(0, 4);
+            return s.slice(0, 10) || '-';
+        }
+        function globalAramaKapat() {
+            document.getElementById('global-arama-modal')?.classList.add('hidden');
+        }
+        function globalAramaSenkron(deger) {
+            let ust = document.getElementById('ust-hizli-arama');
+            if (ust && ust.value !== deger) ust.value = deger;
+            globalAramaSonucCiz(deger);
+        }
         function ustAramaTetikle(deger) {
             let q = String(deger || '').trim();
-            if (!q) return;
-            openScreen('borc');
-            let borcInput = document.getElementById('borc-arama');
-            if (borcInput) {
-                borcInput.value = q;
-                borclariListele();
+            let modal = document.getElementById('global-arama-modal');
+            if (!q) {
+                if (modal) modal.classList.add('hidden');
+                return;
             }
+            let ic = document.getElementById('global-arama-ic-inp');
+            if (ic && ic.value !== deger) ic.value = deger;
+            if (modal) modal.classList.remove('hidden');
+            globalAramaSonucCiz(q);
+        }
+        function gaMusteriyeGit(hedef, musteri) {
+            globalAramaKapat();
+            let safeM = String(musteri || '').trim();
+            if (hedef === 'defter') {
+                openScreen('defter');
+                setTimeout(() => { if (typeof defterEkraniniAc === 'function') defterEkraniniAc(safeM); }, 60);
+            } else if (hedef === 'borc') {
+                openScreen('borc');
+                let inp = document.getElementById('borc-arama');
+                if (inp) { inp.value = safeM; if (typeof borclariListele === 'function') borclariListele(); }
+            } else if (hedef === 'tahsilat') {
+                openScreen('tahsilat');
+                setTimeout(() => {
+                    let inp = document.getElementById('t-musteri');
+                    if (inp) { inp.value = safeM; inp.dispatchEvent(new Event('input')); }
+                }, 60);
+            } else if (hedef === 'hizli-satis') {
+                openScreen('hizli-satis');
+                setTimeout(() => {
+                    let inp = document.getElementById('hs-musteri');
+                    if (inp) { inp.value = safeM; inp.dispatchEvent(new Event('input')); }
+                }, 60);
+            }
+        }
+        function globalAramaSonucCiz(ham) {
+            let alan = document.getElementById('global-arama-sonuclar');
+            if (!alan) return;
+            let q = String(ham || '').trim().toLocaleLowerCase('tr');
+            if (!q) {
+                alan.innerHTML = '<div style="text-align:center; padding:18px; color:#94a3b8; font-size:13px;">Aramak için müşteri adı, telefon veya ürün yazın.</div>';
+                return;
+            }
+            const borcArt = ['Satış', 'Tarla Biçimi', 'Ödeme Yapıldı', 'Devir Bakiyesi'];
+            const borcAz = ['Tahsilat', 'Satış (Peşinat)', 'Silaj Alımı', 'İade / İskonto'];
+            const islemler = Array.isArray(veritabani.islemler) ? veritabani.islemler : [];
+            const emanetler = Array.isArray(veritabani.emanetler) ? veritabani.emanetler : [];
+            const kurbanlar = Array.isArray(veritabani.kurbanlar) ? veritabani.kurbanlar : [];
+            const cekler = Array.isArray(veritabani.cekSenetler) ? veritabani.cekSenetler : [];
+
+            // Tüm benzersiz müşterileri topla
+            let musteriSet = new Set();
+            Object.keys(veritabani.borclar || {}).forEach(k => { if (k && k !== 'Depo' && k !== 'Özlem Yem') musteriSet.add(k); });
+            Object.keys(veritabani.cariKartlar || {}).forEach(k => { if (k && k !== 'Depo' && k !== 'Özlem Yem') musteriSet.add(k); });
+            islemler.forEach(i => { if (i && i.musteri && i.musteri !== '-' && i.musteri !== 'Depo' && i.musteri !== 'Özlem Yem') musteriSet.add(String(i.musteri).trim()); });
+
+            let eslesenMusteriler = Array.from(musteriSet).filter(ad => {
+                let kart = (veritabani.cariKartlar || {})[ad] || {};
+                return ad.toLocaleLowerCase('tr').includes(q) || String(kart.tel || '').replace(/\s+/g, '').includes(q.replace(/\s+/g, ''));
+            }).sort((a, b) => Math.abs(Number((veritabani.borclar || {})[b] || 0)) - Math.abs(Number((veritabani.borclar || {})[a] || 0))).slice(0, 8);
+
+            let html = '';
+
+            if (eslesenMusteriler.length > 0) {
+                html += `<div style="font-size:11.5px; color:#94a3b8; margin-bottom:6px; font-weight:700;">👤 MÜŞTERİLER (${eslesenMusteriler.length})</div>`;
+                eslesenMusteriler.forEach(ad => {
+                    let kart = (veritabani.cariKartlar || {})[ad] || {};
+                    let tel = String(kart.tel || '').trim();
+                    let borc = Number((veritabani.borclar || {})[ad] || 0);
+                    let borcRenk = borc > 0.01 ? '#fca5a5' : (borc < -0.01 ? '#7dd3fc' : '#6ee7b7');
+                    let borcEtiket = borc > 0.01 ? `Borç: ${gaPara(borc)}` : (borc < -0.01 ? `Alacaklı: ${gaPara(Math.abs(borc))}` : 'Borç Yok (0,00 ₺)');
+
+                    // Son satış ve son ödeme
+                    let mIslemler = islemler.filter(i => i && String(i.musteri || '').trim() === ad)
+                        .sort((a, b) => String(b.tarih || '').localeCompare(String(a.tarih || '')));
+                    let sonSatis = mIslemler.find(i => borcArt.includes(i.tip));
+                    let sonOdeme = mIslemler.find(i => borcAz.includes(i.tip));
+
+                    // Açık emanet
+                    let mEmanet = emanetler.filter(e => e && String(e.musteri || '').trim().toLocaleLowerCase('tr') === ad.toLocaleLowerCase('tr') && Number(e.kalanAdet ?? e.adet ?? 0) > 0);
+                    let emAdet = mEmanet.reduce((t, e) => t + Number(e.kalanAdet ?? e.adet ?? 0), 0);
+
+                    // Kurbanlık hissesi
+                    let mKurban = kurbanlar.filter(k => {
+                        if (!k) return false;
+                        if (String(k.musteri || '').toLocaleLowerCase('tr').includes(ad.toLocaleLowerCase('tr'))) return true;
+                        if (Array.isArray(k.hissedarlar)) return k.hissedarlar.some(h => String(h && (h.ad || h.isim || h)).toLocaleLowerCase('tr').includes(ad.toLocaleLowerCase('tr')));
+                        return false;
+                    });
+
+                    // Çek / senet
+                    let mCek = cekler.filter(c => c && c.durum !== 'Tahsil Edildi' && c.durum !== 'Ödendi' && String(c.cari || c.musteri || '').trim().toLocaleLowerCase('tr') === ad.toLocaleLowerCase('tr'));
+                    let cekToplam = mCek.reduce((t, c) => t + Number(c.tutar || 0), 0);
+
+                    let safeAd = ad.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                    let waTel = tel.replace(/\D/g, '');
+                    if (waTel.startsWith('0')) waTel = '9' + waTel; else if (waTel.length === 10) waTel = '90' + waTel;
+
+                    html += `<div style="background:rgba(15,23,42,0.88); border:1px solid rgba(148,163,184,0.28); border-radius:12px; padding:11px 12px; margin-bottom:10px;">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
+                            <div>
+                                <b style="font-size:15px; color:#f8fafc;">${gaEsc(ad)}</b>
+                                ${tel ? `<span style="font-size:12px; color:#94a3b8; margin-left:6px;">${gaEsc(tel)}</span>` : ''}
+                            </div>
+                            <span style="font-size:13.5px; font-weight:800; color:${borcRenk};">${borcEtiket}</span>
+                        </div>
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap:6px; margin-top:8px; font-size:12px; color:#cbd5e1;">
+                            <div style="background:rgba(30,41,59,0.65); padding:6px 8px; border-radius:8px;">
+                                <span style="color:#94a3b8;">🛒 Son Satış:</span><br>
+                                ${sonSatis ? `<b>${gaPara(sonSatis.tutar)}</b> <small>(${gaTarih(sonSatis.tarih)})</small><br><small style="color:#94a3b8;">${gaEsc(String(sonSatis.urun || sonSatis.detay || '').slice(0, 42))}</small>` : '<span style="color:#64748b;">Kayıt yok</span>'}
+                            </div>
+                            <div style="background:rgba(30,41,59,0.65); padding:6px 8px; border-radius:8px;">
+                                <span style="color:#94a3b8;">💵 Son Ödeme:</span><br>
+                                ${sonOdeme ? `<b style="color:#6ee7b7;">${gaPara(sonOdeme.tutar)}</b> <small>(${gaTarih(sonOdeme.tarih)})</small>` : '<span style="color:#64748b;">Kayıt yok</span>'}
+                            </div>
+                            ${emAdet > 0 ? `<div style="background:rgba(245,158,11,0.12); padding:6px 8px; border-radius:8px; border:1px solid rgba(251,191,36,0.3);"><span style="color:#fde68a;">📦 Açık Emanet:</span><br><b>${emAdet} adet</b> (${mEmanet.length} kayıt)</div>` : ''}
+                            ${mKurban.length > 0 ? `<div style="background:rgba(239,68,68,0.12); padding:6px 8px; border-radius:8px; border:1px solid rgba(248,113,113,0.3);"><span style="color:#fca5a5;">🐄 Kurbanlık:</span><br><b>${mKurban.length} kayıt</b> (${mKurban.map(k => '#' + (k.kesim || k.kupe || '-')).slice(0, 4).join(', ')})</div>` : ''}
+                            ${mCek.length > 0 ? `<div style="background:rgba(56,189,248,0.12); padding:6px 8px; border-radius:8px; border:1px solid rgba(56,189,248,0.3);"><span style="color:#7dd3fc;">🧾 Çek / Senet:</span><br><b>${mCek.length} adet • ${gaPara(cekToplam)}</b></div>` : ''}
+                        </div>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:9px;">
+                            <button type="button" class="btn-secondary" style="padding:6px 10px; font-size:11.5px; border-color:#fbbf24; color:#fde68a;" onclick="gaMusteriyeGit('defter','${safeAd}')">📝 Defter</button>
+                            <button type="button" class="btn-secondary" style="padding:6px 10px; font-size:11.5px; border-color:#10b981; color:#6ee7b7;" onclick="gaMusteriyeGit('tahsilat','${safeAd}')">💰 Tahsilat</button>
+                            <button type="button" class="btn-secondary" style="padding:6px 10px; font-size:11.5px;" onclick="gaMusteriyeGit('hizli-satis','${safeAd}')">⚡ Satış</button>
+                            <button type="button" class="btn-secondary" style="padding:6px 10px; font-size:11.5px;" onclick="gaMusteriyeGit('borc','${safeAd}')">📒 Cari</button>
+                            ${waTel.length >= 10 ? `<a href="tel:${waTel}" class="btn-secondary" style="padding:6px 10px; font-size:11.5px; text-decoration:none;">📞 Ara</a>` : ''}
+                        </div>
+                    </div>`;
+                });
+            }
+
+            // Ürün / Stok eşleşmeleri
+            let urunAdlari = Array.from(new Set([...Object.keys(veritabani.stoklar || {}), ...Object.keys(veritabani.urunFiyatlari || {})]));
+            let eslesenUrunler = urunAdlari.filter(u => u.toLocaleLowerCase('tr').includes(q)).slice(0, 6);
+            if (eslesenUrunler.length > 0) {
+                html += `<div style="font-size:11.5px; color:#94a3b8; margin:10px 0 6px; font-weight:700;">📦 ÜRÜN &amp; STOK (${eslesenUrunler.length})</div>`;
+                eslesenUrunler.forEach(u => {
+                    let stok = Number((veritabani.stoklar || {})[u] || 0);
+                    let f = (veritabani.urunFiyatlari || {})[u] || {};
+                    html += `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; margin-bottom:5px; border-radius:9px; background:rgba(30,41,59,0.75); border:1px solid rgba(148,163,184,0.2);">
+                        <div style="font-size:12.5px;"><b>${gaEsc(u)}</b><br><small style="color:#94a3b8;">Stok: <b style="color:${stok <= 0 ? '#fca5a5' : '#6ee7b7'};">${stok}</b> • Alış: ${gaPara(f.alis || 0)} • Satış: <b>${gaPara(f.satis || 0)}</b></small></div>
+                        <button type="button" class="btn-secondary" style="padding:5px 10px; font-size:11.5px;" onclick="globalAramaKapat(); openScreen('stok');">Stok</button>
+                    </div>`;
+                });
+            }
+
+            if (!html) {
+                html = `<div style="text-align:center; padding:22px; color:#94a3b8; font-size:13px;"><b>"${gaEsc(ham)}"</b> için müşteri, telefon veya ürün bulunamadı.</div>`;
+            }
+            alan.innerHTML = html;
         }
 
         function ustSekmeAktifGuncelle(screenName) {
@@ -20077,6 +20270,244 @@ Bugün kaç adet teslim edildi?`, String(kalan));
                     try { navigator.vibrate([150, 80, 150]); } catch (_) {}
                 }
             });
+        }
+
+        /* --- HESAP DENETÇİSİ (OTOMATİK HATA YAKALAYICI) --- */
+        let sonDenetimRaporMetni = '';
+
+        function hdEsc(v) {
+            return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function hdPara(n) {
+            return Number(n || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+        }
+
+        function hdGun(t) {
+            let s = String(t || '').trim();
+            if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+            let m = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})/);
+            if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+            return s.slice(0, 10);
+        }
+
+        function hesapDenetcisiAc() {
+            let modal = document.getElementById('hesap-denetcisi-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            hesapDenetcisiTara();
+        }
+
+        function hesapDenetcisiTara() {
+            const banner = document.getElementById('hd-ozet-banner');
+            const alan = document.getElementById('hd-sonuclar-alani');
+            if (!banner || !alan) return;
+
+            const islemler = Array.isArray(veritabani.islemler) ? veritabani.islemler : [];
+            const borcArttiran = ['Satış', 'Tarla Biçimi', 'Ödeme Yapıldı', 'Devir Bakiyesi'];
+            const borcAzaltan = ['Tahsilat', 'Satış (Peşinat)', 'Silaj Alımı', 'İade / İskonto'];
+
+            // 1. Çift girilmiş (mükerrer) kayıtlar
+            let gorulen = {};
+            let mukerrerler = [];
+            islemler.forEach((i, idx) => {
+                if (!i) return;
+                let tutar = Number(i.tutar || 0);
+                let musteri = String(i.musteri || '').trim();
+                if (!musteri || musteri === '-' || tutar <= 0) return;
+                let key = `${musteri.toLocaleLowerCase('tr')}|${hdGun(i.tarih)}|${i.tip || ''}|${tutar.toFixed(2)}`;
+                if (gorulen[key] !== undefined) {
+                    mukerrerler.push({ idx, ilkIdx: gorulen[key], islem: i });
+                } else {
+                    gorulen[key] = idx;
+                }
+            });
+
+            // 2. Tutarı 0 veya negatif kayıtlar
+            let sifirlar = [];
+            islemler.forEach((i, idx) => {
+                if (!i) return;
+                if ((borcArttiran.includes(i.tip) || borcAzaltan.includes(i.tip)) && Number(i.tutar || 0) <= 0) {
+                    sifirlar.push({ idx, islem: i });
+                }
+            });
+
+            // 3. Borç ↔ İşlem uyuşmazlıkları
+            let hesaplanan = {};
+            Object.keys(veritabani.borclar || {}).forEach(k => {
+                if (k && k !== 'Depo' && k !== 'Özlem Yem') hesaplanan[k] = 0;
+            });
+            islemler.forEach(i => {
+                if (!i) return;
+                let m = String(i.musteri || '').trim();
+                if (!m || m === '-' || m === 'Depo' || m === 'Özlem Yem') return;
+                if (hesaplanan[m] === undefined) hesaplanan[m] = 0;
+                let t = Number(i.tutar || 0);
+                if (borcArttiran.includes(i.tip)) hesaplanan[m] += t;
+                else if (borcAzaltan.includes(i.tip)) hesaplanan[m] -= t;
+            });
+            let borcFarklari = [];
+            let tumMusteriler = new Set([...Object.keys(veritabani.borclar || {}), ...Object.keys(hesaplanan)]);
+            tumMusteriler.forEach(m => {
+                if (!m || m === 'Depo' || m === 'Özlem Yem') return;
+                let kayitli = Number((veritabani.borclar || {})[m] || 0);
+                let gercek = Number(hesaplanan[m] || 0);
+                if (Math.abs(kayitli - gercek) > 0.05) {
+                    borcFarklari.push({ musteri: m, kayitli, gercek, fark: kayitli - gercek });
+                }
+            });
+
+            // 4. Eksiye düşen stoklar
+            let eksiStoklar = Object.entries(veritabani.stoklar || {})
+                .filter(([, adet]) => Number(adet) < 0)
+                .map(([urun, adet]) => ({ urun, adet: Number(adet) }));
+
+            // 5. Telefonu eksik yüksek borçlular (>= 5000 TL)
+            let telsizBorclular = Object.entries(veritabani.borclar || {})
+                .filter(([ad, b]) => {
+                    if (Number(b) < 5000) return false;
+                    let kart = (veritabani.cariKartlar || {})[ad] || {};
+                    return !String(kart.tel || '').trim();
+                })
+                .sort((a, b) => Number(b[1]) - Number(a[1]))
+                .map(([ad, b]) => ({ musteri: ad, borc: Number(b) }));
+
+            let toplamSorun = mukerrerler.length + sifirlar.length + borcFarklari.length + eksiStoklar.length;
+
+            if (toplamSorun === 0 && telsizBorclular.length === 0) {
+                banner.style.background = 'rgba(16,185,129,0.16)';
+                banner.style.borderColor = '#10b981';
+                banner.innerHTML = '✅ <b>Tüm hesaplar tertemiz!</b> Çift kayıt, 0₺ fiş, borç uyuşmazlığı veya eksi stok bulunmadı.';
+            } else {
+                banner.style.background = toplamSorun > 0 ? 'rgba(245,158,11,0.15)' : 'rgba(56,189,248,0.12)';
+                banner.style.borderColor = toplamSorun > 0 ? '#fbbf24' : '#38bdf8';
+                banner.innerHTML = `🩺 Tarama tamamlandı (${islemler.length} işlem incelendi): <b>${mukerrerler.length}</b> çift kayıt • <b>${sifirlar.length}</b> 0₺ fiş • <b>${borcFarklari.length}</b> borç farkı • <b>${eksiStoklar.length}</b> eksi stok • <b>${telsizBorclular.length}</b> telsiz yüksek borçlu.`;
+            }
+
+            let html = '';
+            let rapor = [`*HESAP DENETÇİSİ RAPORU* (${new Date().toLocaleDateString('tr-TR')})`, `İncelenen işlem: ${islemler.length}`];
+
+            // Section 1: Mükerrer
+            if (mukerrerler.length > 0) {
+                rapor.push(`\n⚠️ Çift Kayıt (${mukerrerler.length}):`);
+                html += `<div style="margin-bottom:12px;"><b style="color:#fca5a5;">⚠️ Olası Çift Girilmiş Kayıtlar (${mukerrerler.length})</b>`;
+                mukerrerler.forEach(x => {
+                    let ad = hdEsc(x.islem.musteri || '-');
+                    let safeM = String(x.islem.musteri || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                    let ozet = `${hdGun(x.islem.tarih)} • ${x.islem.tip} • ${hdPara(x.islem.tutar)}`;
+                    rapor.push(`- ${x.islem.musteri}: ${ozet}`);
+                    html += `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px; margin-top:5px; border-radius:8px; background:rgba(239,68,68,0.12); border:1px solid rgba(248,113,113,0.35);">
+                        <div style="font-size:12px;"><b>${ad}</b><br><span style="color:#cbd5e1;">${hdEsc(ozet)}</span></div>
+                        <div style="display:flex; gap:5px; flex-wrap:nowrap;">
+                            <button type="button" class="btn-secondary" style="padding:5px 8px; font-size:11px;" onclick="hesapDenetcisiDeftereGit('${safeM}')">👁️</button>
+                            <button type="button" class="btn-danger" style="padding:5px 8px; font-size:11px;" onclick="hesapDenetcisiSatirSil(${x.idx})">🗑️</button>
+                        </div>
+                    </div>`;
+                });
+                html += `</div>`;
+            }
+
+            // Section 2: 0 TL
+            if (sifirlar.length > 0) {
+                rapor.push(`\n🚫 0₺ / Geçersiz Kayıt (${sifirlar.length}):`);
+                html += `<div style="margin-bottom:12px;"><b style="color:#fde68a;">🚫 Tutarı 0 ₺ veya Geçersiz Kayıtlar (${sifirlar.length})</b>`;
+                sifirlar.forEach(x => {
+                    let ad = hdEsc(x.islem.musteri || '-');
+                    let safeM = String(x.islem.musteri || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                    let ozet = `${hdGun(x.islem.tarih)} • ${x.islem.tip} • ${x.islem.urun || x.islem.detay || ''}`;
+                    rapor.push(`- ${x.islem.musteri || '-'}: ${ozet}`);
+                    html += `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px; margin-top:5px; border-radius:8px; background:rgba(245,158,11,0.12); border:1px solid rgba(251,191,36,0.35);">
+                        <div style="font-size:12px;"><b>${ad}</b><br><span style="color:#cbd5e1;">${hdEsc(ozet)}</span></div>
+                        <div style="display:flex; gap:5px;">
+                            ${x.islem.musteri ? `<button type="button" class="btn-secondary" style="padding:5px 8px; font-size:11px;" onclick="hesapDenetcisiDeftereGit('${safeM}')">👁️</button>` : ''}
+                            <button type="button" class="btn-danger" style="padding:5px 8px; font-size:11px;" onclick="hesapDenetcisiSatirSil(${x.idx})">🗑️</button>
+                        </div>
+                    </div>`;
+                });
+                html += `</div>`;
+            }
+
+            // Section 3: Borç farkları
+            if (borcFarklari.length > 0) {
+                rapor.push(`\n⚖️ Borç Uyuşmazlığı (${borcFarklari.length}):`);
+                html += `<div style="margin-bottom:12px;"><b style="color:#7dd3fc;">⚖️ Kayıtlı Borç ↔ İşlem Toplamı Farkı (${borcFarklari.length})</b>
+                    <div style="font-size:11px; color:#94a3b8; margin:3px 0 5px;">Üstteki "🔧 Borçları Eşitle" butonuyla tek tıkta gerçek işlem geçmişine göre düzeltebilirsiniz.</div>`;
+                borcFarklari.forEach(x => {
+                    let safeM = x.musteri.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                    rapor.push(`- ${x.musteri}: Kayıtlı ${hdPara(x.kayitli)} / Gerçek ${hdPara(x.gercek)}`);
+                    html += `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px; margin-top:5px; border-radius:8px; background:rgba(14,165,233,0.12); border:1px solid rgba(56,189,248,0.35);">
+                        <div style="font-size:12px;"><b>${hdEsc(x.musteri)}</b><br><span style="color:#cbd5e1;">Kayıtlı: ${hdPara(x.kayitli)} • İşlem Toplamı: <b>${hdPara(x.gercek)}</b></span></div>
+                        <button type="button" class="btn-secondary" style="padding:5px 8px; font-size:11px;" onclick="hesapDenetcisiDeftereGit('${safeM}')">Defter</button>
+                    </div>`;
+                });
+                html += `</div>`;
+            }
+
+            // Section 4: Eksi stoklar
+            if (eksiStoklar.length > 0) {
+                rapor.push(`\n📦 Eksi Stok (${eksiStoklar.length}):`);
+                html += `<div style="margin-bottom:12px;"><b style="color:#fca5a5;">📦 Eksiye Düşen Stoklar (${eksiStoklar.length})</b>`;
+                eksiStoklar.forEach(x => {
+                    rapor.push(`- ${x.urun}: ${x.adet}`);
+                    html += `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px; margin-top:5px; border-radius:8px; background:rgba(239,68,68,0.1); border:1px solid rgba(248,113,113,0.3);">
+                        <span style="font-size:12px;"><b>${hdEsc(x.urun)}</b> — Stok: <b style="color:#fca5a5;">${x.adet}</b></span>
+                        <button type="button" class="btn-secondary" style="padding:5px 8px; font-size:11px;" onclick="document.getElementById('hesap-denetcisi-modal').classList.add('hidden'); openScreen('stok');">Stok Aç</button>
+                    </div>`;
+                });
+                html += `</div>`;
+            }
+
+            // Section 5: Telefonu eksik yüksek borçlular
+            if (telsizBorclular.length > 0) {
+                html += `<div style="margin-bottom:8px;"><b style="color:#cbd5e1;">📞 Telefonu Eksik Yüksek Borçlular (5.000 ₺+, ${telsizBorclular.length})</b>`;
+                telsizBorclular.slice(0, 12).forEach(x => {
+                    html += `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 8px; margin-top:4px; border-radius:8px; background:rgba(30,41,59,0.7);">
+                        <span style="font-size:12px;"><b>${hdEsc(x.musteri)}</b> — ${hdPara(x.borc)}</span>
+                        <button type="button" class="btn-secondary" style="padding:4px 8px; font-size:11px;" onclick="document.getElementById('hesap-denetcisi-modal').classList.add('hidden'); openScreen('musteriler');">Ekle</button>
+                    </div>`;
+                });
+                html += `</div>`;
+            }
+
+            if (!html) {
+                html = '<div style="text-align:center; padding:18px; color:#6ee7b7; font-size:13.5px;">Hiçbir hata veya tutarsızlık tespit edilmedi.</div>';
+            }
+            alan.innerHTML = html;
+            sonDenetimRaporMetni = rapor.join('\n');
+        }
+
+        function hesapDenetcisiSatirSil(idx) {
+            let islem = (veritabani.islemler || [])[idx];
+            if (!islem) return;
+            if (!confirm(`"${islem.musteri || '-'} — ${islem.tip} (${hdPara(islem.tutar)})" kaydını silmek istiyor musunuz?\n\n(Silinen kayıt Çöp Kutusu'na taşınır, geri getirilebilir.)`)) return;
+            if (typeof copKutusunaAt === 'function') {
+                copKutusunaAt('İşlem', `${islem.musteri || '-'} — ${islem.tip}`, islem.urun || islem.detay || '', islem.tutar, islem);
+            }
+            veritabani.islemler.splice(idx, 1);
+            borclariIslemlerdenYenidenHesapla();
+            verileriKaydet();
+            hesapDenetcisiTara();
+        }
+
+        function hesapDenetcisiBorclariEsitle() {
+            if (!confirm('Tüm müşteri borç bakiyeleri gerçek işlem geçmişinden yeniden hesaplanıp eşitlensin mi?')) return;
+            borclariIslemlerdenYenidenHesapla();
+            verileriKaydet();
+            hesapDenetcisiTara();
+            alert('✅ Tüm müşteri borçları işlem geçmişiyle eşitlendi!');
+        }
+
+        function hesapDenetcisiDeftereGit(musteri) {
+            document.getElementById('hesap-denetcisi-modal')?.classList.add('hidden');
+            openScreen('defter');
+            setTimeout(() => {
+                if (typeof defterEkraniniAc === 'function') defterEkraniniAc(musteri);
+            }, 60);
+        }
+
+        function hesapDenetcisiRaporKopyala() {
+            if (!sonDenetimRaporMetni) return alert('Önce tarama yapın.');
+            window.open(`https://wa.me/?text=${encodeURIComponent(sonDenetimRaporMetni)}`, '_blank');
         }
     </script>
 </body>
