@@ -9576,6 +9576,7 @@ Kanal/URL adresini ve internet bağlantınızı kontrol edin.`);
                         ekranlariYenile();
                         havaDurumunuGuncelle();
                         b2bKatalogSenkronizeEt();
+                        if (typeof yeniSiparisNativeBildirimKontrol === 'function') yeniSiparisNativeBildirimKontrol();
                     }, () => {
                         bulutBagliMi = false;
                         bulutDurumuGuncelle();
@@ -12317,6 +12318,7 @@ Kanal/URL adresini ve internet bağlantınızı kontrol edin.`);
                     musteriListesiniGuncelle();
                     ekranlariYenile();
                     havaDurumunuGuncelle();
+                    if (typeof yeniSiparisNativeBildirimKontrol === 'function') yeniSiparisNativeBildirimKontrol();
                 }, () => {
                     bulutBagliMi = false;
                     bulutDurumuGuncelle();
@@ -19277,6 +19279,8 @@ Bugün kaç adet teslim edildi?`, String(kalan));
                 alert(`📲 Test bildirimi "${sonuc.kanal}" adresine gönderildi! Telefonunuzdaki ntfy uygulamasını kontrol edin.`);
             } else if (sonuc.blockedByPolicy) {
                 alert(`⚠️ Bildirim ntfy.sh tarafından engellendi (${sonuc.error}).\n\nSebep: ntfy.sh, GitHub Pages gibi başka web sitelerinden doğrudan tarayıcı gönderimini (403/CORS) engeller.\n\nÇözüm: Ücretsiz Cloudflare Worker proxy URL'sini Ayarlar → Banka & Bağlantılar bölümüne girin.`);
+            } else if (sonuc.status === 429) {
+                alert(`ℹ️ Uygulama bildirimi (yukarıdaki) başarıyla geldi!\n\nntfy.sh çok sık test yapıldığı için geçici limite ulaştı (HTTP 429). Bir süre sonra kendiliğinden açılır; yeni siparişler de yukarıdaki kendi uygulama bildirimiyle gelecektir.`);
             } else {
                 alert(`⚠️ Bildirim gönderilemedi (${sonuc.error}). Kanal/URL adresini ve internet bağlantınızı kontrol edin.`);
             }
@@ -19906,6 +19910,60 @@ Bugün kaç adet teslim edildi?`, String(kalan));
             let toplamBorc = Number((veritabani.borclar || {})[musteri] || yuruyen);
             ozet += `\n*Güncel Kalan Borç:* ${defterPara(toplamBorc)}`;
             window.open(`https://wa.me/?text=${encodeURIComponent(ozet)}`, '_blank');
+        }
+
+        /* --- UYGULAMA İÇİ (NATIVE PWA) CANLI SİPARİŞ & DEKONT BİLDİRİMİ --- */
+        let bilinenBekleyenIdler = new Set();
+        let bekleyenIlkYuklemeYapildi = false;
+
+        function yeniSiparisNativeBildirimKontrol() {
+            let liste = (typeof veritabani !== 'undefined' && Array.isArray(veritabani.bekleyenler))
+                ? veritabani.bekleyenler
+                : [];
+            if (!bekleyenIlkYuklemeYapildi) {
+                liste.forEach(b => { if (b && b.id) bilinenBekleyenIdler.add(String(b.id)); });
+                bekleyenIlkYuklemeYapildi = true;
+                return;
+            }
+            let yeniler = [];
+            liste.forEach(b => {
+                if (b && b.id) {
+                    let bid = String(b.id);
+                    if (!bilinenBekleyenIdler.has(bid)) {
+                        bilinenBekleyenIdler.add(bid);
+                        yeniler.push(b);
+                    }
+                }
+            });
+            if (yeniler.length === 0) return;
+
+            yeniler.forEach(b => {
+                let odemeMi = Boolean(b.portalOdemeBildirimi || b.tip === 'Tahsilat');
+                let baslik = odemeMi ? '💸 Yeni Ödeme / Dekont Bildirimi!' : '🛒 Yeni Sipariş Geldi!';
+                let tutar = Number(b.genelToplam || b.tutar || 0);
+                let tutarYazi = tutar.toLocaleString('tr-TR', { minimumFractionDigits: 2 }) + ' ₺';
+                let urunOzet = Array.isArray(b.sepet) && b.sepet.length > 0
+                    ? ' • ' + b.sepet.map(u => `${u.urun} (${u.adet})`).join(', ')
+                    : '';
+                let govde = `${b.musteri || 'Müşteri'} — ${tutarYazi}${urunOzet}`;
+
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    try {
+                        let bildirim = new Notification(baslik, {
+                            body: govde,
+                            tag: 'demirkapi-' + String(b.id || Date.now()),
+                            renotify: true
+                        });
+                        bildirim.onclick = () => {
+                            try { window.focus(); } catch (_) {}
+                            if (typeof openScreen === 'function') openScreen('onay');
+                        };
+                    } catch (_) {}
+                }
+                if (navigator.vibrate) {
+                    try { navigator.vibrate([150, 80, 150]); } catch (_) {}
+                }
+            });
         }
     </script>
 </body>
