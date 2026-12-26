@@ -3202,6 +3202,120 @@
             }
         }
 
+
+        /* --- MÜŞTERİ DEFTERİ (YAN YANA DÜZENLEME TABLOSU) --- */
+        .defter-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin: 12px 0;
+        }
+        @media (max-width: 520px) {
+            .defter-kpi-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .defter-kpi-grid .defter-kpi-kart:last-child {
+                grid-column: span 2;
+            }
+        }
+        .defter-kpi-kart {
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-radius: 12px;
+            padding: 10px 12px;
+            text-align: center;
+        }
+        .defter-kpi-etiket {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-bottom: 3px;
+        }
+        .defter-kpi-deger {
+            font-size: 16px;
+            font-weight: 800;
+            color: #f8fafc;
+        }
+        .defter-tablo-sarici {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-radius: 12px;
+            background: rgba(15, 23, 42, 0.6);
+        }
+        .defter-tablo {
+            width: 100%;
+            min-width: 820px;
+            border-collapse: collapse;
+            font-size: 12.5px;
+        }
+        .defter-tablo th {
+            position: sticky;
+            top: 0;
+            background: #0f172a;
+            color: #cbd5e1;
+            font-weight: 700;
+            padding: 10px 7px;
+            text-align: left;
+            border-bottom: 1.5px solid rgba(148, 163, 184, 0.3);
+            white-space: nowrap;
+            font-size: 11.5px;
+        }
+        .defter-tablo td {
+            padding: 6px 5px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+            vertical-align: middle;
+        }
+        .defter-tablo tr.defter-satir-odeme {
+            background: rgba(16, 185, 129, 0.08);
+        }
+        .defter-tablo tr.defter-satir-degisti {
+            background: rgba(245, 158, 11, 0.13) !important;
+        }
+        .defter-inp {
+            width: 100%;
+            background: rgba(30, 41, 59, 0.85);
+            color: #f8fafc;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-radius: 7px;
+            padding: 6px 7px;
+            font-size: 12.5px;
+            box-sizing: border-box;
+        }
+        .defter-inp:focus {
+            outline: none;
+            border-color: #10b981;
+            background: #0f172a;
+        }
+        .defter-inp-sayi {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+        .defter-kalan-rozet {
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            text-align: right;
+            white-space: nowrap;
+            padding: 0 6px;
+        }
+        .defter-islem-btn {
+            padding: 6px 8px;
+            font-size: 12px;
+            border-radius: 7px;
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            cursor: pointer;
+            background: rgba(30, 41, 59, 0.9);
+            color: #f8fafc;
+        }
+        .defter-islem-btn.kaydet {
+            background: rgba(16, 185, 129, 0.22);
+            border-color: #10b981;
+            color: #6ee7b7;
+        }
+        .defter-islem-btn.sil {
+            background: rgba(239, 68, 68, 0.18);
+            border-color: rgba(248, 113, 113, 0.5);
+            color: #fca5a5;
+        }
     </style>
 </head>
 <body>
@@ -3240,6 +3354,7 @@
         <div class="subbar-tabs">
             <button type="button" class="subbar-tab active" id="subtab-menu" onclick="goHome()">🏠 Dashboard</button>
             <button type="button" class="subbar-tab" id="subtab-borc" onclick="openScreen('borc')">📒 Cari Hesap</button>
+            <button type="button" class="subbar-tab" id="subtab-defter" onclick="openScreen('defter')">📝 Müşteri Defteri</button>
             <button type="button" class="subbar-tab" id="subtab-emanet" onclick="openScreen('emanet')">📦 Emanet Teslimat</button>
             <button type="button" class="subbar-tab" id="subtab-hizli" onclick="openScreen('hizli-satis')">⚡ Hızlı Satış</button>
             <button type="button" class="subbar-tab" id="subtab-musteriler" onclick="openScreen('musteriler')">📍 Konumlar &amp; Cariler</button>
@@ -4173,6 +4288,11 @@
                             <div class="menu-icon-pill">🧾</div>
                             <div class="menu-title">İşlem Geçmişi</div>
                             <div class="menu-desc">Tüm hareketler, Excel &amp; makbuzlar</div>
+                        </div>
+                        <div class="menu-card" data-modul="defter" onclick="openScreen('defter')" style="border-radius:14px; border-color: rgba(251, 191, 36, 0.5);">
+                            <div class="menu-icon-pill" style="background:rgba(245,158,11,0.16); border-color:rgba(251,191,36,0.45);">📝</div>
+                            <div class="menu-title">Müşteri Defteri (Düzenle)</div>
+                            <div class="menu-desc">Tarih, yem, adet, fiyat, ödenen &amp; kalan yan yana</div>
                         </div>
                         <div class="menu-card" data-modul="musteriler" onclick="openScreen('musteriler')" style="border-radius:14px;">
                             <div class="menu-icon-pill" style="background:var(--accent-tint); border-color:var(--accent-border);">📍</div>
@@ -6020,6 +6140,114 @@
                 </div>
 
                 <!-- İŞLEM GEÇMİŞİ -->
+                <!-- MÜŞTERİ DEFTERİ (YAN YANA ELLE DÜZENLEME) -->
+                <div id="screen-defter" class="hidden">
+                    <div class="back-btn-row">
+                        <button type="button" class="btn-secondary" onclick="goHome()">← Ana Menü</button>
+                        <h2 style="margin:0; font-size:18px; color:#fde68a;">📝 Müşteri Defteri (Elle Düzenle)</h2>
+                    </div>
+
+                    <div class="card" style="margin-bottom:12px;">
+                        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end;">
+                            <div style="flex:1; min-width:170px;">
+                                <label style="font-size:11.5px; color:#94a3b8;">Müşteri Ara</label>
+                                <input type="text" id="defter-musteri-ara" placeholder="İsim yazıp filtrele..." oninput="defterMusteriListesiDoldur()">
+                            </div>
+                            <div style="flex:1.6; min-width:210px;">
+                                <label style="font-size:11.5px; color:#94a3b8;">Müşteri Seç</label>
+                                <select id="defter-musteri-sec" onchange="defterTabloyuCiz()"></select>
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+                            <button type="button" class="btn-green" style="margin-top:0; flex:1; min-width:145px;" onclick="defterYeniSatirPanelAcKapat()">➕ Yeni Satır Ekle</button>
+                            <button type="button" class="btn-secondary" style="flex:1; min-width:145px;" onclick="defterTumunuKaydet()">💾 Tümünü Kaydet</button>
+                            <button type="button" class="btn-secondary" style="flex:0.8; min-width:110px;" onclick="defterYazdir()">🖨️ Yazdır</button>
+                            <button type="button" class="btn-secondary" style="flex:0.8; min-width:115px; background:#065f46; border-color:#10b981; color:#fff;" onclick="defterWhatsAppAt()">📲 WA Özet</button>
+                        </div>
+                    </div>
+
+                    <div id="defter-yeni-satir-panel" class="card hidden" style="margin-bottom:12px; border-color:rgba(16,185,129,0.5);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <b style="color:#6ee7b7; font-size:14px;">➕ Seçili Müşteriye Yeni Satır Ekle</b>
+                            <button type="button" class="btn-secondary" style="padding:4px 9px; font-size:11px;" onclick="defterYeniSatirPanelAcKapat(false)">Kapat ✖</button>
+                        </div>
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap:8px;">
+                            <div>
+                                <label style="font-size:11px; color:#94a3b8;">İşlem Türü</label>
+                                <select id="defter-yeni-tip" onchange="defterYeniTipDegisti()">
+                                    <option value="Satış">Alım / Satış (Borç Ekler)</option>
+                                    <option value="Tahsilat">Ödeme / Tahsilat (Borç Düşer)</option>
+                                    <option value="Devir Bakiyesi">Devir Bakiyesi (Borç Ekler)</option>
+                                    <option value="İade / İskonto">İade / İskonto (Borç Düşer)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="font-size:11px; color:#94a3b8;">Tarih</label>
+                                <input type="date" id="defter-yeni-tarih">
+                            </div>
+                            <div style="grid-column: span 2;">
+                                <label style="font-size:11px; color:#94a3b8;">Yem / Ürün Adı / Açıklama</label>
+                                <input type="text" id="defter-yeni-urun" placeholder="Örn: Süt Yemi, Besi Yemi, Nakit Tahsilat...">
+                            </div>
+                            <div id="defter-yeni-adet-kutu">
+                                <label style="font-size:11px; color:#94a3b8;">Adet</label>
+                                <input type="number" id="defter-yeni-adet" step="any" placeholder="0" oninput="defterYeniToplamHesapla()">
+                            </div>
+                            <div id="defter-yeni-fiyat-kutu">
+                                <label style="font-size:11px; color:#94a3b8;">Birim Fiyat (₺)</label>
+                                <input type="number" id="defter-yeni-fiyat" step="any" placeholder="0" oninput="defterYeniToplamHesapla()">
+                            </div>
+                            <div>
+                                <label id="defter-yeni-toplam-etiket" style="font-size:11px; color:#94a3b8;">Toplam Tutar (₺)</label>
+                                <input type="number" id="defter-yeni-toplam" step="any" placeholder="0">
+                            </div>
+                            <div id="defter-yeni-odenen-kutu">
+                                <label style="font-size:11px; color:#94a3b8;">Ödenen / Peşinat (₺)</label>
+                                <input type="number" id="defter-yeni-odenen" step="any" placeholder="0">
+                            </div>
+                        </div>
+                        <button type="button" class="btn-green" onclick="defterYeniSatirKaydet()">✅ Deftere Ekle ve Kaydet</button>
+                    </div>
+
+                    <div class="defter-kpi-grid">
+                        <div class="defter-kpi-kart">
+                            <div class="defter-kpi-etiket">Toplam Alım / Borç</div>
+                            <div class="defter-kpi-deger" id="defter-kpi-alim" style="color:#fde68a;">0,00 ₺</div>
+                        </div>
+                        <div class="defter-kpi-kart">
+                            <div class="defter-kpi-etiket">Toplam Ödenen</div>
+                            <div class="defter-kpi-deger" id="defter-kpi-odenen" style="color:#6ee7b7;">0,00 ₺</div>
+                        </div>
+                        <div class="defter-kpi-kart">
+                            <div class="defter-kpi-etiket">Kalan Net Borç</div>
+                            <div class="defter-kpi-deger" id="defter-kpi-kalan" style="color:#fca5a5;">0,00 ₺</div>
+                        </div>
+                    </div>
+
+                    <div class="defter-tablo-sarici">
+                        <table class="defter-tablo">
+                            <thead>
+                                <tr>
+                                    <th style="min-width:128px;">Tarih</th>
+                                    <th style="min-width:190px;">Yem / Ürün / Açıklama</th>
+                                    <th style="min-width:74px; text-align:right;">Adet</th>
+                                    <th style="min-width:92px; text-align:right;">Fiyat (₺)</th>
+                                    <th style="min-width:102px; text-align:right;">Toplam (₺)</th>
+                                    <th style="min-width:102px; text-align:right;">Ödenen (₺)</th>
+                                    <th style="min-width:110px; text-align:right;">Kalan Borç</th>
+                                    <th style="min-width:96px; text-align:center;">İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody id="defter-tablo-govde">
+                                <tr><td colspan="8" style="text-align:center; padding:22px; color:#94a3b8;">Yukarıdan bir müşteri seçin.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="defter-bilgi-not" style="font-size:11.5px; color:#94a3b8; margin-top:8px;">
+                        💡 Herhangi bir kutuyu değiştirip <b>💾</b> (veya üstteki <b>Tümünü Kaydet</b>) butonuna bastığınızda Cari Hesap, Borçlar ve Ekstre otomatik güncellenir. Silinen satırlar Çöp Kutusu'na taşınır.
+                    </div>
+                </div>
+
                 <div id="screen-gecmis" class="hidden">
                     <button class="btn-back" onclick="goHome()">⬅️ Ana Menüye Dön</button>
                     <div class="section-title">
@@ -7882,6 +8110,7 @@ Kanal/URL adresini ve internet bağlantınızı kontrol edin.`);
             document.querySelectorAll('.subbar-tab').forEach(b => b.classList.remove('active'));
             if (screenName === 'menu') document.getElementById('subtab-menu')?.classList.add('active');
             else if (screenName === 'borc') document.getElementById('subtab-borc')?.classList.add('active');
+            else if (screenName === 'defter') document.getElementById('subtab-defter')?.classList.add('active');
             else if (screenName === 'emanet') document.getElementById('subtab-emanet')?.classList.add('active');
             else if (screenName === 'hizli-satis') document.getElementById('subtab-hizli')?.classList.add('active');
             else if (screenName === 'fatura') document.getElementById('subtab-fatura')?.classList.add('active');
@@ -9196,6 +9425,8 @@ Kanal/URL adresini ve internet bağlantınızı kontrol edin.`);
                 kurbanEkraniniHazirla();
             } else if (screenName === 'yedek') {
                 arsivIstatistikleriniGuncelle();
+            } else if (screenName === 'defter') {
+                defterEkraniniAc();
             } else if (screenName === 'borc') {
                 document.getElementById('nav-borc').classList.add('active');
                 borclariListele();
@@ -19231,6 +19462,416 @@ Bugün kaç adet teslim edildi?`, String(kalan));
             setTimeout(() => { if (typeof haftalikYedekKontrolEt === 'function') haftalikYedekKontrolEt(); }, 2200);
         });
 
+
+        /* --- MÜŞTERİ DEFTERİ (YAN YANA DÜZENLEME MOTORU) --- */
+        const DEFTER_BORC_ARTTIRAN = ['Satış', 'Tarla Biçimi', 'Ödeme Yapıldı', 'Devir Bakiyesi'];
+        const DEFTER_BORC_AZALTAN = ['Tahsilat', 'Satış (Peşinat)', 'Silaj Alımı', 'İade / İskonto'];
+
+        function defterHtmlEsc(v) {
+            return String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function defterPara(n) {
+            return Number(n || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+        }
+
+        function defterTarihIso(t) {
+            let s = String(t || '').trim();
+            if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+            let m = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})/);
+            if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+            return new Date().toISOString().slice(0, 10);
+        }
+
+        function defterEkraniniAc(secilecekMusteri) {
+            islemKimlikleriniHazirla();
+            let tInp = document.getElementById('defter-yeni-tarih');
+            if (tInp && !tInp.value) tInp.value = new Date().toISOString().slice(0, 10);
+            defterMusteriListesiDoldur(secilecekMusteri);
+            defterTabloyuCiz();
+        }
+
+        function defterTumMusteriAdlari() {
+            let set = new Set();
+            Object.keys(veritabani.borclar || {}).forEach(k => {
+                let ad = String(k || '').trim();
+                if (ad && ad !== '-' && ad !== 'Depo' && ad !== 'Özlem Yem') set.add(ad);
+            });
+            Object.keys(veritabani.cariKartlar || {}).forEach(k => {
+                let ad = String(k || '').trim();
+                if (ad && ad !== '-' && ad !== 'Depo' && ad !== 'Özlem Yem') set.add(ad);
+            });
+            (veritabani.islemler || []).forEach(i => {
+                let ad = String((i && i.musteri) || '').trim();
+                if (ad && ad !== '-' && ad !== 'Depo' && ad !== 'Özlem Yem') set.add(ad);
+            });
+            return Array.from(set).sort((a, b) => a.localeCompare(b, 'tr'));
+        }
+
+        function defterMusteriListesiDoldur(secilecek) {
+            let sel = document.getElementById('defter-musteri-sec');
+            if (!sel) return;
+            let arama = (document.getElementById('defter-musteri-ara')?.value || '').trim().toLocaleLowerCase('tr');
+            let mevcut = secilecek || sel.value;
+            let liste = defterTumMusteriAdlari().filter(ad => !arama || ad.toLocaleLowerCase('tr').includes(arama));
+            if (liste.length === 0) {
+                sel.innerHTML = '<option value="">Müşteri bulunamadı</option>';
+                return;
+            }
+            sel.innerHTML = liste.map(ad => {
+                let borc = Number((veritabani.borclar || {})[ad] || 0);
+                let etiket = borc > 0.01 ? `${ad} (Borç: ${defterPara(borc)})` : (borc < -0.01 ? `${ad} (Alacaklı: ${defterPara(Math.abs(borc))})` : ad);
+                return `<option value="${defterHtmlEsc(ad)}">${defterHtmlEsc(etiket)}</option>`;
+            }).join('');
+            if (mevcut && liste.includes(mevcut)) sel.value = mevcut;
+            else sel.selectedIndex = 0;
+        }
+
+        function defterIslemMetniAl(islem) {
+            if (Array.isArray(islem.sepet) && islem.sepet.length === 1 && islem.sepet[0]?.urun) {
+                return String(islem.sepet[0].urun);
+            }
+            if (Array.isArray(islem.sepet) && islem.sepet.length > 1) {
+                return islem.sepet.map(k => `${k.urun || 'Ürün'} (${k.adet || 0}x${k.fiyat || 0})`).join(', ');
+            }
+            return String(islem.urun || islem.detay || islem.aciklama || islem.tip || '').trim();
+        }
+
+        function defterTabloyuCiz() {
+            let sel = document.getElementById('defter-musteri-sec');
+            let govde = document.getElementById('defter-tablo-govde');
+            if (!sel || !govde) return;
+            let musteri = sel.value;
+            if (!musteri) {
+                govde.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:22px; color:#94a3b8;">Yukarıdan bir müşteri seçin.</td></tr>';
+                defterKpiGuncelle(0, 0);
+                return;
+            }
+
+            let satirlar = [];
+            (veritabani.islemler || []).forEach((islem, idx) => {
+                if (islem && String(islem.musteri || '').trim() === musteri) {
+                    satirlar.push({ islem, idx });
+                }
+            });
+            satirlar.sort((a, b) => defterTarihIso(a.islem.tarih).localeCompare(defterTarihIso(b.islem.tarih)));
+
+            if (satirlar.length === 0) {
+                govde.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:22px; color:#94a3b8;"><b>${defterHtmlEsc(musteri)}</b> için henüz kayıtlı alım veya ödeme yok. Üstteki <b>➕ Yeni Satır Ekle</b> butonuyla ekleyebilirsiniz.</td></tr>`;
+                defterKpiGuncelle(0, 0);
+                return;
+            }
+
+            let toplamAlim = 0;
+            let toplamOdenen = 0;
+            let yuruyen = 0;
+            let html = '';
+
+            satirlar.forEach(({ islem, idx }) => {
+                let borcMu = DEFTER_BORC_ARTTIRAN.includes(islem.tip);
+                let odemeMi = DEFTER_BORC_AZALTAN.includes(islem.tip);
+                let tutar = Number(islem.tutar || 0);
+                let alimTutar = borcMu ? tutar : 0;
+                let odenenTutar = odemeMi ? tutar : 0;
+                if (borcMu) { toplamAlim += tutar; yuruyen += tutar; }
+                else if (odemeMi) { toplamOdenen += tutar; yuruyen -= tutar; }
+
+                let tekKalem = Array.isArray(islem.sepet) && islem.sepet.length === 1 ? islem.sepet[0] : null;
+                let adet = tekKalem ? (Number(tekKalem.adet) || '') : (islem.adet ? Number(islem.adet) : '');
+                let fiyat = tekKalem ? (Number(tekKalem.fiyat) || '') : (islem.birimFiyat ? Number(islem.birimFiyat) : '');
+                let ad = defterIslemMetniAl(islem);
+                let tarih = defterTarihIso(islem.tarih);
+                let kalanRenk = yuruyen > 0.01 ? '#fca5a5' : (yuruyen < -0.01 ? '#7dd3fc' : '#6ee7b7');
+
+                html += `<tr class="defter-satir ${odemeMi ? 'defter-satir-odeme' : ''}" data-idx="${idx}" data-tip="${defterHtmlEsc(islem.tip)}">
+                    <td><input type="date" class="defter-inp defter-f-tarih" value="${tarih}" oninput="defterSatirDegisti(${idx}, 'tarih')"></td>
+                    <td><input type="text" class="defter-inp defter-f-ad" value="${defterHtmlEsc(ad)}" placeholder="Yem / ürün / açıklama" oninput="defterSatirDegisti(${idx}, 'ad')"></td>
+                    <td><input type="number" step="any" class="defter-inp defter-inp-sayi defter-f-adet" value="${adet}" ${odemeMi ? 'disabled style="opacity:0.4;"' : ''} placeholder="-" oninput="defterSatirDegisti(${idx}, 'adet')"></td>
+                    <td><input type="number" step="any" class="defter-inp defter-inp-sayi defter-f-fiyat" value="${fiyat}" ${odemeMi ? 'disabled style="opacity:0.4;"' : ''} placeholder="-" oninput="defterSatirDegisti(${idx}, 'fiyat')"></td>
+                    <td><input type="number" step="any" class="defter-inp defter-inp-sayi defter-f-alim" value="${borcMu ? alimTutar.toFixed(2) : ''}" ${odemeMi ? 'disabled style="opacity:0.4;"' : ''} placeholder="0.00" oninput="defterSatirDegisti(${idx}, 'alim')"></td>
+                    <td><input type="number" step="any" class="defter-inp defter-inp-sayi defter-f-odenen" value="${odemeMi ? odenenTutar.toFixed(2) : ''}" ${borcMu ? 'disabled style="opacity:0.4;"' : ''} placeholder="0.00" oninput="defterSatirDegisti(${idx}, 'odenen')"></td>
+                    <td class="defter-kalan-rozet" style="color:${kalanRenk};">${defterPara(yuruyen)}</td>
+                    <td style="white-space:nowrap; text-align:center;">
+                        <button type="button" class="defter-islem-btn kaydet" title="Bu satırı kaydet" onclick="defterSatirKaydet(${idx})">💾</button>
+                        <button type="button" class="defter-islem-btn sil" title="Sil (Çöp Kutusuna gider)" onclick="defterSatirSil(${idx})">🗑️</button>
+                    </td>
+                </tr>`;
+            });
+
+            govde.innerHTML = html;
+            defterKpiGuncelle(toplamAlim, toplamOdenen);
+        }
+
+        function defterKpiGuncelle(alim, odenen) {
+            let kalan = alim - odenen;
+            let elAlim = document.getElementById('defter-kpi-alim');
+            let elOdenen = document.getElementById('defter-kpi-odenen');
+            let elKalan = document.getElementById('defter-kpi-kalan');
+            if (elAlim) elAlim.textContent = defterPara(alim);
+            if (elOdenen) elOdenen.textContent = defterPara(odenen);
+            if (elKalan) {
+                elKalan.textContent = defterPara(kalan);
+                elKalan.style.color = kalan > 0.01 ? '#fca5a5' : (kalan < -0.01 ? '#7dd3fc' : '#6ee7b7');
+            }
+        }
+
+        function defterSatirDegisti(idx, alan) {
+            let tr = document.querySelector(`#defter-tablo-govde tr[data-idx="${idx}"]`);
+            if (!tr) return;
+            tr.classList.add('defter-satir-degisti');
+            if (alan === 'adet' || alan === 'fiyat') {
+                let adet = parseFloat(tr.querySelector('.defter-f-adet')?.value || '0') || 0;
+                let fiyat = parseFloat(tr.querySelector('.defter-f-fiyat')?.value || '0') || 0;
+                let alimInp = tr.querySelector('.defter-f-alim');
+                if (alimInp && adet > 0 && fiyat > 0) {
+                    alimInp.value = (adet * fiyat).toFixed(2);
+                }
+            }
+            defterYuruyenYenidenHesapla();
+        }
+
+        function defterYuruyenYenidenHesapla() {
+            let toplamAlim = 0, toplamOdenen = 0, yuruyen = 0;
+            document.querySelectorAll('#defter-tablo-govde tr.defter-satir').forEach(tr => {
+                let tip = tr.getAttribute('data-tip') || '';
+                let borcMu = DEFTER_BORC_ARTTIRAN.includes(tip);
+                let odemeMi = DEFTER_BORC_AZALTAN.includes(tip);
+                let alimVal = parseFloat(tr.querySelector('.defter-f-alim')?.value || '0') || 0;
+                let odVal = parseFloat(tr.querySelector('.defter-f-odenen')?.value || '0') || 0;
+                if (borcMu) { toplamAlim += alimVal; yuruyen += alimVal; }
+                else if (odemeMi) { toplamOdenen += odVal; yuruyen -= odVal; }
+                let rozet = tr.querySelector('.defter-kalan-rozet');
+                if (rozet) {
+                    rozet.textContent = defterPara(yuruyen);
+                    rozet.style.color = yuruyen > 0.01 ? '#fca5a5' : (yuruyen < -0.01 ? '#7dd3fc' : '#6ee7b7');
+                }
+            });
+            defterKpiGuncelle(toplamAlim, toplamOdenen);
+        }
+
+        function defterSatiriVeriyeUygula(tr) {
+            let idx = Number(tr.getAttribute('data-idx'));
+            let islem = (veritabani.islemler || [])[idx];
+            if (!islem) return false;
+            let borcMu = DEFTER_BORC_ARTTIRAN.includes(islem.tip);
+            let tarih = tr.querySelector('.defter-f-tarih')?.value || defterTarihIso(islem.tarih);
+            let ad = (tr.querySelector('.defter-f-ad')?.value || '').trim();
+            let adet = parseFloat(tr.querySelector('.defter-f-adet')?.value || '');
+            let fiyat = parseFloat(tr.querySelector('.defter-f-fiyat')?.value || '');
+            let tutar = borcMu
+                ? (parseFloat(tr.querySelector('.defter-f-alim')?.value || '0') || 0)
+                : (parseFloat(tr.querySelector('.defter-f-odenen')?.value || '0') || 0);
+
+            if (isNaN(tutar) || tutar < 0) tutar = 0;
+            let eskiSaat = String(islem.tarih || '').includes('T') ? String(islem.tarih).slice(10) : 'T12:00';
+            islem.tarih = tarih + eskiSaat;
+            islem.tutar = Number(tutar.toFixed(2));
+            if (borcMu) {
+                islem.urun = ad;
+                islem.detay = (!isNaN(adet) && adet > 0 && !isNaN(fiyat) && fiyat > 0)
+                    ? `${ad} (${adet} x ${fiyat.toFixed(2)} TL)`
+                    : ad;
+                if (!isNaN(adet) && adet > 0) islem.adet = adet;
+                if (!isNaN(fiyat) && fiyat > 0) islem.birimFiyat = fiyat;
+                if (Array.isArray(islem.sepet) && islem.sepet.length === 1) {
+                    islem.sepet[0].urun = ad;
+                    if (!isNaN(adet) && adet > 0) islem.sepet[0].adet = adet;
+                    if (!isNaN(fiyat) && fiyat > 0) islem.sepet[0].fiyat = fiyat;
+                    islem.sepet[0].toplam = Number(tutar.toFixed(2));
+                }
+            } else {
+                islem.aciklama = ad || islem.tip;
+                islem.detay = ad || islem.tip;
+            }
+            tr.classList.remove('defter-satir-degisti');
+            return true;
+        }
+
+        function defterSatirKaydet(idx) {
+            let tr = document.querySelector(`#defter-tablo-govde tr[data-idx="${idx}"]`);
+            if (!tr) return;
+            if (!defterSatiriVeriyeUygula(tr)) return;
+            borclariIslemlerdenYenidenHesapla();
+            verileriKaydet();
+            defterMusteriListesiDoldur();
+            defterTabloyuCiz();
+            if (typeof toastGoster === 'function') toastGoster('✅ Satır kaydedildi, borç güncellendi!');
+        }
+
+        function defterTumunuKaydet() {
+            let satirlar = document.querySelectorAll('#defter-tablo-govde tr.defter-satir');
+            if (satirlar.length === 0) return alert('Kaydedilecek satır yok.');
+            let sayac = 0;
+            satirlar.forEach(tr => { if (defterSatiriVeriyeUygula(tr)) sayac++; });
+            borclariIslemlerdenYenidenHesapla();
+            verileriKaydet();
+            defterMusteriListesiDoldur();
+            defterTabloyuCiz();
+            alert(`✅ ${sayac} satır kaydedildi ve müşteri borcu yeniden hesaplandı!`);
+        }
+
+        function defterSatirSil(idx) {
+            let islem = (veritabani.islemler || [])[idx];
+            if (!islem) return;
+            let ad = defterIslemMetniAl(islem);
+            if (!confirm(`"${ad}" (${defterPara(islem.tutar)}) satırını silmek istiyor musunuz?\n\n(Silinen kayıt Çöp Kutusu'na taşınır, istediğiniz zaman geri getirebilirsiniz.)`)) return;
+            if (typeof copKutusunaAt === 'function') {
+                copKutusunaAt('İşlem', `${islem.musteri} — ${islem.tip}`, ad, islem.tutar, islem);
+            }
+            veritabani.islemler.splice(idx, 1);
+            borclariIslemlerdenYenidenHesapla();
+            verileriKaydet();
+            defterMusteriListesiDoldur();
+            defterTabloyuCiz();
+        }
+
+        function defterYeniSatirPanelAcKapat(zorla) {
+            let panel = document.getElementById('defter-yeni-satir-panel');
+            if (!panel) return;
+            let ac = (zorla !== undefined) ? zorla : panel.classList.contains('hidden');
+            panel.classList.toggle('hidden', !ac);
+            if (ac) {
+                let t = document.getElementById('defter-yeni-tarih');
+                if (t && !t.value) t.value = new Date().toISOString().slice(0, 10);
+                defterYeniTipDegisti();
+            }
+        }
+
+        function defterYeniTipDegisti() {
+            let tip = document.getElementById('defter-yeni-tip')?.value || 'Satış';
+            let odemeMi = DEFTER_BORC_AZALTAN.includes(tip);
+            ['defter-yeni-adet-kutu', 'defter-yeni-fiyat-kutu', 'defter-yeni-odenen-kutu'].forEach(id => {
+                let el = document.getElementById(id);
+                if (el) el.classList.toggle('hidden', odemeMi);
+            });
+            let et = document.getElementById('defter-yeni-toplam-etiket');
+            if (et) et.textContent = odemeMi ? 'Ödenen Tutar (₺)' : 'Toplam Tutar (₺)';
+        }
+
+        function defterYeniToplamHesapla() {
+            let adet = parseFloat(document.getElementById('defter-yeni-adet')?.value || '0') || 0;
+            let fiyat = parseFloat(document.getElementById('defter-yeni-fiyat')?.value || '0') || 0;
+            if (adet > 0 && fiyat > 0) {
+                document.getElementById('defter-yeni-toplam').value = (adet * fiyat).toFixed(2);
+            }
+        }
+
+        function defterYeniSatirKaydet() {
+            let musteri = document.getElementById('defter-musteri-sec')?.value;
+            if (!musteri) return alert('Önce yukarıdan bir müşteri seçin.');
+            let tip = document.getElementById('defter-yeni-tip')?.value || 'Satış';
+            let tarih = document.getElementById('defter-yeni-tarih')?.value || new Date().toISOString().slice(0, 10);
+            let urun = (document.getElementById('defter-yeni-urun')?.value || '').trim() || tip;
+            let adet = parseFloat(document.getElementById('defter-yeni-adet')?.value || '0') || 0;
+            let fiyat = parseFloat(document.getElementById('defter-yeni-fiyat')?.value || '0') || 0;
+            let toplam = parseFloat(document.getElementById('defter-yeni-toplam')?.value || '0') || 0;
+            let odenen = parseFloat(document.getElementById('defter-yeni-odenen')?.value || '0') || 0;
+            if (toplam <= 0) return alert('Lütfen geçerli bir tutar girin.');
+
+            if (!veritabani.islemler) veritabani.islemler = [];
+            let odemeMi = DEFTER_BORC_AZALTAN.includes(tip);
+            if (odemeMi) {
+                veritabani.islemler.push({
+                    id: benzersizIdUret('dft'),
+                    tip,
+                    musteri,
+                    tarih: tarih + 'T12:00',
+                    tutar: Number(toplam.toFixed(2)),
+                    aciklama: urun,
+                    detay: urun,
+                    kanal: 'Nakit (Kasa)'
+                });
+            } else {
+                let yeni = {
+                    id: benzersizIdUret('dft'),
+                    tip,
+                    musteri,
+                    tarih: tarih + 'T12:00',
+                    tutar: Number(toplam.toFixed(2)),
+                    urun,
+                    detay: (adet > 0 && fiyat > 0) ? `${urun} (${adet} x ${fiyat.toFixed(2)} TL)` : urun,
+                    adet: adet > 0 ? adet : undefined,
+                    birimFiyat: fiyat > 0 ? fiyat : undefined
+                };
+                if (adet > 0 && fiyat > 0) {
+                    yeni.sepet = [{ urun, adet, fiyat, toplam: Number(toplam.toFixed(2)) }];
+                }
+                veritabani.islemler.push(yeni);
+                if (odenen > 0) {
+                    veritabani.islemler.push({
+                        id: benzersizIdUret('dft'),
+                        tip: 'Satış (Peşinat)',
+                        musteri,
+                        tarih: tarih + 'T12:01',
+                        tutar: Number(odenen.toFixed(2)),
+                        aciklama: `${urun} peşinatı`,
+                        detay: `${urun} peşinatı`,
+                        kanal: 'Nakit (Kasa)'
+                    });
+                }
+            }
+
+            ['defter-yeni-urun', 'defter-yeni-adet', 'defter-yeni-fiyat', 'defter-yeni-toplam', 'defter-yeni-odenen'].forEach(id => {
+                let el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            defterYeniSatirPanelAcKapat(false);
+            borclariIslemlerdenYenidenHesapla();
+            verileriKaydet();
+            defterMusteriListesiDoldur(musteri);
+            defterTabloyuCiz();
+            alert('✅ Yeni satır deftere eklendi!');
+        }
+
+        function defterYazdir() {
+            let musteri = document.getElementById('defter-musteri-sec')?.value;
+            if (!musteri) return alert('Önce bir müşteri seçin.');
+            let isletme = (veritabani.ayarlar && veritabani.ayarlar.isletmeAdi) || 'DEMİRKAPI ÇİFTLİĞİ';
+            let satirlar = [];
+            (veritabani.islemler || []).forEach(islem => {
+                if (islem && String(islem.musteri || '').trim() === musteri) satirlar.push(islem);
+            });
+            satirlar.sort((a, b) => defterTarihIso(a.tarih).localeCompare(defterTarihIso(b.tarih)));
+            let yuruyen = 0, tAlim = 0, tOd = 0;
+            let trHtml = satirlar.map(islem => {
+                let borcMu = DEFTER_BORC_ARTTIRAN.includes(islem.tip);
+                let odemeMi = DEFTER_BORC_AZALTAN.includes(islem.tip);
+                let tutar = Number(islem.tutar || 0);
+                if (borcMu) { tAlim += tutar; yuruyen += tutar; }
+                else if (odemeMi) { tOd += tutar; yuruyen -= tutar; }
+                let tk = Array.isArray(islem.sepet) && islem.sepet.length === 1 ? islem.sepet[0] : null;
+                let adet = tk ? tk.adet : (islem.adet || '');
+                let fiyat = tk ? Number(tk.fiyat || 0).toFixed(2) : (islem.birimFiyat ? Number(islem.birimFiyat).toFixed(2) : '');
+                return `<tr><td>${defterTarihIso(islem.tarih)}</td><td>${defterHtmlEsc(defterIslemMetniAl(islem))}</td><td style="text-align:right;">${adet}</td><td style="text-align:right;">${fiyat}</td><td style="text-align:right;">${borcMu ? tutar.toFixed(2) : ''}</td><td style="text-align:right;">${odemeMi ? tutar.toFixed(2) : ''}</td><td style="text-align:right; font-weight:700;">${yuruyen.toFixed(2)}</td></tr>`;
+            }).join('');
+            let w = window.open('', '_blank');
+            if (!w) return alert('Açılır pencere engellendi.');
+            w.document.write(`<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>${defterHtmlEsc(musteri)} - Defter</title><style>body{font-family:Arial,sans-serif;color:#111;padding:16px;}h2{margin:0 0 4px;}table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px;}th,td{border:1px solid #cbd5e1;padding:6px 7px;}th{background:#f1f5f9;text-align:left;}@page{size:A4 portrait;margin:10mm;}</style></head><body><h2>${defterHtmlEsc(isletme)} — Müşteri Defteri</h2><div><b>Müşteri:</b> ${defterHtmlEsc(musteri)} &nbsp;•&nbsp; <b>Tarih:</b> ${new Date().toLocaleDateString('tr-TR')}</div><table><thead><tr><th>Tarih</th><th>Yem / Ürün / Açıklama</th><th>Adet</th><th>Fiyat</th><th>Alım (₺)</th><th>Ödenen (₺)</th><th>Kalan (₺)</th></tr></thead><tbody>${trHtml}</tbody><tfoot><tr><th colspan="4" style="text-align:right;">TOPLAM</th><th style="text-align:right;">${tAlim.toFixed(2)}</th><th style="text-align:right;">${tOd.toFixed(2)}</th><th style="text-align:right;">${(tAlim - tOd).toFixed(2)}</th></tr></tfoot></table></body></html>`);
+            w.document.close();
+            setTimeout(() => { w.print(); }, 250);
+        }
+
+        function defterWhatsAppAt() {
+            let musteri = document.getElementById('defter-musteri-sec')?.value;
+            if (!musteri) return alert('Önce bir müşteri seçin.');
+            let satirlar = [];
+            (veritabani.islemler || []).forEach(islem => {
+                if (islem && String(islem.musteri || '').trim() === musteri) satirlar.push(islem);
+            });
+            satirlar.sort((a, b) => defterTarihIso(a.tarih).localeCompare(defterTarihIso(b.tarih)));
+            let yuruyen = 0, tAlim = 0, tOd = 0;
+            let ozet = `*${(veritabani.ayarlar && veritabani.ayarlar.isletmeAdi) || 'DEMİRKAPI ÇİFTLİĞİ'}*\n*Müşteri Defteri:* ${musteri}\n\n`;
+            satirlar.slice(-20).forEach(islem => {
+                let borcMu = DEFTER_BORC_ARTTIRAN.includes(islem.tip);
+                let odemeMi = DEFTER_BORC_AZALTAN.includes(islem.tip);
+                let tutar = Number(islem.tutar || 0);
+                if (borcMu) { tAlim += tutar; yuruyen += tutar; ozet += `• ${defterTarihIso(islem.tarih)} | ${defterIslemMetniAl(islem)} | +${defterPara(tutar)} | Kalan: ${defterPara(yuruyen)}\n`; }
+                else if (odemeMi) { tOd += tutar; yuruyen -= tutar; ozet += `• ${defterTarihIso(islem.tarih)} | Ödeme: ${defterIslemMetniAl(islem)} | -${defterPara(tutar)} | Kalan: ${defterPara(yuruyen)}\n`; }
+            });
+            let toplamBorc = Number((veritabani.borclar || {})[musteri] || yuruyen);
+            ozet += `\n*Güncel Kalan Borç:* ${defterPara(toplamBorc)}`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(ozet)}`, '_blank');
+        }
     </script>
 </body>
 </html>
