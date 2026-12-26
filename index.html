@@ -6232,7 +6232,7 @@
                                     <th style="min-width:128px;">Tarih</th>
                                     <th style="min-width:190px;">Yem / Ürün / Açıklama</th>
                                     <th style="min-width:74px; text-align:right;">Adet</th>
-                                    <th style="min-width:92px; text-align:right;">Fiyat (₺)</th>
+                                    <th style="min-width:104px; text-align:right;">Birim Fiyat (₺)</th>
                                     <th style="min-width:102px; text-align:right;">Toplam (₺)</th>
                                     <th style="min-width:102px; text-align:right;">Ödenen (₺)</th>
                                     <th style="min-width:110px; text-align:right;">Kalan Borç</th>
@@ -9360,7 +9360,7 @@ Kanal/URL adresini ve internet bağlantınızı kontrol edin.`);
 
         /* --- EKRAN GEÇİŞLERİ --- */
         function hideAllScreens() {
-            ['menu', 'denetim', 'emanet', 'hizli-satis', 'fatura', 'banka-eslestirme', 'teklifler', 'alislar', 'satis', 'toplu-foto-satis', 'onay', 'giris', 'tahsilat', 'borc', 'stok', 'sury', 'kurban', 'finans', 'musteriler', 'cek-senet', 'gunluk', 'aylik', 'gider', 'silaj', 'tarla', 'nakliye', 'ozemyem', 'yedek', 'gecmis', 'fis', 'ayarlar', 'siparis-portali'].forEach(s => {
+            ['menu', 'defter', 'denetim', 'emanet', 'hizli-satis', 'fatura', 'alislar', 'satis', 'toplu-foto-satis', 'onay', 'giris', 'tahsilat', 'borc', 'stok', 'sury', 'kurban', 'finans', 'musteriler', 'cek-senet', 'gunluk', 'aylik', 'gider', 'silaj', 'tarla', 'nakliye', 'ozemyem', 'yedek', 'gecmis', 'fis', 'ayarlar', 'siparis-portali'].forEach(s => {
                 let el = document.getElementById('screen-' + s);
                 if (el) el.classList.add('hidden');
             });
@@ -19539,6 +19539,39 @@ Bugün kaç adet teslim edildi?`, String(kalan));
             return String(islem.urun || islem.detay || islem.aciklama || islem.tip || '').trim();
         }
 
+        function defterAdetFiyatCoz(islem, tutar) {
+            let adet = '';
+            let fiyat = '';
+            let tk = Array.isArray(islem.sepet) && islem.sepet.length === 1 ? islem.sepet[0] : null;
+            if (tk) {
+                if (Number(tk.adet) > 0) adet = Number(tk.adet);
+                if (Number(tk.fiyat) > 0) fiyat = Number(tk.fiyat);
+            }
+            if (adet === '' && Number(islem.adet || islem.miktar) > 0) {
+                adet = Number(islem.adet || islem.miktar);
+            }
+            if (fiyat === '' && Number(islem.birimFiyat || islem.fiyat) > 0) {
+                fiyat = Number(islem.birimFiyat || islem.fiyat);
+            }
+            if (adet === '' || fiyat === '') {
+                let metin = `${islem.detay || ''} ${islem.aciklama || ''} ${islem.urun || ''}`;
+                let m = metin.match(/(\d+(?:[.,]\d+)?)\s*(?:adet|çuval|cuval|kg|ton|koli|lt|litre|balya|torba)?\s*[x×*]\s*(\d+(?:[.,]\d+)?)/i);
+                if (m) {
+                    let a = parseFloat(m[1].replace(',', '.'));
+                    let f = parseFloat(m[2].replace(',', '.'));
+                    if (adet === '' && a > 0) adet = a;
+                    if (fiyat === '' && f > 0) fiyat = f;
+                }
+            }
+            if (adet === '' && fiyat !== '' && fiyat > 0 && tutar > 0) {
+                adet = Number((tutar / fiyat).toFixed(2));
+            }
+            if (fiyat === '' && adet !== '' && adet > 0 && tutar > 0) {
+                fiyat = Number((tutar / adet).toFixed(2));
+            }
+            return { adet, fiyat };
+        }
+
         function defterTabloyuCiz() {
             let sel = document.getElementById('defter-musteri-sec');
             let govde = document.getElementById('defter-tablo-govde');
@@ -19578,9 +19611,9 @@ Bugün kaç adet teslim edildi?`, String(kalan));
                 if (borcMu) { toplamAlim += tutar; yuruyen += tutar; }
                 else if (odemeMi) { toplamOdenen += tutar; yuruyen -= tutar; }
 
-                let tekKalem = Array.isArray(islem.sepet) && islem.sepet.length === 1 ? islem.sepet[0] : null;
-                let adet = tekKalem ? (Number(tekKalem.adet) || '') : (islem.adet ? Number(islem.adet) : '');
-                let fiyat = tekKalem ? (Number(tekKalem.fiyat) || '') : (islem.birimFiyat ? Number(islem.birimFiyat) : '');
+                let coz = defterAdetFiyatCoz(islem, tutar);
+                let adet = coz.adet;
+                let fiyat = coz.fiyat;
                 let ad = defterIslemMetniAl(islem);
                 let tarih = defterTarihIso(islem.tarih);
                 let kalanRenk = yuruyen > 0.01 ? '#fca5a5' : (yuruyen < -0.01 ? '#7dd3fc' : '#6ee7b7');
@@ -19841,9 +19874,9 @@ Bugün kaç adet teslim edildi?`, String(kalan));
                 let tutar = Number(islem.tutar || 0);
                 if (borcMu) { tAlim += tutar; yuruyen += tutar; }
                 else if (odemeMi) { tOd += tutar; yuruyen -= tutar; }
-                let tk = Array.isArray(islem.sepet) && islem.sepet.length === 1 ? islem.sepet[0] : null;
-                let adet = tk ? tk.adet : (islem.adet || '');
-                let fiyat = tk ? Number(tk.fiyat || 0).toFixed(2) : (islem.birimFiyat ? Number(islem.birimFiyat).toFixed(2) : '');
+                let coz = defterAdetFiyatCoz(islem, tutar);
+                let adet = coz.adet !== '' ? coz.adet : '';
+                let fiyat = coz.fiyat !== '' ? Number(coz.fiyat).toFixed(2) : '';
                 return `<tr><td>${defterTarihIso(islem.tarih)}</td><td>${defterHtmlEsc(defterIslemMetniAl(islem))}</td><td style="text-align:right;">${adet}</td><td style="text-align:right;">${fiyat}</td><td style="text-align:right;">${borcMu ? tutar.toFixed(2) : ''}</td><td style="text-align:right;">${odemeMi ? tutar.toFixed(2) : ''}</td><td style="text-align:right; font-weight:700;">${yuruyen.toFixed(2)}</td></tr>`;
             }).join('');
             let w = window.open('', '_blank');
