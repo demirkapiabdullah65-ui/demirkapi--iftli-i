@@ -5355,12 +5355,28 @@
                             <button type="button" class="btn-excel" onclick="tumCarilerExcelIndir()">📊 Tüm Cariler Excel</button>
                         </div>
                     </div>
-                    <div id="borc-toplu-wp-kutu" class="card hidden" style="border-color: rgba(16,185,129,0.5); background: rgba(6, 78, 59, 0.2);">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                            <h3 style="margin:0; font-size:14.5px; color:#6ee7b7;">📲 Borçlu Müşterilere WhatsApp Hatırlatma Listesi</h3>
+                    <div id="borc-toplu-wp-kutu" class="card hidden" style="border-color: rgba(16,185,129,0.55); background: rgba(6, 78, 59, 0.22);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+                            <h3 style="margin:0; font-size:15px; color:#6ee7b7;">📲 Toplu Nazik Borç Hatırlatma</h3>
                             <button type="button" class="btn-danger" onclick="document.getElementById('borc-toplu-wp-kutu').classList.add('hidden')">Kapat</button>
                         </div>
-                        <div style="font-size:12px; color:#cbd5e1; margin-bottom:8px;">En yüksek borçtan başlayarak tek dokunuşla borç tutarı, IBAN ve canlı ekstre linki gönderin.</div>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+                            <button type="button" class="btn-secondary" style="font-size:11.5px; padding:6px 10px;" onclick="borcTopluSablonSec('nazik')">🕊️ Çok Nazik</button>
+                            <button type="button" class="btn-secondary" style="font-size:11.5px; padding:6px 10px;" onclick="borcTopluSablonSec('standart')">🤝 Standart (IBAN + Ekstre)</button>
+                            <button type="button" class="btn-secondary" style="font-size:11.5px; padding:6px 10px;" onclick="borcTopluSablonSec('kisa')">⚡ Kısa &amp; Net</button>
+                            <select id="borc-wp-min-limit" onchange="borcTopluWpListeyiCiz()" style="width:auto; font-size:11.5px; padding:5px 8px;">
+                                <option value="0">Tüm Borçlular</option>
+                                <option value="1000">1.000 ₺ ve üstü</option>
+                                <option value="5000">5.000 ₺ ve üstü</option>
+                                <option value="10000">10.000 ₺ ve üstü</option>
+                            </select>
+                        </div>
+                        <textarea id="borc-wp-sablon" rows="3" style="width:100%; box-sizing:border-box; margin-bottom:8px; font-size:12.5px; border-radius:8px; padding:8px; background:rgba(15,23,42,0.85); color:#f8fafc; border:1px solid rgba(148,163,184,0.3);"></textarea>
+                        <div style="font-size:11px; color:#94a3b8; margin-bottom:8px;">Değişkenler: <code>{MUSTERI}</code>, <code>{TUTAR}</code>, <code>{ISLETME}</code> • WhatsApp kuralı gereği her dokunuşta sıradaki sohbet hazır mesajla açılır; Gönder'e basıp buraya dönünce tekrar tıklayın.</div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                            <button type="button" id="borc-wp-siradaki-btn" class="btn-green" style="flex:2; margin-top:0; font-size:14px;" onclick="borcTopluSiradakineGonder()">🚀 Sıradakine Gönder</button>
+                            <button type="button" class="btn-secondary" style="flex:0.7; min-width:95px;" onclick="borcTopluGonderilenSifirla()">🔄 Sıfırla</button>
+                        </div>
                         <div id="borc-toplu-wp-icerik"></div>
                     </div>
                     <!-- TEK TUŞLA HESABI KAPAT / HELALLEŞ PANELİ -->
@@ -15133,51 +15149,148 @@ Bugün kaç adet teslim edildi?`, String(kalan));
             }
         }
 
+        const BORC_WP_SABLONLAR = {
+            nazik: 'Merhaba *{MUSTERI}*, nasılsınız? Müsait olduğunuz bir zamanda *{ISLETME}* hesabınızdaki *{TUTAR}* bakiyeniz için nazikçe hatırlatma yapmak istedik. Hesapta bir yanlışlık olduğunu düşünüyorsanız haber vermeniz yeterli. Hayırlı, bereketli işler dileriz.',
+            standart: 'Sayın *{MUSTERI}*,\n*{ISLETME}* kayıtlarına göre güncel cari hesap bakiyeniz *{TUTAR}* olarak görünmektedir.\n\nBilginize sunar, hayırlı işler dileriz.',
+            kisa: 'Selamlar *{MUSTERI}*, *{ISLETME}* güncel bakiyeniz *{TUTAR}*. Müsait olduğunuzda dönüş yapabilirseniz seviniriz, iyi günler.'
+        };
+        let aktifBorcWpMod = 'nazik';
+
+        function borcTopluGonderilenAl() {
+            let bugun = new Date().toISOString().slice(0, 10);
+            try {
+                let raw = JSON.parse(localStorage.getItem('demirkapi_toplu_wp_gonderilen') || '{}');
+                if (raw.gun === bugun && Array.isArray(raw.kisiler)) return new Set(raw.kisiler);
+            } catch (_) {}
+            return new Set();
+        }
+
+        function borcTopluGonderilenKaydet(setObj) {
+            let bugun = new Date().toISOString().slice(0, 10);
+            try {
+                localStorage.setItem('demirkapi_toplu_wp_gonderilen', JSON.stringify({
+                    gun: bugun,
+                    kisiler: Array.from(setObj)
+                }));
+            } catch (_) {}
+        }
+
+        function borcTopluGonderilenSifirla() {
+            localStorage.removeItem('demirkapi_toplu_wp_gonderilen');
+            borcTopluWpListeyiCiz();
+        }
+
+        function borcTopluSablonSec(mod) {
+            aktifBorcWpMod = mod;
+            let ta = document.getElementById('borc-wp-sablon');
+            if (ta) ta.value = BORC_WP_SABLONLAR[mod] || BORC_WP_SABLONLAR.nazik;
+        }
+
+        function borcTopluBorcluListesiAl() {
+            let minLimit = parseFloat(document.getElementById('borc-wp-min-limit')?.value || '0') || 0;
+            return Object.entries(veritabani.borclar || {})
+                .filter(([, b]) => Number(b) >= Math.max(0.01, minLimit))
+                .sort((a, b) => Number(b[1]) - Number(a[1]));
+        }
+
         function borcTopluWpPaneliniAcKapat() {
             let kutu = document.getElementById('borc-toplu-wp-kutu');
             if (!kutu) return;
             kutu.classList.toggle('hidden');
             if (!kutu.classList.contains('hidden')) {
-                let icerik = document.getElementById('borc-toplu-wp-icerik');
-                let borclular = Object.entries(veritabani.borclar || {})
-                    .filter(([, b]) => Number(b) > 0.009)
-                    .sort((a, b) => Number(b[1]) - Number(a[1]));
-                if (borclular.length === 0) {
-                    icerik.innerHTML = '<div style="font-size:12.5px; color:#94a3b8;">Şu an borç bakiyesi olan müşteri bulunmuyor.</div>';
-                    return;
-                }
-                let html = '';
-                borclular.forEach(([ad, bakiye]) => {
-                    let kart = (veritabani.cariKartlar || {})[ad] || {};
-                    let safeAd = ad.replace(/'/g, "\\'");
-                    html += `
-                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--border-subtle);">
-                            <div>
-                                <b>${ad}</b> ${kart.tel ? `<small style="color:#94a3b8;">(${kart.tel})</small>` : '<small style="color:#fbbf24;">(Tel yok - WP seçtirir)</small>'}<br>
-                                <span style="color:#fca5a5; font-size:12.5px;">Bakiye: ${Number(bakiye).toFixed(2)} ₺</span>
-                            </div>
-                            <button type="button" class="btn-secondary" style="background:#059669; color:#fff; border-color:#10b981;" onclick="tekMusteriyeWhatsAppHatirlat('${safeAd}', ${Number(bakiye)})">📲 WP Gönder</button>
-                        </div>
-                    `;
-                });
-                icerik.innerHTML = html;
+                let ta = document.getElementById('borc-wp-sablon');
+                if (ta && !ta.value.trim()) ta.value = BORC_WP_SABLONLAR.nazik;
+                borcTopluWpListeyiCiz();
             }
         }
 
-        function tekMusteriyeWhatsAppHatirlat(musteriAdi, bakiye) {
+        function borcTopluWpListeyiCiz() {
+            let icerik = document.getElementById('borc-toplu-wp-icerik');
+            let btnSiradaki = document.getElementById('borc-wp-siradaki-btn');
+            if (!icerik) return;
+            let borclular = borcTopluBorcluListesiAl();
+            let gonderilen = borcTopluGonderilenAl();
+            if (borclular.length === 0) {
+                icerik.innerHTML = '<div style="font-size:12.5px; color:#94a3b8;">Bu filtrede borç bakiyesi olan müşteri bulunmuyor.</div>';
+                if (btnSiradaki) btnSiradaki.textContent = '🚀 Gönderilecek Müşteri Yok';
+                return;
+            }
+            let tamamlanan = borclular.filter(([ad]) => gonderilen.has(ad)).length;
+            let kalan = borclular.length - tamamlanan;
+            if (btnSiradaki) {
+                btnSiradaki.textContent = kalan > 0
+                    ? `🚀 Sıradakine Gönder (${tamamlanan}/${borclular.length})`
+                    : `✅ Tümüne Gönderildi (${borclular.length}/${borclular.length})`;
+            }
+            let html = '';
+            borclular.forEach(([ad, bakiye]) => {
+                let kart = (veritabani.cariKartlar || {})[ad] || {};
+                let ok = gonderilen.has(ad);
+                let safeAd = ad.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                html += `
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 6px; border-radius:8px; margin-bottom:4px; background:${ok ? 'rgba(16,185,129,0.12)' : 'transparent'}; border-bottom:1px solid var(--border-subtle);">
+                        <div>
+                            <b>${ok ? '✅ ' : ''}${ad}</b> ${kart.tel ? `<small style="color:#94a3b8;">(${kart.tel})</small>` : '<small style="color:#fbbf24;">(Tel yok - WP seçtirir)</small>'}<br>
+                            <span style="color:#fca5a5; font-size:12.5px;">Bakiye: ${Number(bakiye).toLocaleString('tr-TR', { minimumFractionDigits: 2 })} ₺</span>
+                        </div>
+                        <button type="button" class="btn-secondary" style="background:${ok ? '#1e293b' : '#059669'}; color:#fff; border-color:#10b981; white-space:nowrap;" onclick="tekMusteriyeWhatsAppHatirlat('${safeAd}', ${Number(bakiye)}, true)">${ok ? 'Tekrar At' : '📲 WP Gönder'}</button>
+                    </div>
+                `;
+            });
+            icerik.innerHTML = html;
+        }
+
+        function borcTopluSiradakineGonder() {
+            let borclular = borcTopluBorcluListesiAl();
+            let gonderilen = borcTopluGonderilenAl();
+            let siradaki = borclular.find(([ad]) => !gonderilen.has(ad));
+            if (!siradaki) {
+                return alert('✅ Listedeki tüm müşterilere bugün hatırlatma gönderildi! Tekrar göndermek için "Sıfırla" butonuna basabilirsiniz.');
+            }
+            tekMusteriyeWhatsAppHatirlat(siradaki[0], Number(siradaki[1]), true);
+        }
+
+        function tekMusteriyeWhatsAppHatirlat(musteriAdi, bakiye, topluPanelden) {
             let ayar = veritabani.ayarlar || varsayilanAyarlar();
             let kart = (veritabani.cariKartlar || {})[musteriAdi] || {};
             let temizTel = String(kart.tel || '').replace(/\D/g, '');
             if (temizTel.startsWith('0')) temizTel = '9' + temizTel;
             else if (temizTel.length === 10) temizTel = '90' + temizTel;
 
-            let ibanlar = diziyeCevir(ayar.ibanlar);
-            let ibanBlok = ibanlar.length > 0
-                ? '\n\n💳 *Ödeme / IBAN Bilgileri:*\n' + ibanlar.map(i => `• ${i.banka || 'Banka'}${i.sahip ? ' (' + i.sahip + ')' : ''}: ${i.iban}`).join('\n')
-                : '';
+            let tutarFmt = Number(bakiye).toLocaleString('tr-TR', { minimumFractionDigits: 2 }) + ' ₺';
+            let isletme = ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ';
+            let sablonEl = topluPanelden ? document.getElementById('borc-wp-sablon') : null;
+            let mesaj = '';
 
-            let canliLink = musteriOzelPortalLinkGetir(musteriAdi);
-            let mesaj = `Sayın *${musteriAdi}*,\n*${ayar.isletmeAdi || 'DEMİRKAPI ÇİFTLİĞİ'}* kayıtlarına göre güncel cari hesap bakiyeniz *${Number(bakiye).toFixed(2)} ₺* olarak görünmektedir.${ibanBlok}\n\nCanlı ekstrenizi ve son hareketlerinizi görmek için:\n${canliLink}\n\nBilginize sunar, hayırlı işler dileriz.`;
+            if (sablonEl && sablonEl.value.trim()) {
+                mesaj = sablonEl.value
+                    .replace(/\{MUSTERI\}/g, musteriAdi)
+                    .replace(/\{TUTAR\}/g, tutarFmt)
+                    .replace(/\{ISLETME\}/g, isletme);
+                if (aktifBorcWpMod === 'standart') {
+                    let ibanlar = diziyeCevir(ayar.ibanlar);
+                    let ibanBlok = ibanlar.length > 0
+                        ? '\n\n💳 *Ödeme / IBAN Bilgileri:*\n' + ibanlar.map(i => `• ${i.banka || 'Banka'}${i.sahip ? ' (' + i.sahip + ')' : ''}: ${i.iban}`).join('\n')
+                        : '';
+                    let canliLink = musteriOzelPortalLinkGetir(musteriAdi);
+                    mesaj += `${ibanBlok}\n\nCanlı ekstreniz:\n${canliLink}`;
+                }
+            } else {
+                let ibanlar = diziyeCevir(ayar.ibanlar);
+                let ibanBlok = ibanlar.length > 0
+                    ? '\n\n💳 *Ödeme / IBAN Bilgileri:*\n' + ibanlar.map(i => `• ${i.banka || 'Banka'}${i.sahip ? ' (' + i.sahip + ')' : ''}: ${i.iban}`).join('\n')
+                    : '';
+                let canliLink = musteriOzelPortalLinkGetir(musteriAdi);
+                mesaj = `Sayın *${musteriAdi}*,\n*${isletme}* kayıtlarına göre güncel cari hesap bakiyeniz *${tutarFmt}* olarak görünmektedir.${ibanBlok}\n\nCanlı ekstrenizi ve son hareketlerinizi görmek için:\n${canliLink}\n\nBilginize sunar, hayırlı işler dileriz.`;
+            }
+
+            if (topluPanelden) {
+                let gonderilen = borcTopluGonderilenAl();
+                gonderilen.add(musteriAdi);
+                borcTopluGonderilenKaydet(gonderilen);
+                borcTopluWpListeyiCiz();
+            }
+
             let url = temizTel.length >= 11
                 ? `https://wa.me/${temizTel}?text=${encodeURIComponent(mesaj)}`
                 : `https://wa.me/?text=${encodeURIComponent(mesaj)}`;
