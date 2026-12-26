@@ -3353,8 +3353,9 @@
     <div id="top-subbar" class="top-subbar hidden">
         <div class="subbar-tabs">
             <button type="button" class="subbar-tab active" id="subtab-menu" onclick="goHome()">🏠 Dashboard</button>
-            <button type="button" class="subbar-tab" id="subtab-borc" onclick="openScreen('borc')">📒 Cari Hesap</button>
+            <button type="button" class="subbar-tab" id="subtab-gecmis" onclick="openScreen('gecmis')">📜 İşlem Geçmişi</button>
             <button type="button" class="subbar-tab" id="subtab-defter" onclick="openScreen('defter')">📝 Müşteri Defteri</button>
+            <button type="button" class="subbar-tab" id="subtab-borc" onclick="openScreen('borc')">📒 Cari Hesap</button>
             <button type="button" class="subbar-tab" id="subtab-emanet" onclick="openScreen('emanet')">📦 Emanet Teslimat</button>
             <button type="button" class="subbar-tab" id="subtab-hizli" onclick="openScreen('hizli-satis')">⚡ Hızlı Satış</button>
             <button type="button" class="subbar-tab" id="subtab-musteriler" onclick="openScreen('musteriler')">📍 Konumlar &amp; Cariler</button>
@@ -8110,6 +8111,7 @@ Kanal/URL adresini ve internet bağlantınızı kontrol edin.`);
             document.querySelectorAll('.subbar-tab').forEach(b => b.classList.remove('active'));
             if (screenName === 'menu') document.getElementById('subtab-menu')?.classList.add('active');
             else if (screenName === 'borc') document.getElementById('subtab-borc')?.classList.add('active');
+            else if (screenName === 'gecmis') document.getElementById('subtab-gecmis')?.classList.add('active');
             else if (screenName === 'defter') document.getElementById('subtab-defter')?.classList.add('active');
             else if (screenName === 'emanet') document.getElementById('subtab-emanet')?.classList.add('active');
             else if (screenName === 'hizli-satis') document.getElementById('subtab-hizli')?.classList.add('active');
