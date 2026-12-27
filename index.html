@@ -5448,6 +5448,7 @@
                         </div>
                         <div style="display:flex; gap:8px; flex-wrap:wrap;">
                             <button type="button" class="btn-green" style="margin-top:0; flex:1;" onclick="stokFiyatDuzenlemeyiKaydet()">Kaydet &amp; Kataloğu Güncelle ✅</button>
+                            <button type="button" class="btn-danger" style="padding:11px 14px;" onclick="stokDuzenlemeSil()">🗑️ Ürünü Sil</button>
                             <button type="button" class="btn-secondary" style="padding:11px 14px;" onclick="stokFiyatDuzenlemeyiIptal()">Vazgeç</button>
                         </div>
                     </div>
@@ -15110,24 +15111,70 @@ Bugün kaç adet teslim edildi?`, String(kalan));
             alert(`"${yeniAd}" stok ve katalog bilgileri güncellendi!`);
         }
 
+        function stokDuzenlemeSil() {
+            let ad = (document.getElementById('sd-orijinal-ad')?.value || '').trim();
+            if (!ad) return;
+            stokSil(ad);
+        }
+
+        function stokSil(urunAdi) {
+            if (!urunAdi) return;
+            let adet = Number((veritabani.stoklar || {})[urunAdi] || 0);
+            let kritik = (veritabani.kritikStok || {})[urunAdi];
+            let kat = (veritabani.urunFiyatlari || {})[urunAdi] || null;
+
+            let onay = confirm(`"${urunAdi}" ürününü stok ve fiyat listesinden silmek istediğinize emin misiniz?\n\n• Mevcut Stok: ${adet}\n• Not: Çöp Kutusu'ndan istediğiniz zaman geri yükleyebilirsiniz.`);
+            if (!onay) return;
+
+            if (typeof copKutusunaAt === 'function') {
+                copKutusunaAt(
+                    'stok',
+                    urunAdi,
+                    `Stok: ${adet} • Alış: ${Number(kat?.alis || 0).toFixed(2)}₺ • Satış: ${Number(kat?.satis || 0).toFixed(2)}₺`,
+                    Number(kat?.satis || 0),
+                    { urunAdi, miktar: adet, kritik: kritik ?? 5, fiyatBilgi: kat || { alis: 0, satis: 0, portalGizli: false } }
+                );
+            }
+            if (typeof denetimKaydiEkle === 'function') {
+                denetimKaydiEkle('Silme', `Stok/Ürün: ${urunAdi}`, `Stok:${adet} • Satış:${Number(kat?.satis || 0).toFixed(2)}₺`, 'Silindi (Çöp Kutusu)');
+            }
+
+            if (veritabani.stoklar) delete veritabani.stoklar[urunAdi];
+            if (veritabani.kritikStok) delete veritabani.kritikStok[urunAdi];
+            if (veritabani.urunFiyatlari) delete veritabani.urunFiyatlari[urunAdi];
+
+            let acikAd = (document.getElementById('sd-orijinal-ad')?.value || '');
+            if (acikAd === urunAdi) stokFiyatDuzenlemeyiIptal();
+
+            verileriKaydet(`Stok Silme: ${urunAdi}`);
+            ekranlariYenile();
+            alert(`🗑️ "${urunAdi}" silindi (Çöp Kutusu'ndan geri yükleyebilirsiniz).`);
+        }
+
         function stoklariGoster() {
             let div = document.getElementById('stok-listesi');
             let urunler = [...new Set([...Object.keys(veritabani.stoklar || {}), ...Object.keys(veritabani.urunFiyatlari || {})])];
             if (urunler.length === 0) { div.innerHTML = "Stokta ürün bulunmuyor."; return; }
             let html = "<table><tr><th>Ürün</th><th>Kalan</th><th>Alış / Satış</th><th>Portal</th><th>İşlem</th></tr>";
             urunler.forEach(u => {
-                let adet = Number(veritabani.stoklar[u] || 0);
+                let adet = Number((veritabani.stoklar || {})[u] || 0);
                 let kritik = Number((veritabani.kritikStok || {})[u] || 5);
                 let kat = (veritabani.urunFiyatlari || {})[u] || { alis: 0, satis: 0, portalGizli: false };
                 let durum = adet <= kritik ? `<span style="color:#fca5a5;">⚠️ Kritik</span>` : `<span style="color:var(--accent-text);">✅ Yeterli</span>`;
                 let portalDurum = kat.portalGizli ? `<span style="color:#94a3b8;">Gizli</span>` : `<span style="color:var(--accent-text);">Açık</span>`;
-                let safeU = u.replace(/'/g, "\\'");
+                let safeU = u.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                let escU = typeof termalHtmlEsc === 'function' ? termalHtmlEsc(u) : u.replace(/</g, '&lt;').replace(/>/g, '&gt;');
                 html += `<tr>
-                    <td><b>${u}</b><br><small>${durum}</small></td>
+                    <td><b>${escU}</b><br><small>${durum}</small></td>
                     <td><b>${adet}</b></td>
                     <td><small style="color:#94a3b8;">A: ${Number(kat.alis || 0).toFixed(2)}₺</small><br><b>S: ${Number(kat.satis || 0).toFixed(2)}₺</b></td>
                     <td>${portalDurum}</td>
-                    <td><button type="button" class="btn-secondary" onclick="stokFiyatDuzenleAc('${safeU}')">✏️ Düzenle</button></td>
+                    <td>
+                        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                            <button type="button" class="btn-secondary" style="padding:5px 8px; font-size:11.5px;" onclick="stokFiyatDuzenleAc('${safeU}')">✏️ Düzenle</button>
+                            <button type="button" class="btn-danger" style="padding:5px 8px; font-size:11.5px;" onclick="stokSil('${safeU}')">🗑️ Sil</button>
+                        </div>
+                    </td>
                 </tr>`;
             });
             div.innerHTML = html + "</table>";
@@ -19097,7 +19144,7 @@ Bugün kaç adet teslim edildi?`, String(kalan));
                 listDiv.innerHTML = '<div style="text-align:center; padding:22px; color:#64748b; background:#0d121d; border-radius:10px;">Çöp kutusu boş.</div>';
                 return;
             }
-            const ikonlar = { islem: '🧾', emanet: '📦', kurban: '🐂' };
+            const ikonlar = { islem: '🧾', emanet: '📦', kurban: '🐂', stok: '📦' };
             listDiv.innerHTML = liste.map(item => {
                 let tarihStr = item.silinmeTarihi ? new Date(item.silinmeTarihi).toLocaleString('tr-TR') : '-';
                 return `
@@ -19133,6 +19180,13 @@ Bugün kaç adet teslim edildi?`, String(kalan));
             } else if (item.tip === 'kurban') {
                 if (!Array.isArray(veritabani.kurbanliklar)) veritabani.kurbanliklar = [];
                 veritabani.kurbanliklar.unshift(klon);
+            } else if (item.tip === 'stok' && klon && klon.urunAdi) {
+                if (!veritabani.stoklar) veritabani.stoklar = {};
+                if (!veritabani.kritikStok) veritabani.kritikStok = {};
+                if (!veritabani.urunFiyatlari) veritabani.urunFiyatlari = {};
+                veritabani.stoklar[klon.urunAdi] = Number(klon.miktar || 0);
+                veritabani.kritikStok[klon.urunAdi] = Number(klon.kritik ?? 5);
+                veritabani.urunFiyatlari[klon.urunAdi] = klon.fiyatBilgi || { alis: 0, satis: 0, portalGizli: false };
             }
 
             veritabani.copKutusu.splice(idx, 1);
