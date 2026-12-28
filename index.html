@@ -3977,6 +3977,14 @@
                     <div id="portal-ekstre-guncelleme" style="font-size:10.5px; color:#94a3b8; margin-top:6px;"></div>
                 </div>
 
+                <div id="portal-ekstre-emanet-bolumu" class="hidden" style="margin:12px 0 14px 0;">
+                    <div style="font-weight:800; font-size:13.5px; color:#fcd34d; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <span>📦 Emanetteki Mallarınız</span>
+                        <span id="portal-ekstre-emanet-ozet" style="font-size:11.5px; font-weight:800; color:#fef08a; background:rgba(245,158,11,0.18); border:1px solid rgba(245,158,11,0.35); padding:2px 9px; border-radius:999px;"></span>
+                    </div>
+                    <div id="portal-ekstre-emanet-listesi" style="background:rgba(245,158,11,0.06); border:1px solid rgba(245,158,11,0.35); border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:8px;"></div>
+                </div>
+
                 <div style="font-weight:700; font-size:13px; color:#cbd5e1; margin-bottom:6px;">🧾 Son Hesap Hareketleriniz</div>
                 <div id="portal-ekstre-hareket-listesi" style="background:#0d121d; border:1px solid var(--border-subtle); border-radius:10px; padding:10px; max-height:280px; overflow-y:auto;"></div>
                 <hr style="border:0; border-top:1px dashed var(--border-strong); margin:16px 0;">
@@ -7381,9 +7389,20 @@ Kanal/URL adresini ve internet bağlantınızı kontrol edin.`);
             (veritabani.islemler || []).forEach(i => {
                 if (i.musteri && i.musteri.trim() && i.musteri !== '-') musteriSet.add(i.musteri.trim());
             });
+            (veritabani.emanetler || []).forEach(e => {
+                if (e && e.musteri && String(e.musteri).trim() && String(e.musteri).trim() !== '-') {
+                    musteriSet.add(String(e.musteri).trim());
+                }
+            });
+
+            const _fmtAdet = (n) => {
+                let val = Number(n || 0);
+                return Number.isInteger(val) ? val : Number(val.toFixed(2));
+            };
 
             musteriSet.forEach(musteriAd => {
                 let kod = musteriPortalKoduUret(musteriAd);
+                let normMusteri = String(musteriAd).trim().toLocaleLowerCase('tr-TR');
                 let bakiye = Number((veritabani.borclar || {})[musteriAd] || 0);
                 let kart = (veritabani.cariKartlar || {})[musteriAd] || {};
                 let hareketler = (veritabani.islemler || [])
@@ -7397,11 +7416,41 @@ Kanal/URL adresini ve internet bağlantınızı kontrol edin.`);
                         borcArtis: borcArttiranTipler.includes(h.tip)
                     }));
 
+                let emanetGrup = {};
+                (veritabani.emanetler || []).forEach(e => {
+                    if (!e) return;
+                    let eMusteri = String(e.musteri || '').trim().toLocaleLowerCase('tr-TR');
+                    if (eMusteri !== normMusteri) return;
+                    let toplam = Number(e.toplamAdet || 0);
+                    let teslim = Number(e.teslimEdilen || 0);
+                    let kalan = toplam - teslim;
+                    if (kalan <= 0.001) return;
+                    let uAd = String(e.urun || 'Ürün').trim();
+                    let uKey = uAd.toLocaleLowerCase('tr-TR');
+                    if (!emanetGrup[uKey]) {
+                        emanetGrup[uKey] = {
+                            urun: uAd,
+                            toplam: 0,
+                            teslimEdilen: 0,
+                            kalan: 0,
+                            tarih: String(e.tarih || '').replace('T', ' ')
+                        };
+                    }
+                    emanetGrup[uKey].toplam = _fmtAdet(emanetGrup[uKey].toplam + toplam);
+                    emanetGrup[uKey].teslimEdilen = _fmtAdet(emanetGrup[uKey].teslimEdilen + teslim);
+                    emanetGrup[uKey].kalan = _fmtAdet(emanetGrup[uKey].kalan + kalan);
+                    if (e.tarih && String(e.tarih).replace('T', ' ') > emanetGrup[uKey].tarih) {
+                        emanetGrup[uKey].tarih = String(e.tarih).replace('T', ' ');
+                    }
+                });
+                let acikEmanetler = Object.values(emanetGrup);
+
                 carilerPortalObj[kod] = {
                     ad: musteriAd,
                     tel: kart.tel || '',
                     bakiye: bakiye,
                     guncelleme: new Date().toLocaleString('tr-TR'),
+                    emanetler: acikEmanetler,
                     hareketler: hareketler
                 };
             });
@@ -7583,6 +7632,55 @@ Kanal/URL adresini ve internet bağlantınızı kontrol edin.`);
                     durumEl.innerText = bakiye > 0 ? 'GÜNCEL BORÇ BAKİYENİZ' : (bakiye < 0 ? 'GÜNCEL ALACAK BAKİYENİZ' : 'HESABINIZ KAPALIDIR');
                     durumEl.style.color = bakiye > 0 ? '#fca5a5' : (bakiye < 0 ? 'var(--accent-text)' : '#cbd5e1');
                     guncEl.innerText = cariBilgi.guncelleme ? `Son Güncelleme: ${cariBilgi.guncelleme}` : '';
+
+                    let emanetBolum = document.getElementById('portal-ekstre-emanet-bolumu');
+                    let emanetOzet = document.getElementById('portal-ekstre-emanet-ozet');
+                    let emanetDiv = document.getElementById('portal-ekstre-emanet-listesi');
+                    let emanetListe = Array.isArray(cariBilgi.emanetler)
+                        ? cariBilgi.emanetler.filter(e => Number(e.kalan || 0) > 0.001)
+                        : [];
+                    if (emanetBolum && emanetDiv) {
+                        if (emanetListe.length > 0) {
+                            let toplamKalanAdet = emanetListe.reduce((t, e) => t + Number(e.kalan || 0), 0);
+                            let toplamKalanFmt = Number.isInteger(toplamKalanAdet) ? toplamKalanAdet : Number(toplamKalanAdet.toFixed(2));
+                            if (emanetOzet) {
+                                emanetOzet.innerText = `${emanetListe.length} Çeşit • ${toplamKalanFmt} Adet Kalan`;
+                            }
+                            emanetDiv.innerHTML = emanetListe.map(e => {
+                                let top = Number(e.toplam || 0);
+                                let tes = Number(e.teslimEdilen || 0);
+                                let kal = Number(e.kalan || 0);
+                                let topFmt = Number.isInteger(top) ? top : Number(top.toFixed(2));
+                                let tesFmt = Number.isInteger(tes) ? tes : Number(tes.toFixed(2));
+                                let kalFmt = Number.isInteger(kal) ? kal : Number(kal.toFixed(2));
+                                let oran = top > 0 ? Math.max(0, Math.min(100, Math.round((kal / top) * 100))) : 100;
+                                let uEsc = typeof termalHtmlEsc === 'function' ? termalHtmlEsc(e.urun || 'Ürün') : String(e.urun || 'Ürün').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                                return `
+                                    <div style="background:#0d121d; border:1px solid rgba(245,158,11,0.28); border-radius:9px; padding:10px 11px;">
+                                        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                                            <div style="min-width:0; flex:1;">
+                                                <div style="font-weight:800; font-size:13.5px; color:#f8fafc; line-height:1.3;">${uEsc}</div>
+                                                <div style="font-size:11.5px; color:#94a3b8; margin-top:3px;">
+                                                    Toplam: <b style="color:#e2e8f0;">${topFmt}</b> • Teslim Alınan: <b style="color:#cbd5e1;">${tesFmt}</b>
+                                                </div>
+                                            </div>
+                                            <div style="text-align:center; background:rgba(245,158,11,0.2); border:1px solid rgba(245,158,11,0.55); border-radius:8px; padding:6px 10px; min-width:86px; flex-shrink:0;">
+                                                <div style="font-size:19px; font-weight:900; color:#fde047; line-height:1;">${kalFmt}</div>
+                                                <div style="font-size:9.5px; font-weight:800; color:#fcd34d; letter-spacing:0.3px; margin-top:2px;">ADET KALDI</div>
+                                            </div>
+                                        </div>
+                                        <div style="height:5px; background:rgba(148,163,184,0.18); border-radius:999px; overflow:hidden; margin-top:8px;">
+                                            <div style="height:100%; width:${oran}%; background:linear-gradient(90deg,#f59e0b,#fde047); border-radius:999px;"></div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('');
+                            emanetBolum.classList.remove('hidden');
+                        } else {
+                            emanetBolum.classList.add('hidden');
+                            emanetDiv.innerHTML = '';
+                        }
+                    }
 
                     let hareketDiv = document.getElementById('portal-ekstre-hareket-listesi');
                     let hareketler = Array.isArray(cariBilgi.hareketler) ? cariBilgi.hareketler : [];
