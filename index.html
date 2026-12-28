@@ -5,180 +5,197 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#0f172a">
+<meta name="theme-color" content="#090d16">
 <link rel="manifest" id="pwaManifest">
-<title>Çöl Operasyonu 3D - Tam Sürüm (v2)</title>
+<title>Çöl Operasyonu 3D - Modern Menü v4</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
   html, body {
     margin: 0; padding: 0; width: 100%; height: 100%;
-    overflow: hidden; background: #0f172a; color: #fff;
+    overflow: hidden; background: #090d16; color: #f8fafc;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
+  body.colorblind #crosshair .ch-h, body.colorblind #crosshair .ch-v { background: #38bdf8; }
+  body.photo-mode #hud, body.photo-mode #menuOverlay, body.photo-mode .modal, body.photo-mode #toast { display: none !important; }
+
   #gameCanvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; touch-action: none; }
 
+  /* ===== MODERN ANA MENÜ ===== */
   #menuOverlay {
     position: fixed; inset: 0; z-index: 9999;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    background: radial-gradient(circle at 50% 35%, rgba(234,88,12,0.42), rgba(15,23,42,0.97) 72%);
-    padding: 16px; text-align: center; pointer-events: auto;
+    display: grid; grid-template-columns: 1.15fr 0.85fr;
+    align-items: center; gap: 18px; padding: clamp(14px, 3vw, 34px);
+    background:
+      radial-gradient(circle at 76% 42%, rgba(245,158,11,0.28), transparent 44%),
+      radial-gradient(circle at 18% 80%, rgba(14,165,233,0.18), transparent 40%),
+      linear-gradient(125deg, #070b14 0%, #0f172a 58%, #1a120b 100%);
+    overflow-y: auto;
   }
-  #menuOverlay.hidden { display: none !important; pointer-events: none; }
-  .title { font-size: clamp(24px, 5vw, 42px); font-weight: 900; color: #fbbf24; margin: 0 0 6px; letter-spacing: 1.5px; text-shadow: 0 4px 16px rgba(0,0,0,0.6); }
-  .sub { font-size: 12px; color: #e2e8f0; margin: 0 0 14px; opacity: 0.92; }
-  .map-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 14px; }
-  .pill {
-    background: rgba(255,255,255,0.12); border: 1.5px solid rgba(255,255,255,0.28);
-    color: #fff; padding: 8px 14px; border-radius: 10px; font-weight: 700; font-size: 12px;
-    cursor: pointer; touch-action: manipulation;
-  }
-  .pill.active { background: #f59e0b; border-color: #fde68a; color: #0f172a; }
-  #startBtn {
-    background: linear-gradient(135deg, #f59e0b, #ea580c);
-    color: #0f172a; border: 2px solid #fde68a; border-radius: 14px;
-    padding: 14px 48px; font-size: 20px; font-weight: 900; letter-spacing: 1.2px;
-    cursor: pointer; box-shadow: 0 10px 28px rgba(245,158,11,0.5);
-    touch-action: manipulation; -webkit-appearance: none;
-  }
-  #startBtn:active { transform: scale(0.95); }
-  .hint { font-size: 11px; color: #cbd5e1; margin-top: 12px; }
+  #menuOverlay.hidden { display: none !important; }
 
+  .menu-left {
+    display: flex; flex-direction: column; gap: 12px;
+    background: rgba(15,23,42,0.58); backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 20px;
+    padding: clamp(14px, 2.5vw, 24px);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+  }
+  .menu-badge {
+    display: inline-flex; align-items: center; gap: 6px; width: fit-content;
+    font-size: 10px; font-weight: 800; letter-spacing: 1.4px;
+    color: #fbbf24; background: rgba(245,158,11,0.14);
+    border: 1px solid rgba(245,158,11,0.35); border-radius: 999px; padding: 4px 10px;
+  }
+  .title {
+    font-size: clamp(26px, 4.4vw, 46px); font-weight: 900; margin: 0; line-height: 1.02;
+    letter-spacing: 1px;
+    background: linear-gradient(90deg, #ffffff 0%, #fde68a 55%, #f59e0b 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .sub { font-size: 12px; color: #94a3b8; margin: 0; }
+
+  .menu-group { display: flex; flex-direction: column; gap: 5px; }
+  .menu-label { font-size: 10px; font-weight: 800; color: #cbd5e1; letter-spacing: 1px; text-transform: uppercase; }
+  .row-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15);
+    color: #e2e8f0; padding: 7px 12px; border-radius: 10px;
+    font-weight: 700; font-size: 11px; cursor: pointer; transition: 0.16s ease;
+  }
+  .pill:hover { background: rgba(255,255,255,0.12); }
+  .pill.active {
+    background: linear-gradient(135deg, #f59e0b, #ea580c);
+    border-color: #fde68a; color: #090d16; box-shadow: 0 4px 14px rgba(245,158,11,0.35);
+  }
+
+  .menu-footer { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+  #startBtn {
+    flex: 1; min-width: 170px;
+    background: linear-gradient(135deg, #fbbf24, #ea580c);
+    color: #090d16; border: 1px solid #fef08a; border-radius: 14px;
+    padding: 13px 28px; font-size: 18px; font-weight: 900; letter-spacing: 1.4px;
+    cursor: pointer; box-shadow: 0 12px 30px rgba(245,158,11,0.42);
+    transition: transform 0.12s ease;
+  }
+  #startBtn:active { transform: scale(0.97); }
+  .stat-mini {
+    background: rgba(2,6,23,0.65); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px; padding: 8px 12px; font-size: 11px; color: #cbd5e1;
+  }
+  .stat-mini b { color: #fbbf24; }
+
+  /* SAĞ TARAF: CANLI KARAKTER VİTRİNİ */
+  .menu-right {
+    position: relative; height: min(82vh, 520px);
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    border-radius: 22px; overflow: hidden;
+    background: radial-gradient(circle at 50% 35%, rgba(251,191,36,0.16), rgba(15,23,42,0.45) 70%);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .stage-ring {
+    position: absolute; bottom: 26px; width: 220px; height: 48px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(245,158,11,0.45), rgba(245,158,11,0.05) 65%, transparent 72%);
+    border: 1.5px solid rgba(251,191,36,0.45);
+    transform: perspective(300px) rotateX(62deg);
+    animation: pulseRing 3s ease-in-out infinite;
+  }
+  @keyframes pulseRing { 0%,100% { opacity: 0.7; transform: perspective(300px) rotateX(62deg) scale(1); } 50% { opacity: 1; transform: perspective(300px) rotateX(62deg) scale(1.06); } }
+
+  .operator-wrap {
+    position: relative; z-index: 2; width: 230px; height: 360px; margin-bottom: 34px;
+    animation: breathe 3.4s ease-in-out infinite;
+    filter: drop-shadow(0 18px 24px rgba(0,0,0,0.65));
+  }
+  @keyframes breathe { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-6px); } }
+
+  .op-card-tag {
+    position: absolute; top: 14px; left: 14px; right: 14px;
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(2,6,23,0.68); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 7px 11px;
+    font-size: 11px;
+  }
+  .op-card-tag b { color: #fbbf24; }
+
+  @media (max-width: 780px) {
+    #menuOverlay { grid-template-columns: 1fr; align-items: start; padding-top: 12px; }
+    .menu-right { height: 250px; order: -1; }
+    .operator-wrap { transform: scale(0.68); margin-bottom: -18px; }
+  }
+
+  /* ===== OYUN İÇİ HUD ===== */
   #hud { position: fixed; inset: 0; z-index: 20; pointer-events: none; display: none; }
   #hud.active { display: block; }
-  .hud-top {
-    position: absolute; top: 8px; left: 10px; right: 10px;
-    display: flex; justify-content: space-between; align-items: flex-start; gap: 6px;
-  }
-  .hud-left-col { display: flex; flex-direction: column; gap: 6px; }
-  #minimap {
-    width: 96px; height: 96px; border-radius: 10px;
-    background: rgba(2,6,23,0.78); border: 1.5px solid rgba(251,191,36,0.45);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.45);
-  }
-  .badge {
-    background: rgba(15,23,42,0.84); border: 1px solid rgba(255,255,255,0.2);
-    border-radius: 10px; padding: 5px 10px; font-size: 11px; font-weight: 800;
-  }
-  .hp-wrap { display: flex; align-items: center; gap: 6px; }
-  .hp-bar { width: 72px; height: 8px; background: rgba(255,255,255,0.18); border-radius: 6px; overflow: hidden; }
-  .hp-fill { height: 100%; width: 100%; background: #22c55e; transition: width 0.12s; }
-  .hud-actions { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; pointer-events: auto; }
-  .mini-btn {
-    background: rgba(15,23,42,0.88); border: 1px solid rgba(255,255,255,0.3);
-    color: #fff; border-radius: 8px; padding: 6px 8px; font-size: 10px; font-weight: 800;
-    cursor: pointer; touch-action: manipulation;
-  }
+  .hud-top { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+  .hud-left-col { display: flex; flex-direction: column; gap: 5px; }
+  #minimap { width: 96px; height: 96px; border-radius: 10px; background: rgba(2,6,23,0.82); border: 1.5px solid rgba(251,191,36,0.5); }
+  .badge { background: rgba(15,23,42,0.86); border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; padding: 5px 9px; font-size: 10px; font-weight: 800; }
+  .hp-wrap { display: flex; align-items: center; gap: 5px; }
+  .hp-bar { width: 66px; height: 7px; background: rgba(255,255,255,0.18); border-radius: 6px; overflow: hidden; }
+  .hp-fill { height: 100%; width: 100%; background: #22c55e; }
+  .hud-actions { display: flex; gap: 3px; flex-wrap: wrap; justify-content: flex-end; pointer-events: auto; max-width: 58vw; }
+  .mini-btn { background: rgba(15,23,42,0.9); border: 1px solid rgba(255,255,255,0.28); color: #fff; border-radius: 7px; padding: 5px 7px; font-size: 9px; font-weight: 800; cursor: pointer; }
   .mini-btn.gold { background: #f59e0b; color: #0f172a; border-color: #fde68a; }
   .mini-btn.active { background: #22c55e; color: #052e16; border-color: #86efac; }
 
-  #capBarWrap {
-    position: absolute; top: 46px; left: 50%; transform: translateX(-50%);
-    width: 150px; background: rgba(15,23,42,0.85); border: 1px solid rgba(251,191,36,0.5);
-    border-radius: 8px; padding: 3px 6px; font-size: 10px; font-weight: 800; text-align: center;
-    display: none;
-  }
+  #killfeed { position: absolute; top: 82px; right: 10px; display: flex; flex-direction: column; gap: 3px; align-items: flex-end; }
+  .kf-item { background: rgba(2,6,23,0.78); border-left: 3px solid #f59e0b; padding: 2px 7px; border-radius: 5px; font-size: 9px; font-weight: 700; }
+  #radioBar { position: absolute; top: 44px; right: 10px; display: flex; gap: 3px; pointer-events: auto; }
+  #capBarWrap { position: absolute; top: 44px; left: 50%; transform: translateX(-50%); width: 170px; background: rgba(15,23,42,0.88); border: 1px solid rgba(251,191,36,0.55); border-radius: 8px; padding: 3px 6px; font-size: 10px; font-weight: 800; text-align: center; display: none; }
   #capBar { height: 5px; background: #fbbf24; width: 0%; border-radius: 4px; margin-top: 2px; }
 
   #crosshair { position: absolute; top: 50%; left: 50%; width: 22px; height: 22px; transform: translate(-50%, -50%); pointer-events: none; }
   .ch-h, .ch-v { position: absolute; background: #4ade80; box-shadow: 0 0 3px #000; }
   .ch-h { top: 10px; left: 0; width: 22px; height: 2px; }
   .ch-v { left: 10px; top: 0; height: 22px; width: 2px; }
-  #scopeOverlay {
-    position: fixed; inset: 0; z-index: 16; pointer-events: none; display: none;
-    background: radial-gradient(circle, transparent 28%, rgba(0,0,0,0.94) 54%);
-  }
+  #scopeOverlay { position: fixed; inset: 0; z-index: 16; pointer-events: none; display: none; background: radial-gradient(circle, transparent 28%, rgba(0,0,0,0.94) 54%); }
   #scopeOverlay.active { display: block; }
-  #scopeOverlay::before, #scopeOverlay::after { content: ""; position: absolute; background: rgba(0,0,0,0.85); }
-  #scopeOverlay::before { top: 50%; left: 0; right: 0; height: 1.5px; }
-  #scopeOverlay::after { left: 50%; top: 0; bottom: 0; width: 1.5px; }
-
-  #hitmarker {
-    position: absolute; top: 50%; left: 50%; width: 26px; height: 26px;
-    transform: translate(-50%, -50%) rotate(45deg); opacity: 0; transition: opacity 0.08s; pointer-events: none;
-  }
+  #hitmarker { position: absolute; top: 50%; left: 50%; width: 26px; height: 26px; transform: translate(-50%, -50%) rotate(45deg); opacity: 0; transition: opacity 0.08s; pointer-events: none; }
   #hitmarker::before, #hitmarker::after { content: ""; position: absolute; background: #f87171; }
   #hitmarker::before { top: 12px; left: 0; width: 26px; height: 2px; }
   #hitmarker::after { left: 12px; top: 0; height: 26px; width: 2px; }
-  #damageFlash { position: fixed; inset: 0; z-index: 15; pointer-events: none; box-shadow: inset 0 0 90px rgba(239,68,68,0); transition: box-shadow 0.12s; }
-  #muzzleFlash { position: fixed; inset: 0; z-index: 14; pointer-events: none; background: rgba(251,191,36,0); transition: background 0.06s; }
+  #damageFlash, #muzzleFlash { position: fixed; inset: 0; pointer-events: none; }
+  #damageFlash { z-index: 15; transition: box-shadow 0.12s; }
+  #muzzleFlash { z-index: 14; transition: background 0.06s; }
+  #slowMoBadge { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); z-index: 30; background: rgba(14,165,233,0.9); color: #0f172a; padding: 3px 10px; border-radius: 999px; font-size: 10px; font-weight: 900; display: none; }
 
-  #lookZone { position: fixed; top: 56px; right: 0; bottom: 0; left: 40%; z-index: 18; pointer-events: auto; touch-action: none; }
-  #joyZone {
-    position: fixed; bottom: 18px; left: 22px; width: 124px; height: 124px; border-radius: 50%;
-    background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.25);
-    z-index: 25; pointer-events: auto; touch-action: none;
-  }
-  #joyKnob {
-    position: absolute; top: 50%; left: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px;
-    border-radius: 50%; background: rgba(251,191,36,0.9); border: 2px solid #fff; pointer-events: none;
-  }
+  #lookZone { position: fixed; top: 56px; right: 0; bottom: 0; left: 38%; z-index: 18; pointer-events: auto; touch-action: none; }
+  #joyZone { position: fixed; bottom: 18px; left: 20px; width: 118px; height: 118px; border-radius: 50%; background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.25); z-index: 25; pointer-events: auto; touch-action: none; }
+  #joyKnob { position: absolute; top: 50%; left: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(251,191,36,0.92); border: 2px solid #fff; pointer-events: none; }
 
   .hud-drag { touch-action: none; }
   body.edit-hud .hud-drag { outline: 2px dashed #fbbf24; outline-offset: 3px; background: rgba(245,158,11,0.22); }
-
-  .ctrl-right {
-    position: fixed; right: 18px; bottom: 18px; z-index: 25; pointer-events: auto;
-    display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
-  }
-  .ctrl-row { display: flex; gap: 6px; }
-  .act-btn {
-    background: rgba(15,23,42,0.8); border: 2px solid rgba(255,255,255,0.3); color: #fff;
-    border-radius: 50%; width: 50px; height: 50px; font-size: 9px; font-weight: 800;
-    display: flex; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation;
-  }
-  #adsBtn.active { background: #0ea5e9; border-color: #bae6fd; color: #0f172a; }
-  #fireBtn {
-    width: 76px; height: 76px; font-size: 13px;
-    background: radial-gradient(circle, rgba(249,115,22,0.96), rgba(220,38,38,0.94));
-    border-color: #fde68a; box-shadow: 0 6px 20px rgba(239,68,68,0.55);
-  }
-
-  .slot-bar {
-    position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%);
-    display: flex; gap: 4px; z-index: 26; pointer-events: auto;
-  }
-  .slot-btn {
-    background: rgba(15,23,42,0.86); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.28);
-    border-radius: 8px; padding: 6px 8px; font-size: 10px; font-weight: 800;
-    cursor: pointer; touch-action: manipulation;
-  }
+  .ctrl-right { position: fixed; right: 16px; bottom: 16px; z-index: 25; pointer-events: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 7px; }
+  body.left-handed #joyZone { left: auto; right: 20px; }
+  body.left-handed .ctrl-right { right: auto; left: 16px; align-items: flex-start; }
+  body.compact-hud .act-btn { width: 42px; height: 42px; font-size: 8px; }
+  body.compact-hud #fireBtn { width: 64px; height: 64px; }
+  .ctrl-row { display: flex; gap: 5px; }
+  .act-btn { background: rgba(15,23,42,0.82); border: 2px solid rgba(255,255,255,0.3); color: #fff; border-radius: 50%; width: 48px; height: 48px; font-size: 8px; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  #adsBtn.active, #crouchBtn.active { background: #0ea5e9; border-color: #bae6fd; color: #0f172a; }
+  #fireBtn { width: 74px; height: 74px; font-size: 13px; background: radial-gradient(circle, rgba(249,115,22,0.96), rgba(220,38,38,0.94)); border-color: #fde68a; }
+  .slot-bar { position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 3px; z-index: 26; pointer-events: auto; flex-wrap: wrap; justify-content: center; }
+  .slot-btn { background: rgba(15,23,42,0.88); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.28); border-radius: 8px; padding: 5px 7px; font-size: 9px; font-weight: 800; cursor: pointer; }
   .slot-btn.active { background: #f59e0b; color: #0f172a; border-color: #fde68a; }
 
-  .modal {
-    position: fixed; inset: 0; z-index: 9000; background: rgba(2,6,23,0.88);
-    display: none; align-items: center; justify-content: center; padding: 14px; pointer-events: auto;
-  }
+  .modal { position: fixed; inset: 0; z-index: 9000; background: rgba(2,6,23,0.9); display: none; align-items: center; justify-content: center; padding: 12px; pointer-events: auto; }
   .modal.open { display: flex; }
-  .modal-box { width: min(560px, 100%); max-height: 90vh; overflow-y: auto; background: #0f172a; border: 1.5px solid #f59e0b; border-radius: 14px; padding: 14px; }
+  .modal-box { width: min(620px, 100%); max-height: 92vh; overflow-y: auto; background: #0f172a; border: 1.5px solid #f59e0b; border-radius: 14px; padding: 14px; }
   .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-  .buy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
-  .buy-item {
-    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.22);
-    border-radius: 10px; padding: 10px; text-align: center; cursor: pointer; color: #fff; touch-action: manipulation;
-  }
-  .buy-item strong { display: block; font-size: 12px; }
-  .buy-item span { font-size: 11px; color: #fbbf24; font-weight: 800; }
+  .buy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 7px; }
+  .buy-item { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.22); border-radius: 10px; padding: 9px; text-align: center; cursor: pointer; color: #fff; }
+  .buy-item strong { display: block; font-size: 11px; }
+  .buy-item span { font-size: 10px; color: #fbbf24; font-weight: 800; }
   .skin-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-  .skin-chip { padding: 5px 9px; border-radius: 8px; font-size: 10px; font-weight: 800; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.08); color: #fff; cursor: pointer; }
+  .skin-chip { padding: 5px 8px; border-radius: 8px; font-size: 10px; font-weight: 800; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.08); color: #fff; cursor: pointer; }
   .skin-chip.equipped { border-color: #fde68a; background: #f59e0b; color: #0f172a; }
-  .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
-  .stat-card { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 10px; text-align: center; }
-  .stat-card b { display: block; font-size: 18px; color: #fbbf24; }
-
-  #editBanner {
-    position: fixed; top: 8px; left: 50%; transform: translateX(-50%);
-    z-index: 9500; background: #f59e0b; color: #0f172a; padding: 6px 12px;
-    border-radius: 10px; font-size: 11px; font-weight: 900; display: none; gap: 8px; align-items: center;
-    pointer-events: auto;
-  }
+  .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
+  .stat-card { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 8px; text-align: center; }
+  .stat-card b { display: block; font-size: 16px; color: #fbbf24; }
+  .setting-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 7px 0; font-size: 11px; }
+  #editBanner { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 9500; background: #f59e0b; color: #0f172a; padding: 6px 12px; border-radius: 10px; font-size: 11px; font-weight: 900; display: none; gap: 8px; align-items: center; }
   #editBanner.open { display: flex; }
-
-  #toast {
-    position: fixed; top: 52px; left: 50%; transform: translateX(-50%);
-    background: rgba(15,23,42,0.94); border: 1px solid #fbbf24; color: #fde68a;
-    padding: 6px 14px; border-radius: 10px; font-size: 12px; font-weight: 800;
-    z-index: 99999; display: none; pointer-events: none;
-  }
+  #toast { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); background: rgba(15,23,42,0.95); border: 1px solid #fbbf24; color: #fde68a; padding: 5px 12px; border-radius: 10px; font-size: 11px; font-weight: 800; z-index: 99999; display: none; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -187,26 +204,125 @@
 <div id="damageFlash"></div>
 <div id="muzzleFlash"></div>
 <div id="scopeOverlay"></div>
+<div id="slowMoBadge">AĞIR ÇEKİM</div>
 <div id="toast"></div>
 
 <div id="editBanner">
-  HUD DÜZENLE: Butonları sürükle
+  HUD DÜZENLE
   <button type="button" class="mini-btn" onclick="resetHudLayout()">SIFIRLA</button>
   <button type="button" class="mini-btn gold" onclick="toggleHudEdit(false)">KAYDET</button>
 </div>
 
+<!-- ===== YENİ MODERN ANA MENÜ ===== -->
 <div id="menuOverlay">
-  <h1 class="title">ÇÖL OPERASYONU 3D</h1>
-  <p class="sub">Dürbün/ADS • Bıçak • Mini Harita • Kasa/Desen • Jiroskop • HUD Editör • JSON Yedek</p>
-  <div class="map-row">
-    <button type="button" class="pill active" onclick="selectMap('dust2', this)">Dust2 Çölü</button>
-    <button type="button" class="pill" onclick="selectMap('forest', this)">Orman Karargahı</button>
-    <button type="button" class="pill" onclick="selectMap('arena', this)">VS Arena</button>
+  <div class="menu-left">
+    <span class="menu-badge">● TAKTİKSEL FPS • V4 ULTRA</span>
+    <h1 class="title">ÇÖL OPERASYONU 3D</h1>
+    <p class="sub">Haritayı, modu ve hava koşulunu seç; operatörünü kuşanıp sahaya in.</p>
+
+    <div class="menu-group">
+      <div class="menu-label">Oyun Modu</div>
+      <div class="row-pills" id="modePills">
+        <button type="button" class="pill active" onclick="setMode('capture', this)">Kontrol</button>
+        <button type="button" class="pill" onclick="setMode('bomb', this)">Bomba A/B</button>
+        <button type="button" class="pill" onclick="setMode('zombie', this)">Zombi Dalga</button>
+        <button type="button" class="pill" onclick="setMode('gungame', this)">Gun Game</button>
+      </div>
+    </div>
+
+    <div class="menu-group">
+      <div class="menu-label">Harita</div>
+      <div class="row-pills" id="mapPills">
+        <button type="button" class="pill active" onclick="selectMap('dust2', this)">Dust2</button>
+        <button type="button" class="pill" onclick="selectMap('forest', this)">Orman</button>
+        <button type="button" class="pill" onclick="selectMap('arena', this)">Arena</button>
+      </div>
+    </div>
+
+    <div class="menu-group">
+      <div class="menu-label">Atmosfer & Fizik</div>
+      <div class="row-pills" id="weatherPills">
+        <button type="button" class="pill active" onclick="setWeather('day', this)">Gündüz</button>
+        <button type="button" class="pill" onclick="setWeather('night', this)">Gece</button>
+        <button type="button" class="pill" onclick="setWeather('storm', this)">Kum Fırtınası</button>
+        <button type="button" class="pill" onclick="toggleLowGrav(this)">Düşük Yerçekimi</button>
+        <button type="button" class="pill" onclick="toggleWind(this)">Çöl Rüzgârı</button>
+      </div>
+    </div>
+
+    <div class="menu-footer">
+      <button type="button" id="startBtn" onclick="startGame()">OYNA</button>
+      <div class="stat-mini">Öldürme: <b id="menuKills">0</b> • Kasa: <b id="menuMoney">$800</b></div>
+    </div>
   </div>
-  <button type="button" id="startBtn" onclick="startGame()">OYNA</button>
-  <div class="hint">Sol alt: Hareket • Sağ ekran: Nişan • Çevrimdışı tek dosya çalışır</div>
+
+  <!-- SAĞ: OPERATÖR KARAKTER VİTRİNİ -->
+  <div class="menu-right">
+    <div class="op-card-tag">
+      <span>OPERATÖR: <b>KOMANDO-01</b></span>
+      <span id="menuSkinLabel" style="color:#38bdf8;font-weight:800;">Standart</span>
+    </div>
+
+    <div class="operator-wrap">
+      <svg viewBox="0 0 230 360" width="230" height="360" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="armorGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#334155"/>
+            <stop offset="100%" stop-color="#0f172a"/>
+          </linearGradient>
+          <linearGradient id="vestGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#b45309"/>
+            <stop offset="100%" stop-color="#78350f"/>
+          </linearGradient>
+          <linearGradient id="visorGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="50%" stop-color="#0ea5e9"/>
+            <stop offset="100%" stop-color="#fde047"/>
+          </linearGradient>
+        </defs>
+        <!-- Bacaklar -->
+        <rect x="76" y="220" width="32" height="106" rx="12" fill="url(#armorGrad)"/>
+        <rect x="122" y="220" width="32" height="106" rx="12" fill="url(#armorGrad)"/>
+        <!-- Dizlikler -->
+        <rect x="79" y="256" width="26" height="18" rx="6" fill="#475569"/>
+        <rect x="125" y="256" width="26" height="18" rx="6" fill="#475569"/>
+        <!-- Botlar -->
+        <rect x="68" y="318" width="42" height="22" rx="7" fill="#090d16"/>
+        <rect x="120" y="318" width="42" height="22" rx="7" fill="#090d16"/>
+        <!-- Gövde & Taktik Yelek -->
+        <path d="M62 114 C62 96 168 96 168 114 L162 224 L68 224 Z" fill="url(#armorGrad)"/>
+        <path d="M74 114 L156 114 L150 202 L80 202 Z" fill="url(#vestGrad)" stroke="#fbbf24" stroke-width="1.5"/>
+        <!-- Şarjör cepleri -->
+        <rect x="86" y="160" width="16" height="26" rx="3" fill="#451a03"/>
+        <rect x="107" y="160" width="16" height="26" rx="3" fill="#451a03"/>
+        <rect x="128" y="160" width="16" height="26" rx="3" fill="#451a03"/>
+        <!-- Kollar -->
+        <rect x="38" y="114" width="28" height="92" rx="12" fill="url(#armorGrad)" transform="rotate(8 52 160)"/>
+        <rect x="164" y="114" width="28" height="86" rx="12" fill="url(#armorGrad)" transform="rotate(-18 178 156)"/>
+        <!-- Silah (M4A1 stilize) -->
+        <g transform="translate(88, 152) rotate(-8)">
+          <rect id="opGunBody" x="0" y="0" width="96" height="14" rx="3" fill="#1e293b" stroke="#94a3b8" stroke-width="1"/>
+          <rect x="78" y="-3" width="38" height="7" rx="2" fill="#0f172a"/>
+          <rect x="26" y="12" width="12" height="24" rx="2" fill="#334155" transform="rotate(14 32 24)"/>
+          <rect x="18" y="-8" width="26" height="8" rx="2" fill="#0f172a"/>
+          <circle cx="114" cy="0.5" r="2.2" fill="#fbbf24"/>
+        </g>
+        <!-- Kask & Kafa -->
+        <circle cx="115" cy="70" r="34" fill="#1e293b"/>
+        <path d="M80 68 C80 34 150 34 150 68 Z" fill="#475569" stroke="#94a3b8" stroke-width="1.5"/>
+        <!-- Vizör -->
+        <rect x="89" y="60" width="52" height="15" rx="7" fill="url(#visorGrad)"/>
+        <!-- Telsiz kulaklık -->
+        <rect x="75" y="58" width="10" height="22" rx="4" fill="#0f172a"/>
+        <rect x="145" y="58" width="10" height="22" rx="4" fill="#0f172a"/>
+        <path d="M80 76 Q96 86 112 82" stroke="#94a3b8" stroke-width="2" fill="none"/>
+      </svg>
+    </div>
+    <div class="stage-ring"></div>
+  </div>
 </div>
 
+<!-- OYUN İÇİ HUD -->
 <div id="hud">
   <div class="hud-top">
     <div class="hud-left-col">
@@ -216,20 +332,32 @@
         <span id="ammoText" style="color:#fbbf24;">30/90</span>
       </div>
       <canvas id="minimap" width="96" height="96"></canvas>
+      <div class="badge" id="dpsText">DPS: 0 | Seri: 0</div>
     </div>
 
     <div class="badge" id="scoreText">MAVİ 0 - KIRMIZI 0 | $800</div>
 
     <div class="hud-actions">
-      <button type="button" class="mini-btn gold" onclick="toggleModal('buyModal', true)">MAĞAZA ($)</button>
-      <button type="button" class="mini-btn" onclick="toggleModal('statsModal', true)">İSTATİSTİK</button>
+      <button type="button" class="mini-btn gold" onclick="toggleModal('buyModal', true)">MAĞAZA</button>
+      <button type="button" class="mini-btn" onclick="toggleModal('statsModal', true)">İSTAT/Özet</button>
+      <button type="button" class="mini-btn" onclick="toggleModal('settingsModal', true)">AYAR</button>
+      <button type="button" class="mini-btn" id="tpsBtn" onclick="toggleTPS()">TPS</button>
       <button type="button" class="mini-btn" id="gyroBtn" onclick="toggleGyro()">JİRO</button>
       <button type="button" class="mini-btn" onclick="toggleHudEdit(true)">HUD</button>
+      <button type="button" class="mini-btn" onclick="enterPhotoMode()">FOTO</button>
+      <button type="button" class="mini-btn" onclick="openTvWindow()">TV</button>
       <button type="button" class="mini-btn" onclick="returnMenu()">MENÜ</button>
     </div>
   </div>
 
-  <div id="capBarWrap">KONTROL NOKTASI<div id="capBar"></div></div>
+  <div id="radioBar">
+    <button type="button" class="mini-btn" onclick="radioCall('Bölgeye gel!')">Bölgeye</button>
+    <button type="button" class="mini-btn" onclick="radioCall('Siper al!')">Siper</button>
+    <button type="button" class="mini-btn" onclick="radioCall('Bomba kuruldu!')">Bomba</button>
+  </div>
+
+  <div id="capBarWrap">KONTROL / BOMBA<div id="capBar"></div></div>
+  <div id="killfeed"></div>
   <div id="crosshair"><div class="ch-h"></div><div class="ch-v"></div></div>
   <div id="hitmarker"></div>
 
@@ -241,11 +369,15 @@
     <button type="button" class="slot-btn" id="slot1" onclick="equipWeapon('m9')">2 M9</button>
     <button type="button" class="slot-btn" id="slot2" onclick="equipWeapon('awp')">3 AWP</button>
     <button type="button" class="slot-btn" id="slot3" onclick="equipWeapon('knife')">4 BIÇAK</button>
+    <button type="button" class="slot-btn" onclick="throwGrenade('frag')">💣 Bomba</button>
+    <button type="button" class="slot-btn" onclick="throwGrenade('smoke')">💨 Sis</button>
+    <button type="button" class="slot-btn" onclick="plantOrDefuse()">🧨 Kur/Çöz</button>
   </div>
 
   <div class="ctrl-right hud-drag" data-hud="ctrlRight" id="ctrlRight">
     <div class="ctrl-row">
       <button type="button" class="act-btn" id="adsBtn" onclick="toggleADS()">DÜRBÜN</button>
+      <button type="button" class="act-btn" id="crouchBtn" onclick="doSlideOrCrouch()">KAY/EĞİL</button>
       <button type="button" class="act-btn" onclick="doReload()">ŞARJÖR</button>
       <button type="button" class="act-btn" onclick="doJump()">ZIPLA</button>
     </div>
@@ -253,7 +385,7 @@
   </div>
 </div>
 
-<!-- Mağaza & Kasa Modalı -->
+<!-- MODALLAR -->
 <div id="buyModal" class="modal">
   <div class="modal-box">
     <div class="modal-head">
@@ -264,78 +396,97 @@
       <button type="button" class="buy-item" onclick="buyWeapon('ak47', 2700)"><strong>AK-47</strong><span>$2700</span></button>
       <button type="button" class="buy-item" onclick="buyWeapon('m4a1', 3100)"><strong>M4A1</strong><span>$3100</span></button>
       <button type="button" class="buy-item" onclick="buyWeapon('awp', 4750)"><strong>AWP</strong><span>$4750</span></button>
-      <button type="button" class="buy-item" onclick="buyWeapon('m870', 1200)"><strong>M870 Pompalı</strong><span>$1200</span></button>
-      <button type="button" class="buy-item" onclick="buyWeapon('armor', 650)"><strong>Zırh + Can</strong><span>$650</span></button>
-      <button type="button" class="buy-item" onclick="openCase()" style="border-color:#a855f7;"><strong>🎁 Desen Kasası</strong><span>$500</span></button>
+      <button type="button" class="buy-item" onclick="buyWeapon('m870', 1200)"><strong>M870</strong><span>$1200</span></button>
+      <button type="button" class="buy-item" onclick="buyWeapon('armor', 650)"><strong>Zırh+Can</strong><span>$650</span></button>
+      <button type="button" class="buy-item" onclick="openCase()" style="border-color:#a855f7;"><strong>🎁 Kasa</strong><span>$500</span></button>
+      <button type="button" class="buy-item" onclick="trialSkin()" style="border-color:#38bdf8;"><strong>🧪 Desen Kirala</strong><span>1 Raund</span></button>
+      <button type="button" class="buy-item" onclick="spinWheel()" style="border-color:#22c55e;"><strong>🎡 Şans Çarkı</strong><span>Ücretsiz</span></button>
     </div>
-    <div style="margin-top:12px;font-size:11px;color:#cbd5e1;font-weight:700;">Silah Desenleri:</div>
+    <div style="margin-top:10px;font-size:11px;color:#cbd5e1;font-weight:700;">Desenler:</div>
     <div class="skin-row" id="skinList"></div>
   </div>
 </div>
 
-<!-- İstatistik & Yedek Modalı -->
 <div id="statsModal" class="modal">
   <div class="modal-box">
     <div class="modal-head">
-      <strong style="color:#fbbf24;">RAUND & KARİYER İSTATİSTİKLERİ</strong>
+      <strong style="color:#fbbf24;">İSTATİSTİK, ÖZET & ISI HARİTASI</strong>
       <button type="button" class="mini-btn" onclick="toggleModal('statsModal', false)">KAPAT</button>
     </div>
     <div class="stat-grid">
       <div class="stat-card"><b id="stKills">0</b>Öldürme</div>
       <div class="stat-card"><b id="stDeaths">0</b>Ölüm</div>
-      <div class="stat-card"><b id="stKD">0.00</b>K/D Oranı</div>
-      <div class="stat-card"><b id="stHS">0%</b>Kafadan Vuruş</div>
-      <div class="stat-card"><b id="stMoney">$800</b>Kazanılan Para</div>
-      <div class="stat-card"><b id="stMVP">0</b>MVP / Kontrol</div>
+      <div class="stat-card"><b id="stKD">0.00</b>K/D</div>
+      <div class="stat-card"><b id="stHS">0%</b>Headshot</div>
+      <div class="stat-card"><b id="stStreak">0</b>En İyi Seri</div>
+      <div class="stat-card"><b id="stMVP">0</b>MVP/Dalga</div>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
-      <button type="button" class="mini-btn gold" onclick="exportBackup()">JSON YEDEK İNDİR</button>
-      <button type="button" class="mini-btn" onclick="document.getElementById('importFile').click()">JSON GERİ YÜKLE</button>
+    <canvas id="heatmapCanvas" width="240" height="140" style="width:100%;max-height:150px;background:#020617;border:1px solid #334155;border-radius:10px;margin-bottom:10px;"></canvas>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
+      <button type="button" class="mini-btn gold" onclick="exportBackup()">JSON YEDEK</button>
+      <button type="button" class="mini-btn" onclick="document.getElementById('importFile').click()">JSON YÜKLE</button>
+      <button type="button" class="mini-btn" onclick="copyHudCode()">HUD KODU</button>
       <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
     </div>
   </div>
 </div>
 
+<div id="settingsModal" class="modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <strong style="color:#fbbf24;">AYARLAR & ERİŞİLEBİLİRLİK</strong>
+      <button type="button" class="mini-btn" onclick="toggleModal('settingsModal', false)">KAPAT</button>
+    </div>
+    <div class="setting-row"><span>Hassasiyet</span><input type="range" min="0.4" max="2.2" step="0.1" value="1.0" oninput="sensMult=parseFloat(this.value)"></div>
+    <div class="setting-row"><span>FPS Sınırı</span>
+      <select onchange="fpsCap=parseInt(this.value,10)" style="background:#1e293b;color:#fff;border-radius:6px;padding:4px;">
+        <option value="60">60 FPS</option><option value="120">120 FPS</option>
+      </select>
+    </div>
+    <div class="setting-row"><span>Renk Körü Paleti</span><button type="button" class="mini-btn" onclick="document.body.classList.toggle('colorblind')">AÇ/KAPA</button></div>
+    <div class="setting-row"><span>Solak HUD</span><button type="button" class="mini-btn" onclick="document.body.classList.toggle('left-handed')">AÇ/KAPA</button></div>
+    <div class="setting-row"><span>Kompakt Butonlar</span><button type="button" class="mini-btn" onclick="document.body.classList.toggle('compact-hud')">AÇ/KAPA</button></div>
+    <div class="setting-row"><span>Gamepad Durumu</span><span id="gpStatus">Bağlı değil</span></div>
+  </div>
+</div>
+
 <script>
 (function() {
-  const canvas = document.getElementById('gameCanvas');
-  const ctx = canvas.getContext('2d');
-  const mmCanvas = document.getElementById('minimap');
-  const mmCtx = mmCanvas.getContext('2d');
+  const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
+  const mmCanvas = document.getElementById('minimap'), mmCtx = mmCanvas.getContext('2d');
+  const hmCanvas = document.getElementById('heatmapCanvas'), hmCtx = hmCanvas.getContext('2d');
 
-  const SAVE_KEY = 'col_operasyonu_save_v2';
-  const HUD_KEY = 'col_operasyonu_hud_v2';
-
-  let currentMap = 'dust2';
+  const SAVE_KEY = 'col_operasyonu_save_v4', HUD_KEY = 'col_operasyonu_hud_v4';
+  let mode = 'capture', currentMap = 'dust2', weather = 'day';
+  let lowGrav = false, windOn = false, tpsOn = false, crouched = false, slideTimer = 0;
+  let sensMult = 1.0, fpsCap = 60, lastFrameTime = 0, timeScale = 1.0, slowMoTimer = 0;
+  let bombPlanted = false, bombTimer = 0, wave = 1, streak = 0, bestStreak = 0;
+  let dmgLog = [], heatPoints = [], soundWaves = [], grenades = [], barrels = [];
   let running = false, hp = 100, money = 800, blueScore = 0, redScore = 0;
-  let px = 8.0, py = 2.0, pa = Math.PI / 2;
-  let jumpOff = 0, velY = 0, onGround = true;
-  let firing = false, lastShot = 0, recoil = 0, adsOn = false;
-  let gyroOn = false, editHudOn = false;
-  let joyId = null, lookId = null, joyX = 0, joyY = 0, lastLookX = 0;
-  let audioCtx = null;
-  let capProgress = 0;
-  let decals = [];
+  let px = 8.0, py = 2.0, pa = Math.PI / 2, jumpOff = 0, velY = 0, onGround = true;
+  let firing = false, lastShot = 0, recoil = 0, adsOn = false, gyroOn = false, editHudOn = false;
+  let joyId = null, lookId = null, joyX = 0, joyY = 0, lastLookX = 0, audioCtx = null, capProgress = 0, decals = [];
 
   const SKINS = {
-    default: { name: 'Standart', color: null, rarity: '#94a3b8' },
-    desert:  { name: 'Çöl Kamuflaj', color: '#ca8a04', rarity: '#3b82f6' },
-    crimson: { name: 'Kızıl Ejder', color: '#b91c1c', rarity: '#a855f7' },
-    gold:    { name: 'Altın Kaplama', color: '#eab308', rarity: '#f59e0b' },
-    neon:    { name: 'Siber Neon', color: '#06b6d4', rarity: '#22c55e' }
+    default: { name: 'Standart', color: null },
+    desert:  { name: 'Çöl Kamuflaj', color: '#ca8a04' },
+    crimson: { name: 'Kızıl Ejder', color: '#b91c1c' },
+    gold:    { name: 'Altın Kaplama', color: '#eab308' },
+    neon:    { name: 'Siber Neon', color: '#06b6d4' }
   };
+  let trialSkinKey = null;
 
-  let profile = {
-    kills: 0, deaths: 0, headshots: 0, totalEarned: 800, mvp: 0,
-    unlockedSkins: ['default'], activeSkin: 'default', bestScore: 0
-  };
-  try {
-    const raw = localStorage.getItem(SAVE_KEY);
-    if (raw) profile = Object.assign(profile, JSON.parse(raw));
-  } catch (e) {}
+  let profile = { kills: 0, deaths: 0, headshots: 0, totalEarned: 800, mvp: 0, unlockedSkins: ['default'], activeSkin: 'default', lastSpin: '' };
+  try { const raw = localStorage.getItem(SAVE_KEY); if (raw) profile = Object.assign(profile, JSON.parse(raw)); } catch (e) {}
+  function saveProfile() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(profile)); } catch (e) {} }
 
-  function saveProfile() {
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(profile)); } catch (e) {}
+  function syncMenuPreview() {
+    document.getElementById('menuKills').textContent = profile.kills;
+    document.getElementById('menuMoney').textContent = '$' + money;
+    const sk = SKINS[trialSkinKey || profile.activeSkin] || SKINS.default;
+    document.getElementById('menuSkinLabel').textContent = sk.name;
+    const gBody = document.getElementById('opGunBody');
+    if (gBody) gBody.setAttribute('fill', sk.color || '#1e293b');
   }
 
   const WEAPONS = {
@@ -346,697 +497,201 @@
     m870:  { name: 'M870',  dmg: 65, rate: 620, mag: 8,  reserve: 32, color: '#78350f', pitch: 110, speed: 0.070, zoom: 0.88 },
     knife: { name: 'BIÇAK', dmg: 55, rate: 340, mag: 1,  reserve: 0,  color: '#cbd5e1', pitch: 380, speed: 0.095, zoom: 1.0, melee: true }
   };
-  let curKey = 'm4a1';
-  let ammo = {
-    m4a1: { mag: 30, res: 90 }, ak47: { mag: 30, res: 90 },
-    m9: { mag: 15, res: 60 }, awp: { mag: 5, res: 20 },
-    m870: { mag: 8, res: 32 }, knife: { mag: 1, res: 0 }
-  };
-
+  const GG_ORDER = ['m9', 'm870', 'ak47', 'm4a1', 'awp', 'knife'];
+  let curKey = 'm4a1', ggIndex = 0;
+  let ammo = { m4a1: { mag: 30, res: 90 }, ak47: { mag: 30, res: 90 }, m9: { mag: 15, res: 60 }, awp: { mag: 5, res: 20 }, m870: { mag: 8, res: 32 }, knife: { mag: 1, res: 0 } };
   const CAP_ZONE = { x: 8.0, y: 8.0, r: 1.9 };
-
   const MAPS = {
-    dust2: {
-      skyTop: '#38bdf8', skyBot: '#fde68a', floorTop: '#d6b07a', floorBot: '#a16207',
-      wallA: '#c2955d', wallB: '#a67b46', crateA: '#854d0e', crateB: '#713f12',
-      grid: [
-        [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
-        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-        [1,0,0,0,2,0,0,0,0,0,0,2,0,0,0,1],
-        [1,0,0,0,0,0,0,1,1,0,0,0,0,0,0,1],
-        [1,0,2,0,0,0,0,0,0,0,0,0,0,2,0,1],
-        [1,0,0,0,0,2,0,0,0,0,2,0,0,0,0,1],
-        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-        [1,0,0,1,0,0,0,0,0,0,0,0,1,0,0,1],
-        [1,0,0,1,0,0,0,0,0,0,0,0,1,0,0,1],
-        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-        [1,0,2,0,0,2,0,0,0,0,2,0,0,2,0,1],
-        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-        [1,0,0,0,0,0,0,1,1,0,0,0,0,0,0,1],
-        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-        [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
-      ]
-    },
-    forest: {
-      skyTop: '#2563eb', skyBot: '#bbf7d0', floorTop: '#3f6212', floorBot: '#1a2e05',
-      wallA: '#57534e', wallB: '#44403c', crateA: '#166534', crateB: '#14532d',
-      grid: [
-        [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
-        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-        [1,0,2,0,0,2,0,0,0,0,2,0,0,2,0,1],
-        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-        [1,0,0,2,0,0,0,2,2,0,0,0,2,0,0,1],
-        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-        [1,0,2,0,0,1,0,0,0,0,1,0,0,2,0,1],
-        [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],
-        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-        [1,0,2,0,0,0,0,0,0,0,0,0,0,2,0,1],
-        [1,0,0,0,0,2,0,0,0,0,2,0,0,0,0,1],
-        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-        [1,0,0,2,0,0,0,0,0,0,0,0,2,0,0,1],
-        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-        [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
-      ]
-    },
-    arena: {
-      skyTop: '#0f172a', skyBot: '#1e3a8a', floorTop: '#334155', floorBot: '#0f172a',
-      wallA: '#0284c7', wallB: '#0369a1', crateA: '#ea580c', crateB: '#c2410c',
-      grid: [
-        [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
-        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-        [1,0,0,2,0,0,0,0,0,0,0,0,2,0,0,1],
-        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-        [1,0,0,0,0,0,2,0,0,2,0,0,0,0,0,1],
-        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-        [1,0,0,2,0,0,0,0,0,0,0,0,2,0,0,1],
-        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-        [1,0,0,0,0,0,2,0,0,2,0,0,0,0,0,1],
-        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-        [1,0,0,2,0,0,0,0,0,0,0,0,2,0,0,1],
-        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-        [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
-      ]
-    }
+    dust2: { skyTop: '#38bdf8', skyBot: '#fde68a', floorTop: '#d6b07a', wallA: '#c2955d', crateA: '#854d0e', grid: [[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],[1,0,0,0,2,0,0,0,0,0,0,2,0,0,0,1],[1,0,0,0,0,0,0,1,1,0,0,0,0,0,0,1],[1,0,2,0,0,0,0,0,0,0,0,0,0,2,0,1],[1,0,0,0,0,2,0,0,0,0,2,0,0,0,0,1],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],[1,0,0,1,0,0,0,0,0,0,0,0,1,0,0,1],[1,0,0,1,0,0,0,0,0,0,0,0,1,0,0,1],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],[1,0,2,0,0,2,0,0,0,0,2,0,0,2,0,1],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],[1,0,0,0,0,0,0,1,1,0,0,0,0,0,0,1],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]] },
+    forest: { skyTop: '#2563eb', skyBot: '#bbf7d0', floorTop: '#3f6212', wallA: '#57534e', crateA: '#166534', grid: [[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],[1,0,2,0,0,2,0,0,0,0,2,0,0,2,0,1],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],[1,0,0,2,0,0,0,2,2,0,0,0,2,0,0,1],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],[1,0,2,0,0,1,0,0,0,0,1,0,0,2,0,1],[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],[1,0,2,0,0,0,0,0,0,0,0,0,0,2,0,1],[1,0,0,0,0,2,0,0,0,0,2,0,0,0,0,1],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],[1,0,0,2,0,0,0,0,0,0,0,0,2,0,0,1],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]] },
+    arena: { skyTop: '#0f172a', skyBot: '#1e3a8a', floorTop: '#334155', wallA: '#0284c7', crateA: '#ea580c', grid: [[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],[1,0,0,2,0,0,0,0,0,0,0,0,2,0,0,1],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],[1,0,0,0,0,0,2,0,0,2,0,0,0,0,0,1],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],[1,0,0,2,0,0,0,0,0,0,0,0,2,0,0,1],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],[1,0,0,0,0,0,2,0,0,2,0,0,0,0,0,1],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],[1,0,0,2,0,0,0,0,0,0,0,0,2,0,0,1],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]] }
   };
 
   let enemies = [];
   function spawnEnemies() {
-    enemies = [
-      { x: 4.5,  y: 12.5, hp: 100, dir: 1,  mode: 'patrol', coverTimer: 0, shotFlash: 0, nextShot: performance.now() + 1400 },
-      { x: 7.5,  y: 11.5, hp: 100, dir: -1, mode: 'peek',   coverTimer: 0, shotFlash: 0, nextShot: performance.now() + 1800 },
-      { x: 10.5, y: 12.5, hp: 100, dir: 1,  mode: 'patrol', coverTimer: 0, shotFlash: 0, nextShot: performance.now() + 1600 },
-      { x: 13.0, y: 10.5, hp: 100, dir: -1, mode: 'peek',   coverTimer: 0, shotFlash: 0, nextShot: performance.now() + 2100 },
-      { x: 8.0,  y: 13.5, hp: 100, dir: 1,  mode: 'patrol', coverTimer: 0, shotFlash: 0, nextShot: performance.now() + 1700 }
-    ];
+    const count = mode === 'zombie' ? Math.min(10, 5 + wave) : 5;
+    enemies = [];
+    for (let i = 0; i < count; i++) enemies.push({ x: 3 + (i % 5) * 2.4, y: 11.5 + (i % 2) * 1.6, hp: mode === 'zombie' ? 75 + wave * 20 : 100, dir: i % 2 === 0 ? 1 : -1, nextShot: performance.now() + 1400 + i * 220, zombie: mode === 'zombie' });
+    barrels = [{ x: 6.2, y: 9.5, hp: 40 }, { x: 9.8, y: 9.5, hp: 40 }];
   }
 
-  function resize() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-  }
-  window.addEventListener('resize', resize);
-  resize();
-
-  function toast(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg; t.style.display = 'block';
-    clearTimeout(window._tt);
-    window._tt = setTimeout(() => t.style.display = 'none', 1450);
-  }
-
-  function playShotSound(freq) {
-    try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(38, audioCtx.currentTime + 0.08);
-      g.gain.setValueAtTime(0.18, audioCtx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
-      osc.connect(g); g.connect(audioCtx.destination);
-      osc.start(); osc.stop(audioCtx.currentTime + 0.1);
-    } catch (e) {}
-  }
-
-  function updateStatsUI() {
-    document.getElementById('stKills').textContent = profile.kills;
-    document.getElementById('stDeaths').textContent = profile.deaths;
-    document.getElementById('stKD').textContent = (profile.kills / Math.max(1, profile.deaths)).toFixed(2);
-    document.getElementById('stHS').textContent = profile.kills ? Math.round((profile.headshots / profile.kills) * 100) + '%' : '0%';
-    document.getElementById('stMoney').textContent = '$' + profile.totalEarned;
-    document.getElementById('stMVP').textContent = profile.mvp;
-  }
-
-  function renderSkinList() {
-    const wrap = document.getElementById('skinList');
-    wrap.innerHTML = '';
-    for (const key of profile.unlockedSkins) {
-      const s = SKINS[key];
-      if (!s) continue;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'skin-chip' + (profile.activeSkin === key ? ' equipped' : '');
-      btn.style.borderColor = s.rarity;
-      btn.textContent = s.name;
-      btn.onclick = () => {
-        profile.activeSkin = key;
-        saveProfile();
-        renderSkinList();
-        toast(s.name + ' kuşanıldı!');
-      };
-      wrap.appendChild(btn);
-    }
-  }
+  function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  window.addEventListener('resize', resize); resize();
+  function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(window._tt); window._tt = setTimeout(() => t.style.display = 'none', 1400); }
+  function pushKillfeed(txt) { const kf = document.getElementById('killfeed'), d = document.createElement('div'); d.className = 'kf-item'; d.textContent = txt; kf.prepend(d); if (kf.children.length > 4) kf.lastChild.remove(); }
+  function playSound(freq, dur = 0.09) { try { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); const osc = audioCtx.createOscillator(), g = audioCtx.createGain(); osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + dur); g.gain.setValueAtTime(0.16, audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur); osc.connect(g); g.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + dur); } catch (e) {} }
+  function renderHeatmap() { hmCtx.clearRect(0, 0, hmCanvas.width, hmCanvas.height); hmCtx.fillStyle = '#0f172a'; hmCtx.fillRect(0, 0, hmCanvas.width, hmCanvas.height); for (const p of heatPoints) { const grd = hmCtx.createRadialGradient(p.x * 15, p.y * 8.75, 1, p.x * 15, p.y * 8.75, 16); grd.addColorStop(0, 'rgba(239,68,68,0.85)'); grd.addColorStop(1, 'rgba(239,68,68,0)'); hmCtx.fillStyle = grd; hmCtx.beginPath(); hmCtx.arc(p.x * 15, p.y * 8.75, 16, 0, Math.PI * 2); hmCtx.fill(); } }
 
   function updateHUD() {
     document.getElementById('hpText').textContent = Math.max(0, Math.round(hp));
     document.getElementById('hpFill').style.width = Math.max(0, Math.min(100, hp)) + '%';
     const a = ammo[curKey];
     document.getElementById('ammoText').textContent = curKey === 'knife' ? '∞' : (a.mag + '/' + a.res);
-    document.getElementById('scoreText').textContent = 'MAVİ ' + blueScore + ' - KIRMIZI ' + redScore + ' | $' + money;
+    document.getElementById('scoreText').textContent = mode.toUpperCase() + ' | MAVİ ' + blueScore + ' - KIRMIZI ' + redScore + ' | $' + money;
     document.getElementById('buyMoney').textContent = '$' + money;
-    updateStatsUI();
+    const recentDmg = dmgLog.filter(d => performance.now() - d.t < 1500).reduce((s, x) => s + x.v, 0);
+    document.getElementById('dpsText').textContent = 'DPS: ' + Math.round(recentDmg * 0.67) + ' | Seri: ' + streak;
+    document.getElementById('stKills').textContent = profile.kills;
+    document.getElementById('stDeaths').textContent = profile.deaths;
+    document.getElementById('stKD').textContent = (profile.kills / Math.max(1, profile.deaths)).toFixed(2);
+    document.getElementById('stHS').textContent = profile.kills ? Math.round((profile.headshots / profile.kills) * 100) + '%' : '0%';
+    document.getElementById('stStreak').textContent = bestStreak;
+    document.getElementById('stMVP').textContent = mode === 'zombie' ? 'D' + wave : profile.mvp;
+    syncMenuPreview();
   }
 
-  window.selectMap = function(m, el) {
-    currentMap = m;
-    document.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
-    if (el) el.classList.add('active');
-  };
+  window.setMode = (m, el) => { mode = m; document.querySelectorAll('#modePills .pill').forEach(b=>b.classList.remove('active')); el.classList.add('active'); };
+  window.selectMap = (m, el) => { currentMap = m; document.querySelectorAll('#mapPills .pill').forEach(b=>b.classList.remove('active')); el.classList.add('active'); };
+  window.setWeather = (w, el) => { weather = w; document.querySelectorAll('#weatherPills .pill:nth-child(-n+3)').forEach(b=>b.classList.remove('active')); el.classList.add('active'); };
+  window.toggleLowGrav = (el) => { lowGrav = !lowGrav; el.classList.toggle('active', lowGrav); };
+  window.toggleWind = (el) => { windOn = !windOn; el.classList.toggle('active', windOn); };
+  window.toggleTPS = () => { tpsOn = !tpsOn; document.getElementById('tpsBtn').classList.toggle('active', tpsOn); };
+  window.radioCall = (txt) => { pushKillfeed('SEN: ' + txt); soundWaves.push({ x: px, y: py, r: 1 }); toast(txt); };
+  window.enterPhotoMode = () => { document.body.classList.add('photo-mode'); setTimeout(() => document.body.classList.remove('photo-mode'), 3000); };
+  window.openTvWindow = () => { const w = window.open('', 'tvScore', 'width=420,height=240'); if (w) w.document.body.innerHTML = `<body style="background:#0f172a;color:#fbbf24;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;margin:0"><h1>ÇÖL OPERASYONU TV</h1><h2>MAVİ ${blueScore} - ${redScore} KIRMIZI</h2><p>Mod: ${mode} | Dalga: ${wave}</p></body>`; };
 
   window.startGame = function() {
-    hp = 100; px = 8.0; py = 2.0; pa = Math.PI / 2;
-    capProgress = 0; decals = []; adsOn = false;
-    document.getElementById('scopeOverlay').classList.remove('active');
-    document.getElementById('adsBtn').classList.remove('active');
-    spawnEnemies();
-    applyHudLayout();
-    renderSkinList();
+    hp = 100; px = 8.0; py = 2.0; pa = Math.PI / 2; capProgress = 0; bombPlanted = false; bombTimer = 0; wave = 1; streak = 0; decals = []; grenades = []; soundWaves = [];
+    if (mode === 'gungame') { ggIndex = 0; equipWeapon(GG_ORDER[0]); }
+    spawnEnemies(); applyHudLayout(); renderSkinList();
     document.getElementById('menuOverlay').classList.add('hidden');
     document.getElementById('hud').classList.add('active');
-    running = true;
-    updateHUD();
-    toast('Oyun Başladı!');
+    running = true; updateHUD(); toast('Operasyon başladı!');
   };
+  window.returnMenu = () => { running = false; firing = false; syncMenuPreview(); document.getElementById('hud').classList.remove('active'); document.getElementById('menuOverlay').classList.remove('hidden'); };
+  window.toggleModal = (id, open) => { document.getElementById(id).classList.toggle('open', open); if (open && id === 'statsModal') renderHeatmap(); };
+  window.equipWeapon = (k) => { curKey = k; updateHUD(); };
+  window.toggleADS = () => { if (curKey === 'knife') return; adsOn = !adsOn; document.getElementById('adsBtn').classList.toggle('active', adsOn); document.getElementById('scopeOverlay').classList.toggle('active', adsOn && curKey === 'awp'); };
+  window.doSlideOrCrouch = () => { crouched = !crouched; slideTimer = 14; document.getElementById('crouchBtn').classList.toggle('active', crouched); };
+  window.doReload = () => { const w = WEAPONS[curKey], a = ammo[curKey]; const n = Math.min(w.mag - a.mag, a.res); a.mag += n; a.res -= n; updateHUD(); };
+  window.doJump = () => { if (onGround) { velY = lowGrav ? 10.5 : 7.5; onGround = false; } };
+  window.throwGrenade = (type) => { grenades.push({ type, x: px + Math.cos(pa) * 0.8, y: py + Math.sin(pa) * 0.8, vx: Math.cos(pa) * 0.16, vy: Math.sin(pa) * 0.16, fuse: 75 }); toast(type === 'frag' ? 'El bombası!' : 'Sis bombası!'); };
+  window.plantOrDefuse = () => { if (mode !== 'bomb') return toast('Bomba A/B modunda çalışır'); if (!bombPlanted) { bombPlanted = true; bombTimer = 600; pushKillfeed('Bomba kuruldu!'); } else { bombPlanted = false; blueScore++; money += 800; pushKillfeed('Bomba çözüldü!'); updateHUD(); } };
+  window.buyWeapon = (k, c) => { if (money < c) return toast('Yetersiz bakiye'); money -= c; if (k === 'armor') hp = 100; else { ammo[k] = { mag: WEAPONS[k].mag, res: WEAPONS[k].reserve }; equipWeapon(k); } updateHUD(); };
+  window.openCase = () => { if (money < 500) return toast('$500 gerekli'); money -= 500; const pool = ['desert', 'crimson', 'gold', 'neon']; const pick = pool[Math.floor(Math.random() * pool.length)]; if (!profile.unlockedSkins.includes(pick)) profile.unlockedSkins.push(pick); profile.activeSkin = pick; saveProfile(); renderSkinList(); updateHUD(); toast('Desen: ' + SKINS[pick].name); };
+  window.trialSkin = () => { const pool = ['desert', 'crimson', 'gold', 'neon']; trialSkinKey = pool[Math.floor(Math.random() * pool.length)]; syncMenuPreview(); toast('Deneme: ' + SKINS[trialSkinKey].name); };
+  window.spinWheel = () => { const today = new Date().toISOString().slice(0, 10); if (profile.lastSpin === today) return toast('Bugün çarkı çevirdin'); profile.lastSpin = today; money += 1000; saveProfile(); updateHUD(); toast('+$1000!'); };
+  function renderSkinList() { const wrap = document.getElementById('skinList'); wrap.innerHTML = ''; for (const k of profile.unlockedSkins) { const b = document.createElement('button'); b.type = 'button'; b.className = 'skin-chip' + (profile.activeSkin === k ? ' equipped' : ''); b.textContent = SKINS[k].name; b.onclick = () => { profile.activeSkin = k; trialSkinKey = null; saveProfile(); renderSkinList(); syncMenuPreview(); }; wrap.appendChild(b); } }
+  window.exportBackup = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ profile })])); a.download = 'col-v4-yedek.json'; a.click(); };
+  window.importBackup = (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { Object.assign(profile, JSON.parse(r.result).profile || {}); saveProfile(); updateHUD(); } catch (err) {} }; r.readAsText(f); };
+  window.copyHudCode = () => { navigator.clipboard?.writeText(localStorage.getItem(HUD_KEY) || '{}'); toast('HUD kodu kopyalandı'); };
+  window.toggleGyro = () => { gyroOn = !gyroOn; document.getElementById('gyroBtn').classList.toggle('active', gyroOn); };
 
-  window.returnMenu = function() {
-    running = false; firing = false; adsOn = false;
-    toggleModal('buyModal', false);
-    toggleModal('statsModal', false);
-    toggleHudEdit(false);
-    document.getElementById('hud').classList.remove('active');
-    document.getElementById('menuOverlay').classList.remove('hidden');
-  };
+  function applyHudLayout() { try { const s = JSON.parse(localStorage.getItem(HUD_KEY) || '{}'); document.querySelectorAll('.hud-drag').forEach(el => { const d = s[el.dataset.hud]; if (d) { el.style.left = d.left; el.style.top = d.top; el.style.right = 'auto'; el.style.bottom = 'auto'; el.style.transform = 'none'; } }); } catch (e) {} }
+  window.resetHudLayout = () => { localStorage.removeItem(HUD_KEY); document.querySelectorAll('.hud-drag').forEach(el => el.style.cssText = ''); };
+  window.toggleHudEdit = (on) => { editHudOn = on; document.body.classList.toggle('edit-hud', on); document.getElementById('editBanner').classList.toggle('open', on); };
 
-  window.toggleModal = function(id, open) {
-    document.getElementById(id).classList.toggle('open', open);
-    if (open) { firing = false; if (id === 'buyModal') renderSkinList(); if (id === 'statsModal') updateStatsUI(); }
-  };
-
-  window.equipWeapon = function(key) {
-    if (!WEAPONS[key]) return;
-    curKey = key;
-    if (key === 'knife') { adsOn = false; document.getElementById('scopeOverlay').classList.remove('active'); document.getElementById('adsBtn').classList.remove('active'); }
-    document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('active'));
-    const idx = { m4a1: 0, ak47: 0, m870: 0, m9: 1, awp: 2, knife: 3 }[key] ?? 0;
-    const btn = document.getElementById('slot' + idx);
-    if (btn) { btn.classList.add('active'); if (idx === 0) btn.textContent = '1 ' + WEAPONS[key].name; }
-    updateHUD();
-    toast(WEAPONS[key].name + ' kuşanıldı');
-  };
-
-  window.toggleADS = function() {
-    if (curKey === 'knife') { toast('Bıçakta dürbün yok!'); return; }
-    adsOn = !adsOn;
-    document.getElementById('adsBtn').classList.toggle('active', adsOn);
-    document.getElementById('scopeOverlay').classList.toggle('active', adsOn && curKey === 'awp');
-  };
-
-  window.buyWeapon = function(key, cost) {
-    if (money < cost) { toast('Yetersiz bakiye!'); return; }
-    money -= cost;
-    if (key === 'armor') { hp = 100; toast('Zırh + Can yenilendi'); }
-    else { ammo[key] = { mag: WEAPONS[key].mag, res: WEAPONS[key].reserve }; equipWeapon(key); }
-    updateHUD();
-  };
-
-  window.openCase = function() {
-    if (money < 500) { toast('Kasa için $500 gerekli!'); return; }
-    money -= 500;
-    const pool = ['desert', 'crimson', 'gold', 'neon'];
-    const pick = pool[Math.floor(Math.random() * pool.length)];
-    if (!profile.unlockedSkins.includes(pick)) {
-      profile.unlockedSkins.push(pick);
-      toast('YENİ DESEN: ' + SKINS[pick].name + '!');
-    } else {
-      money += 250;
-      toast(SKINS[pick].name + ' (Zaten var, +$250 iade)');
-    }
-    profile.activeSkin = pick;
-    saveProfile();
-    renderSkinList();
-    updateHUD();
-  };
-
-  window.exportBackup = function() {
-    const data = JSON.stringify({ profile, hud: JSON.parse(localStorage.getItem(HUD_KEY) || '{}') }, null, 2);
-    const blob = new Blob([data], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'col-operasyonu-yedek.json';
-    a.click();
-    toast('Yedek indirildi!');
-  };
-
-  window.importBackup = function(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const parsed = JSON.parse(reader.result);
-        if (parsed.profile) { profile = Object.assign(profile, parsed.profile); saveProfile(); }
-        if (parsed.hud) { localStorage.setItem(HUD_KEY, JSON.stringify(parsed.hud)); applyHudLayout(); }
-        updateStatsUI(); renderSkinList();
-        toast('Yedek geri yüklendi!');
-      } catch (err) { toast('Geçersiz JSON dosyası!'); }
-    };
-    reader.readAsText(file);
-  };
-
-  window.doReload = function() {
-    if (curKey === 'knife') return;
-    const w = WEAPONS[curKey], a = ammo[curKey];
-    const need = w.mag - a.mag;
-    if (need <= 0 || a.res <= 0) return;
-    const take = Math.min(need, a.res);
-    a.mag += take; a.res -= take;
-    updateHUD(); toast('Şarjör dolduruldu');
-  };
-
-  window.doJump = function() {
-    if (onGround) { velY = 7.5; onGround = false; }
-  };
-
-  function onDeviceOrient(e) {
-    if (!gyroOn || !running) return;
-    if (typeof e.gamma === 'number') pa += e.gamma * 0.0009;
-  }
-  window.toggleGyro = function() {
-    if (!gyroOn) {
-      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-        DeviceOrientationEvent.requestPermission().then(res => {
-          if (res === 'granted') { gyroOn = true; window.addEventListener('deviceorientation', onDeviceOrient); }
-          document.getElementById('gyroBtn').classList.toggle('active', gyroOn);
-          toast(gyroOn ? 'Jiroskop Açıldı' : 'İzin verilmedi');
-        }).catch(() => toast('Jiroskop desteklenmiyor'));
-      } else {
-        gyroOn = true;
-        window.addEventListener('deviceorientation', onDeviceOrient);
-        document.getElementById('gyroBtn').classList.add('active');
-        toast('Jiroskop Açıldı');
-      }
-    } else {
-      gyroOn = false;
-      window.removeEventListener('deviceorientation', onDeviceOrient);
-      document.getElementById('gyroBtn').classList.remove('active');
-      toast('Jiroskop Kapatıldı');
-    }
-  };
-
-  function applyHudLayout() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(HUD_KEY) || '{}');
-      document.querySelectorAll('.hud-drag').forEach(el => {
-        const id = el.dataset.hud;
-        if (saved[id]) {
-          el.style.left = saved[id].left;
-          el.style.top = saved[id].top;
-          el.style.right = 'auto';
-          el.style.bottom = 'auto';
-          el.style.transform = 'none';
-        }
-      });
-    } catch (e) {}
-  }
-  window.resetHudLayout = function() {
-    localStorage.removeItem(HUD_KEY);
-    document.querySelectorAll('.hud-drag').forEach(el => {
-      el.style.left = ''; el.style.top = ''; el.style.right = ''; el.style.bottom = ''; el.style.transform = '';
-    });
-    toast('HUD sıfırlandı');
-  };
-  window.toggleHudEdit = function(on) {
-    editHudOn = on;
-    document.body.classList.toggle('edit-hud', on);
-    document.getElementById('editBanner').classList.toggle('open', on);
-    if (on) firing = false;
-  };
-  let dragEl = null, dragOx = 0, dragOy = 0;
-  document.querySelectorAll('.hud-drag').forEach(el => {
-    el.addEventListener('touchstart', (e) => {
-      if (!editHudOn) return;
-      const t = e.touches[0], r = el.getBoundingClientRect();
-      dragEl = el; dragOx = t.clientX - r.left; dragOy = t.clientY - r.top;
-      e.stopPropagation(); e.preventDefault();
-    }, { passive: false });
-    el.addEventListener('touchmove', (e) => {
-      if (!editHudOn || dragEl !== el) return;
-      const t = e.touches[0];
-      el.style.left = Math.max(0, Math.min(window.innerWidth - 60, t.clientX - dragOx)) + 'px';
-      el.style.top = Math.max(0, Math.min(window.innerHeight - 40, t.clientY - dragOy)) + 'px';
-      el.style.right = 'auto'; el.style.bottom = 'auto'; el.style.transform = 'none';
-      e.stopPropagation(); e.preventDefault();
-    }, { passive: false });
-    el.addEventListener('touchend', () => {
-      if (!editHudOn || dragEl !== el) return;
-      const saved = JSON.parse(localStorage.getItem(HUD_KEY) || '{}');
-      saved[el.dataset.hud] = { left: el.style.left, top: el.style.top };
-      localStorage.setItem(HUD_KEY, JSON.stringify(saved));
-      dragEl = null;
-    });
-  });
-
-  function isWall(x, y) {
-    const gx = Math.floor(x), gy = Math.floor(y);
-    const grid = MAPS[currentMap].grid;
-    if (gx < 0 || gy < 0 || gy >= 16 || gx >= 16) return 1;
-    return grid[gy][gx];
-  }
-
+  function isWall(x, y) { const gx = Math.floor(x), gy = Math.floor(y); const g = MAPS[currentMap].grid; return (gx < 0 || gy < 0 || gy >= 16 || gx >= 16) ? 1 : g[gy][gx]; }
   function shoot() {
-    const now = performance.now();
-    const w = WEAPONS[curKey], a = ammo[curKey];
-    if (now - lastShot < w.rate) return;
-    if (!w.melee && a.mag <= 0) { doReload(); return; }
-    lastShot = now;
-    if (!w.melee) a.mag--;
-    recoil = w.melee ? 12 : 18;
-    playShotSound(w.pitch);
-
-    if (!w.melee) {
-      const mf = document.getElementById('muzzleFlash');
-      mf.style.background = 'rgba(251,191,36,0.12)';
-      setTimeout(() => mf.style.background = 'rgba(251,191,36,0)', 55);
-      decals.push({ x: canvas.width / 2 + (Math.random() - 0.5) * 14, y: canvas.height / 2 + (Math.random() - 0.5) * 14, life: 1.0 });
-    }
-
-    let best = null, bestDist = w.melee ? 2.1 : 999;
+    const now = performance.now(), w = WEAPONS[curKey], a = ammo[curKey];
+    if (now - lastShot < w.rate) return; if (!w.melee && a.mag <= 0) return doReload();
+    lastShot = now; if (!w.melee) a.mag--; recoil = 18; playSound(w.pitch); soundWaves.push({ x: px, y: py, r: 1 });
+    let best = null, bestDist = w.melee ? 2.2 : 999;
     for (const e of enemies) {
-      const dx = e.x - px, dy = e.y - py;
-      const dist = Math.hypot(dx, dy);
-      let ang = Math.atan2(dy, dx) - pa;
-      while (ang > Math.PI) ang -= Math.PI * 2;
-      while (ang < -Math.PI) ang += Math.PI * 2;
-      const tol = w.melee ? 0.55 : (0.14 / Math.max(0.6, dist * 0.25));
-      if (Math.abs(ang) < tol && dist < bestDist) {
-        best = e; bestDist = dist;
-      }
+      const dx = e.x - px, dy = e.y - py, dist = Math.hypot(dx, dy);
+      let ang = Math.atan2(dy, dx) - pa; while (ang > Math.PI) ang -= Math.PI * 2; while (ang < -Math.PI) ang += Math.PI * 2;
+      if (Math.abs(ang) < (w.melee ? 0.55 : 0.15) && dist < bestDist) { best = e; bestDist = dist; }
     }
     if (best) {
-      const isHS = !w.melee && Math.random() < (adsOn ? 0.45 : 0.22);
-      const dmg = isHS ? w.dmg * 1.9 : (w.melee ? 100 : w.dmg);
-      best.hp -= dmg;
-      const hm = document.getElementById('hitmarker');
-      hm.style.opacity = '1'; setTimeout(() => hm.style.opacity = '0', 110);
+      const hs = !w.melee && Math.random() < (adsOn ? 0.45 : 0.22);
+      const dmg = hs ? w.dmg * 1.9 : (w.melee ? 100 : w.dmg);
+      best.hp -= dmg; dmgLog.push({ t: now, v: dmg });
+      document.getElementById('hitmarker').style.opacity = '1'; setTimeout(() => document.getElementById('hitmarker').style.opacity = '0', 110);
       if (best.hp <= 0) {
-        enemies = enemies.filter(x => x !== best);
-        blueScore++;
-        const reward = isHS ? 500 : (w.melee ? 600 : 350);
-        money += reward; profile.totalEarned += reward;
-        profile.kills++; if (isHS) profile.headshots++;
+        heatPoints.push({ x: best.x, y: best.y }); enemies = enemies.filter(x => x !== best);
+        blueScore++; streak++; bestStreak = Math.max(bestStreak, streak); profile.kills++; if (hs) profile.headshots++;
+        const reward = streak >= 3 ? 650 : 350; money += reward; profile.totalEarned += reward;
+        timeScale = 0.35; slowMoTimer = 28; document.getElementById('slowMoBadge').style.display = 'block';
+        pushKillfeed((hs ? 'HS ' : '') + 'SEN -> Bot (+$' + reward + ')');
+        if (mode === 'gungame') { ggIndex = (ggIndex + 1) % GG_ORDER.length; equipWeapon(GG_ORDER[ggIndex]); }
         saveProfile();
-        toast((isHS ? 'KAFADAN VURUŞ! ' : (w.melee ? 'BIÇAKLA ELENDİ! ' : 'Düşman elendi! ')) + '+$' + reward);
-        if (enemies.length === 0) {
-          money += 1500; profile.totalEarned += 1500; profile.mvp++;
-          saveProfile();
-          toast('Raund Kazanıldı! +$1500');
-          spawnEnemies();
-        }
+        if (enemies.length === 0) { wave++; profile.mvp++; money += 1200; saveProfile(); spawnEnemies(); }
       }
     }
     updateHUD();
   }
 
-  const joyZone = document.getElementById('joyZone');
-  const joyKnob = document.getElementById('joyKnob');
-  joyZone.addEventListener('touchstart', (e) => {
-    if (editHudOn) return;
-    joyId = e.changedTouches[0].identifier; e.preventDefault();
-  }, { passive: false });
-  joyZone.addEventListener('touchmove', (e) => {
-    if (editHudOn) return;
-    for (const t of e.changedTouches) {
-      if (t.identifier === joyId) {
-        const r = joyZone.getBoundingClientRect();
-        let dx = t.clientX - (r.left + r.width / 2);
-        let dy = t.clientY - (r.top + r.height / 2);
-        const max = 40, dist = Math.hypot(dx, dy);
-        if (dist > max) { dx = dx / dist * max; dy = dy / dist * max; }
-        joyX = dx / max; joyY = dy / max;
-        joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
-      }
-    }
-    e.preventDefault();
-  }, { passive: false });
-  const endJoy = (e) => {
-    for (const t of e.changedTouches) if (t.identifier === joyId) {
-      joyId = null; joyX = 0; joyY = 0; joyKnob.style.transform = 'translate(0,0)';
-    }
-  };
-  joyZone.addEventListener('touchend', endJoy);
-  joyZone.addEventListener('touchcancel', endJoy);
+  const joyZone = document.getElementById('joyZone'), joyKnob = document.getElementById('joyKnob');
+  joyZone.addEventListener('touchstart', e => { if (!editHudOn) { joyId = e.changedTouches[0].identifier; e.preventDefault(); } }, { passive: false });
+  joyZone.addEventListener('touchmove', e => { if (editHudOn) return; for (const t of e.changedTouches) if (t.identifier === joyId) { const r = joyZone.getBoundingClientRect(); let dx = t.clientX - (r.left + r.width / 2), dy = t.clientY - (r.top + r.height / 2); const m = 38, d = Math.hypot(dx, dy); if (d > m) { dx = dx / d * m; dy = dy / d * m; } joyX = dx / m; joyY = dy / m; joyKnob.style.transform = `translate(${dx}px,${dy}px)`; } e.preventDefault(); }, { passive: false });
+  const endJoy = e => { for (const t of e.changedTouches) if (t.identifier === joyId) { joyId = null; joyX = 0; joyY = 0; joyKnob.style.transform = 'translate(0,0)'; } };
+  joyZone.addEventListener('touchend', endJoy); joyZone.addEventListener('touchcancel', endJoy);
 
   const lookZone = document.getElementById('lookZone');
-  lookZone.addEventListener('touchstart', (e) => {
-    if (editHudOn || lookId !== null) return;
-    const t = e.changedTouches[0];
-    lookId = t.identifier; lastLookX = t.clientX;
-  }, { passive: true });
-  lookZone.addEventListener('touchmove', (e) => {
-    if (editHudOn) return;
-    for (const t of e.changedTouches) {
-      if (t.identifier === lookId) {
-        const dx = t.clientX - lastLookX;
-        lastLookX = t.clientX;
-        pa += dx * (adsOn ? 0.0028 : 0.006);
-      }
-    }
-    e.preventDefault();
-  }, { passive: false });
-  const endLook = (e) => { for (const t of e.changedTouches) if (t.identifier === lookId) lookId = null; };
-  lookZone.addEventListener('touchend', endLook);
-  lookZone.addEventListener('touchcancel', endLook);
+  lookZone.addEventListener('touchstart', e => { if (!editHudOn && lookId === null) { lookId = e.changedTouches[0].identifier; lastLookX = e.changedTouches[0].clientX; } }, { passive: true });
+  lookZone.addEventListener('touchmove', e => { if (editHudOn) return; for (const t of e.changedTouches) if (t.identifier === lookId) { pa += (t.clientX - lastLookX) * (adsOn ? 0.0028 : 0.006) * sensMult; lastLookX = t.clientX; } e.preventDefault(); }, { passive: false });
+  const endLook = e => { for (const t of e.changedTouches) if (t.identifier === lookId) lookId = null; };
+  lookZone.addEventListener('touchend', endLook); lookZone.addEventListener('touchcancel', endLook);
 
   const fireBtn = document.getElementById('fireBtn');
-  fireBtn.addEventListener('touchstart', (e) => { if (editHudOn) return; firing = true; shoot(); e.preventDefault(); }, { passive: false });
+  fireBtn.addEventListener('touchstart', e => { if (!editHudOn) { firing = true; shoot(); e.preventDefault(); } }, { passive: false });
   fireBtn.addEventListener('touchend', () => firing = false);
-  fireBtn.addEventListener('mousedown', () => { if (editHudOn) return; firing = true; shoot(); });
+  fireBtn.addEventListener('mousedown', () => { if (!editHudOn) { firing = true; shoot(); } });
   window.addEventListener('mouseup', () => firing = false);
 
-  function renderMinimap() {
-    const s = 6;
-    mmCtx.clearRect(0, 0, 96, 96);
-    const grid = MAPS[currentMap].grid;
-    for (let y = 0; y < 16; y++) {
-      for (let x = 0; x < 16; x++) {
-        if (grid[y][x] === 1) { mmCtx.fillStyle = '#475569'; mmCtx.fillRect(x * s, y * s, s, s); }
-        else if (grid[y][x] === 2) { mmCtx.fillStyle = '#b45309'; mmCtx.fillRect(x * s, y * s, s, s); }
-      }
-    }
-    mmCtx.strokeStyle = 'rgba(251,191,36,0.75)';
-    mmCtx.beginPath(); mmCtx.arc(CAP_ZONE.x * s, CAP_ZONE.y * s, CAP_ZONE.r * s, 0, Math.PI * 2); mmCtx.stroke();
-    for (const e of enemies) {
-      mmCtx.fillStyle = e.shotFlash > 0 ? '#fde047' : '#ef4444';
-      mmCtx.beginPath(); mmCtx.arc(e.x * s, e.y * s, e.shotFlash > 0 ? 3.5 : 2.5, 0, Math.PI * 2); mmCtx.fill();
-    }
-    mmCtx.fillStyle = '#38bdf8';
-    mmCtx.beginPath(); mmCtx.arc(px * s, py * s, 3, 0, Math.PI * 2); mmCtx.fill();
-    mmCtx.strokeStyle = '#38bdf8';
-    mmCtx.beginPath(); mmCtx.moveTo(px * s, py * s); mmCtx.lineTo((px + Math.cos(pa) * 1.6) * s, (py + Math.sin(pa) * 1.6) * s); mmCtx.stroke();
-  }
-
   function renderFrame() {
-    const W = canvas.width, H = canvas.height;
-    const cfg = MAPS[currentMap];
-    const halfH = H / 2 + jumpOff * 6;
-    const w = WEAPONS[curKey];
-
+    const W = canvas.width, H = canvas.height, cfg = MAPS[currentMap];
+    const halfH = H / 2 + jumpOff * 6 - (crouched ? 28 : 0), w = WEAPONS[curKey];
     const sg = ctx.createLinearGradient(0, 0, 0, halfH);
-    sg.addColorStop(0, cfg.skyTop); sg.addColorStop(1, cfg.skyBot);
+    sg.addColorStop(0, weather === 'night' ? '#020617' : (weather === 'storm' ? '#92400e' : cfg.skyTop));
+    sg.addColorStop(1, weather === 'night' ? '#1e293b' : (weather === 'storm' ? '#fde68a' : cfg.skyBot));
     ctx.fillStyle = sg; ctx.fillRect(0, 0, W, Math.max(0, halfH));
+    ctx.fillStyle = weather === 'night' ? '#1e293b' : cfg.floorTop; ctx.fillRect(0, Math.max(0, halfH), W, H - halfH);
 
-    const fg = ctx.createLinearGradient(0, halfH, 0, H);
-    fg.addColorStop(0, cfg.floorTop); fg.addColorStop(1, cfg.floorBot);
-    ctx.fillStyle = fg; ctx.fillRect(0, Math.max(0, halfH), W, H - halfH);
-
-    const fov = adsOn ? (1.05 * w.zoom) : 1.05;
-    const rays = Math.min(200, Math.floor(W / 3));
-    const colW = W / rays;
-    const zBuf = new Array(rays);
-
+    const fov = adsOn ? (1.05 * w.zoom) : 1.05, rays = Math.min(180, Math.floor(W / 3)), colW = W / rays, zBuf = new Array(rays);
     for (let i = 0; i < rays; i++) {
-      const ra = (pa - fov / 2) + (i / rays) * fov;
-      const cos = Math.cos(ra), sin = Math.sin(ra);
-      let d = 0.05, hit = 0;
-      while (d < 20) {
-        d += 0.06;
-        hit = isWall(px + cos * d, py + sin * d);
-        if (hit) break;
-      }
-      const corr = d * Math.cos(ra - pa);
-      zBuf[i] = corr;
+      const ra = (pa - fov / 2) + (i / rays) * fov, cos = Math.cos(ra), sin = Math.sin(ra);
+      let d = 0.05, hit = 0; while (d < 20) { d += 0.06; hit = isWall(px + cos * d, py + sin * d); if (hit) break; }
+      const corr = d * Math.cos(ra - pa); zBuf[i] = corr;
       const wallH = Math.min(H * 1.4, (H * 0.92) / Math.max(0.2, corr));
-      const shade = Math.max(0.28, 1 - corr / 18);
-      if (hit === 2) ctx.fillStyle = (Math.floor(px + cos * d) + Math.floor(py + sin * d)) % 2 === 0 ? cfg.crateA : cfg.crateB;
-      else ctx.fillStyle = (Math.floor((px + cos * d) * 2) + Math.floor((py + sin * d) * 2)) % 2 === 0 ? cfg.wallA : cfg.wallB;
-      ctx.globalAlpha = shade;
-      ctx.fillRect(i * colW, halfH - wallH / 2, colW + 1, wallH);
+      ctx.globalAlpha = Math.max(0.24, 1 - corr / (weather === 'storm' ? 9 : 18));
+      ctx.fillStyle = hit === 2 ? cfg.crateA : cfg.wallA; ctx.fillRect(i * colW, halfH - wallH / 2, colW + 1, wallH);
     }
     ctx.globalAlpha = 1;
-
-    const sorted = [...enemies].map(e => ({ e, dist: Math.hypot(e.x - px, e.y - py) })).sort((a, b) => b.dist - a.dist);
-    for (const item of sorted) {
-      const e = item.e, dist = item.dist;
-      let ang = Math.atan2(e.y - py, e.x - px) - pa;
-      while (ang > Math.PI) ang -= Math.PI * 2;
-      while (ang < -Math.PI) ang += Math.PI * 2;
+    for (const e of enemies) {
+      const dist = Math.hypot(e.x - px, e.y - py);
+      let ang = Math.atan2(e.y - py, e.x - px) - pa; while (ang > Math.PI) ang -= Math.PI * 2; while (ang < -Math.PI) ang += Math.PI * 2;
       if (Math.abs(ang) > fov * 0.72) continue;
-      const sx = (0.5 + ang / fov) * W;
-      const rIdx = Math.floor((sx / W) * rays);
-      if (rIdx >= 0 && rIdx < rays && zBuf[rIdx] < dist - 0.15) continue;
-
-      const eh = Math.min(H * 0.9, (H * 0.85) / Math.max(0.3, dist));
-      const ew = eh * 0.42;
-      const ey = halfH - eh * 0.48;
-
-      ctx.fillStyle = '#dc2626';
-      ctx.fillRect(sx - ew / 2, ey + eh * 0.24, ew, eh * 0.52);
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(sx - ew * 0.42, ey + eh * 0.76, ew * 0.34, eh * 0.24);
-      ctx.fillRect(sx + ew * 0.08, ey + eh * 0.76, ew * 0.34, eh * 0.24);
-      ctx.fillStyle = '#1e293b';
-      ctx.beginPath(); ctx.arc(sx, ey + eh * 0.14, ew * 0.34, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#ff2200';
-      ctx.fillRect(sx - ew * 0.22, ey + eh * 0.11, ew * 0.44, eh * 0.07);
-      ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(sx - ew * 0.5, ey - 8, ew, 4);
+      const sx = (0.5 + ang / fov) * W, rIdx = Math.floor((sx / W) * rays); if (zBuf[rIdx] < dist - 0.15) continue;
+      const eh = Math.min(H * 0.9, (H * 0.85) / Math.max(0.3, dist)), ew = eh * 0.42, ey = halfH - eh * 0.48;
+      ctx.fillStyle = e.zombie ? '#15803d' : '#dc2626'; ctx.fillRect(sx - ew / 2, ey + eh * 0.24, ew, eh * 0.52);
+      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(sx, ey + eh * 0.14, ew * 0.34, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#ef4444'; ctx.fillRect(sx - ew * 0.5, ey - 8, ew * Math.max(0, e.hp / 100), 4);
     }
-
-    for (let i = decals.length - 1; i >= 0; i--) {
-      const d = decals[i];
-      ctx.fillStyle = `rgba(253,224,71,${d.life})`;
-      ctx.beginPath(); ctx.arc(d.x, d.y, 4 * d.life, 0, Math.PI * 2); ctx.fill();
-      d.life -= 0.08;
-      if (d.life <= 0) decals.splice(i, 1);
-    }
-
     if (!(adsOn && curKey === 'awp')) {
-      const skinColor = (SKINS[profile.activeSkin] && SKINS[profile.activeSkin].color) || w.color;
-      const rx = adsOn ? W * 0.5 : W * 0.68;
-      const ry = H + recoil;
-      ctx.save();
-      ctx.translate(rx, ry);
-      if (w.melee) {
-        ctx.fillStyle = '#cbd5e1';
-        ctx.beginPath(); ctx.moveTo(-12, -165); ctx.lineTo(12, -110); ctx.lineTo(-4, -110); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#475569'; ctx.fillRect(-10, -110, 20, 110);
-      } else {
-        ctx.fillStyle = skinColor;
-        ctx.fillRect(-26, -155, 52, 165);
-        ctx.fillStyle = '#0f172a';
-        ctx.fillRect(-10, -210, 20, 60);
-        if (recoil > 10) {
-          ctx.fillStyle = 'rgba(251,191,36,0.92)';
-          ctx.beginPath(); ctx.arc(0, -215, 22, 0, Math.PI * 2); ctx.fill();
-        }
-      }
-      ctx.restore();
+      const skinColor = (SKINS[trialSkinKey || profile.activeSkin] && SKINS[trialSkinKey || profile.activeSkin].color) || w.color;
+      ctx.save(); ctx.translate(tpsOn ? W * 0.32 : (adsOn ? W * 0.5 : W * 0.68), H + recoil);
+      ctx.fillStyle = skinColor; ctx.fillRect(-26, -155, 52, 165); ctx.fillStyle = '#0f172a'; ctx.fillRect(-10, -210, 20, 60); ctx.restore();
     }
-
-    renderMinimap();
+    const s = 6; mmCtx.clearRect(0, 0, 96, 96);
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (cfg.grid[y][x]) { mmCtx.fillStyle = cfg.grid[y][x] === 1 ? '#475569' : '#b45309'; mmCtx.fillRect(x * s, y * s, s, s); }
+    for (const e of enemies) { mmCtx.fillStyle = '#ef4444'; mmCtx.beginPath(); mmCtx.arc(e.x * s, e.y * s, 2.5, 0, Math.PI * 2); mmCtx.fill(); }
+    mmCtx.fillStyle = '#38bdf8'; mmCtx.beginPath(); mmCtx.arc(px * s, py * s, 3, 0, Math.PI * 2); mmCtx.fill();
   }
 
-  function loop() {
+  function loop(ts) {
     requestAnimationFrame(loop);
+    if (ts - lastFrameTime < 1000 / fpsCap) return;
+    lastFrameTime = ts;
     if (!running) return;
-
-    const w = WEAPONS[curKey];
-    const speed = w.speed * (adsOn ? 0.65 : 1);
-    const fwd = -joyY * speed, str = joyX * speed;
-    const nx = px + Math.cos(pa) * fwd - Math.sin(pa) * str;
-    const ny = py + Math.sin(pa) * fwd + Math.cos(pa) * str;
-    if (!isWall(nx, py)) px = nx;
-    if (!isWall(px, ny)) py = ny;
-
-    const dCap = Math.hypot(px - CAP_ZONE.x, py - CAP_ZONE.y);
-    const capWrap = document.getElementById('capBarWrap');
-    if (dCap < CAP_ZONE.r) {
-      capWrap.style.display = 'block';
-      capProgress = Math.min(100, capProgress + 0.35);
-      document.getElementById('capBar').style.width = capProgress + '%';
-      if (capProgress >= 100) {
-        capProgress = 0; money += 600; profile.totalEarned += 600; profile.mvp++;
-        blueScore++; saveProfile(); updateHUD();
-        toast('Bölge Ele Geçirildi! +$600');
-      }
-    } else {
-      capWrap.style.display = 'none';
-      capProgress = Math.max(0, capProgress - 0.12);
-    }
-
-    if (!onGround) {
-      jumpOff += velY; velY -= 0.45;
-      if (jumpOff <= 0) { jumpOff = 0; velY = 0; onGround = true; }
-    }
-    recoil *= 0.72;
-    if (firing && !editHudOn) shoot();
-
+    if (slowMoTimer > 0) { slowMoTimer--; if (slowMoTimer === 0) { timeScale = 1; document.getElementById('slowMoBadge').style.display = 'none'; } }
+    const speed = WEAPONS[curKey].speed * (crouched ? 0.6 : 1) * (slideTimer > 0 ? 1.8 : 1) * timeScale;
+    if (slideTimer > 0) slideTimer--;
+    const nx = px + (Math.cos(pa) * (-joyY) - Math.sin(pa) * joyX) * speed + (windOn ? 0.008 : 0);
+    const ny = py + (Math.sin(pa) * (-joyY) + Math.cos(pa) * joyX) * speed;
+    if (!isWall(nx, py)) px = nx; if (!isWall(px, ny)) py = ny;
+    if (!onGround) { jumpOff += velY; velY -= (lowGrav ? 0.24 : 0.45); if (jumpOff <= 0) { jumpOff = 0; velY = 0; onGround = true; } }
+    recoil *= 0.72; if (firing && !editHudOn) shoot();
     const now = performance.now();
     for (const e of enemies) {
-      if (e.shotFlash > 0) e.shotFlash--;
-      const distToP = Math.hypot(e.x - px, e.y - py);
-      const step = distToP < 6 ? 0.04 : 0.025;
-      const ex = e.x + e.dir * step;
-      if (!isWall(ex, e.y)) e.x = ex; else e.dir *= -1;
-      if (now > e.coverTimer) {
-        e.coverTimer = now + 1800 + Math.random() * 2000;
-        if (e.mode === 'peek') e.dir *= -1;
-      }
-      if (now > e.nextShot) {
-        e.nextShot = now + 1400 + Math.random() * 1400;
-        e.shotFlash = 14;
-        if (Math.random() < 0.34) {
-          hp -= 7;
-          const df = document.getElementById('damageFlash');
-          df.style.boxShadow = 'inset 0 0 90px rgba(239,68,68,0.68)';
-          setTimeout(() => df.style.boxShadow = 'inset 0 0 90px rgba(239,68,68,0)', 140);
-          if (hp <= 0) {
-            redScore++; profile.deaths++; saveProfile();
-            hp = 100; px = 8.0; py = 2.0; pa = Math.PI / 2;
-            toast('Elendin! Yeniden doğdun.');
-          }
-          updateHUD();
-        }
-      }
+      const ex = e.x + e.dir * (e.zombie ? 0.036 : 0.026) * timeScale; if (!isWall(ex, e.y)) e.x = ex; else e.dir *= -1;
+      if (now > e.nextShot) { e.nextShot = now + 1500 + Math.random() * 1200; if (Math.random() < 0.3) { hp -= 7; streak = 0; if (hp <= 0) { redScore++; profile.deaths++; saveProfile(); hp = 100; px = 8; py = 2; } updateHUD(); } }
     }
-
     renderFrame();
   }
-  loop();
-})();
-</script>
 
-<script>
-(function() {
-  try {
-    const manifest = {
-      name: "Çöl Operasyonu 3D",
-      short_name: "Çöl FPS",
-      start_url: ".",
-      display: "fullscreen",
-      orientation: "landscape",
-      background_color: "#0f172a",
-      theme_color: "#f59e0b"
-    };
-    const mLink = document.getElementById("pwaManifest");
-    if (mLink) {
-      const blob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
-      mLink.href = URL.createObjectURL(blob);
-    }
-    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-      const swCode = "self.addEventListener('install', e => self.skipWaiting()); self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => caches.match(e.request))));";
-      const swBlob = new Blob([swCode], { type: "application/javascript" });
-      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
-    }
-  } catch (e) {}
+  syncMenuPreview();
+  requestAnimationFrame(loop);
 })();
 </script>
 </body>
