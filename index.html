@@ -4010,14 +4010,14 @@
                 Tahmini Sipariş Toplamı: 0.00 ₺
             </div>
 
-            <div class="gecmis-filtre-grid">
-                <div class="form-group">
+            <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:10px;">
+                <div class="form-group" style="margin-bottom:0;">
                     <label>📅 İstenen Teslim Tarihi / Saati *</label>
-                    <input type="datetime-local" id="portal-pub-teslim-tarihi">
+                    <input type="datetime-local" id="portal-pub-teslim-tarihi" style="width:100%; max-width:100%; box-sizing:border-box;">
                 </div>
-                <div class="form-group">
+                <div class="form-group" style="margin-bottom:0;">
                     <label>Teslimat Adresi / Notunuz</label>
-                    <input type="text" id="portal-pub-not" placeholder="Örn: Çiftlik deposuna indirilsin">
+                    <input type="text" id="portal-pub-not" placeholder="Örn: Çiftlik deposuna indirilsin" style="width:100%; max-width:100%; box-sizing:border-box;">
                 </div>
             </div>
 
@@ -4030,28 +4030,6 @@
                 <div id="portal-iban-listesi"></div>
             </div>
 
-            <!-- PORTAL ÖDEME YAPTIM / DEKONT GÖNDER -->
-            <div style="margin-top:18px; padding-top:14px; border-top:1px dashed var(--border-strong);">
-                <div style="font-weight:800; font-size:14.5px; color:#93c5fd; margin-bottom:6px;">💸 Ödeme Yaptım / Dekont Gönder</div>
-                <div style="font-size:12px; color:#94a3b8; margin-bottom:10px;">Havale/EFT yaptıktan sonra tutarı ve varsa dekont fotoğrafını gönderin; onaylandığında borcunuzdan otomatik düşer.</div>
-                <div class="gecmis-filtre-grid">
-                    <div class="form-group">
-                        <label>Ödenen Tutar (TL) *</label>
-                        <input type="number" step="0.01" id="portal-odeme-tutar" placeholder="0.00">
-                    </div>
-                    <div class="form-group">
-                        <label>📷 Dekont Fotoğrafı (Opsiyonel)</label>
-                        <input type="file" id="portal-dekont-input" accept="image/*" onchange="portalDekontSecildi(event)" style="padding:7px;">
-                    </div>
-                </div>
-                <div id="portal-dekont-onizleme" style="margin-bottom:8px;"></div>
-                <div class="form-group">
-                    <label>Açıklama / Gönderen Adı</label>
-                    <input type="text" id="portal-odeme-not" placeholder="Örn: Ziraat Bankası'ndan gönderildi">
-                </div>
-                <button type="button" class="btn-secondary" id="portal-odeme-gonder-btn" style="width:100%; padding:11px; background:#1d4ed8; color:#fff; font-weight:700;" onclick="portalOdemeBildirimiGonder()">💸 Ödeme Bildirimi Gönder</button>
-                <div id="portal-odeme-sonuc" style="margin-top:8px; text-align:center; font-size:12.5px; font-weight:700;"></div>
-            </div>
         </div>
     </div>
 
