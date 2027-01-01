@@ -15,17 +15,18 @@
     <link id="app-apple-icon" rel="apple-touch-icon">
     <link id="app-manifest-link" rel="manifest">
 
+    <!-- Hızlı Bağlantı Ön Hazırlığı (DNS/TLS) -->
+    <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://demirkapi-ca886-default-rtdb.europe-west1.firebasedatabase.app" crossorigin>
     <!-- Firebase SDK'ları -->
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
-    <!-- html2pdf Kütüphanesi -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <!-- SheetJS Excel Okuyucu & Yazıcı Kütüphanesi -->
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <!-- Tesseract.js OCR Kütüphanesi -->
-    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <!-- Ağır Kütüphaneler (Sayfa açılışını bekletmeden arka planda yüklenir) -->
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
     <style>
         :root {
@@ -9834,9 +9835,12 @@ Kanal/URL adresini ve internet bağlantınızı kontrol edin.`);
                         isletmeArayuzunuGuncelle();
                         musteriListesiniGuncelle();
                         ekranlariYenile();
-                        havaDurumunuGuncelle();
-                        b2bKatalogSenkronizeEt();
                         if (typeof yeniSiparisNativeBildirimKontrol === 'function') yeniSiparisNativeBildirimKontrol();
+                        clearTimeout(window._hizliBaslatTimer);
+                        window._hizliBaslatTimer = setTimeout(() => {
+                            havaDurumunuGuncelle();
+                            b2bKatalogSenkronizeEt();
+                        }, 1800);
                     }, () => {
                         bulutBagliMi = false;
                         bulutDurumuGuncelle();
